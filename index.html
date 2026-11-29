@@ -620,6 +620,15 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #scrMenu .wmGo{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 10px;font:400 17px GB,G;color:#3a1a00;background:linear-gradient(180deg,#ffe9a0,#ffb030);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #6a3a00;cursor:pointer;animation:goPulse 1.6s ease-in-out infinite}
 #scrMenu .wmGo small{display:block;font:400 11px G;color:#6a3a10}
 #scrAdv .stage{z-index:3;pointer-events:none}
+#scrMenu .pin .pi{position:relative}#scrMenu .pin .pi .pimg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);image-rendering:pixelated;border-radius:50%}
+#scrMenu .pin .pi.art{background:none!important;border:0!important;box-shadow:0 5px 0 #0007!important;font-size:0!important}
+#scrAdv .bossmark{position:absolute;left:50%;top:3%;width:46%;transform:translateX(-50%);z-index:4;image-rendering:pixelated;animation:bmk .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bmk{0%{transform:translateX(-50%) scale(2.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+#scrAdv .sfximg{position:absolute;left:4%;top:16%;width:58%;z-index:4;opacity:0;transform:rotate(-10deg);image-rendering:pixelated;pointer-events:none}
+#scrAdv .sfximg.on.show{animation:sfxin .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes sfxin{0%{opacity:0;transform:rotate(-10deg) scale(.3)}35%{opacity:1;transform:rotate(-10deg) scale(1.15)}50%{transform:rotate(-7deg) scale(1) translateX(-4px)}60%{transform:rotate(-12deg) translateX(4px)}100%{opacity:1;transform:rotate(-10deg) scale(1)}}
+#scrAdv .cutplate{position:absolute;left:3%;right:3%;bottom:5%;aspect-ratio:1024/420;background:url(assets/ui/boss_plate.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;z-index:4;image-rendering:pixelated;animation:slidein .5s .15s cubic-bezier(.2,1.3,.4,1) both}
+#scrAdv .cutplate .cutname{position:static!important;padding-top:3%;font:400 clamp(20px,8cqw,30px) GB,G!important;color:#ffe9a0!important;text-shadow:2px 2px 0 #3a0610,-1px -1px 0 #3a0610,1px -1px 0 #3a0610,-1px 1px 0 #3a0610,0 0 10px #ff6a3a!important;letter-spacing:1px}
 .dev[data-cart=adv] .top,.dev[data-cart=sea] .top,.dev[data-cart=forge] .top,.dev[data-cart=menu] .top{display:none!important}
 #scrAdv .bRel{display:none!important}
 #scrAdv .die[hidden],#scrAdv .dtx[hidden]{display:none!important}
@@ -725,7 +734,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
       <div class="bRel" id="bRel"></div>
       <div class="bigdie hide" id="bigDie"><b>?</b><span>운명의 주사위</span></div>
       <div class="ult hide" id="ult"><div class="ultBand"><div class="ultArt" id="ultArt"></div><div class="ultLines"></div></div><div class="ultName" id="ultName"></div><div class="sfx big ultSfx" id="ultSfx" style="--c:#fff36a;--r:-8deg;left:5%;top:62%"></div></div>
-      <div class="cutin hide" id="cutin"><div class="art-wrap" id="cutinArt"></div><div class="sfx big" id="cutinSfx" style="--c:#ff6a3a;--r:-10deg;left:6%;top:9%">쿠구궁!!</div><div class="cutname" id="cutinName"></div></div>
+      <div class="cutin hide" id="cutin"><div class="art-wrap" id="cutinArt"></div><img class="bossmark" id="cutinMark" src="assets/ui/boss_mark.png" alt="" onerror="this.remove()"><div class="sfx big" id="cutinSfx" style="--c:#ff6a3a;--r:-10deg;left:6%;top:9%">쿠구궁!!</div><img class="sfximg" id="cutinSfxImg" alt=""><div class="cutplate" id="cutinPlate"><div class="cutname" id="cutinName"></div></div></div>
       <div class="toast2 hide" id="toast2"></div></div>
     <div class="screen" id="scrSea"><canvas id="seaCv"></canvas>
       <div class="seaHud"><button id="seaWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀</button><span id="seaBait">🪱 10</span><span class="sp">🌊 마을 선착장</span><button id="seaDexB" type="button">📖 도감</button></div>
@@ -1984,7 +1993,7 @@ function lose(){B=null;M.deaths++;const n=nodeById(S.pos);const key=n.t==='boss'
   talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',2,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickHeat(h=>{newRun(h);chapterTitle(()=>showMap())})})}
 function clearChapter(){const h=S?S.heat||0:0;M.clear1=true;M.maxHeat=Math.min(5,Math.max(M.maxHeat||0,h+1));saveM();localStorage.removeItem(KR);
   talk([['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다.'],['mochi',1,'해냈어! 1장 돌파야!'],['kai',1,'리나에게 편지를 써야겠다. 첫 번째 층을 넘었다고.'],['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어!"'],['mochi',1,'저기 봐! 탑 밖으로 마을이랑 화산까지 보여. 리나랑 브론 아저씨한테도 들러 보자!'],['narr',0,'제1장 클리어! 2장 \'바위 광산\'은 다음 업데이트에서 이어집니다.']],()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
-function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':'쿠구궁!!';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show');art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
+function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':'쿠구궁!!';const si=$('cutinSfxImg');si.classList.remove('show','on');si.onload=()=>{si.classList.add('on');sx.style.display='none';void si.offsetWidth;si.classList.add('show')};si.onerror=()=>{sx.style.display='';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show')};si.src='assets/ui/sfx_'+(k==='king'?'puyo':'kugung')+'.png?v=1';art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
   setTimeout(()=>{c.classList.add('hide');talk([['narr',0,d.line],['mochi',2,k==='king'?'층의 주인이야! 분열하기 전에 최대한 몰아붙여!':'가시에 조심해! 막기를 아끼지 마!']],cb)},2200)}
 
 
@@ -2318,7 +2327,7 @@ function render(){
   const I=info();
   const sub={sea:'리나의 낚시터 · 도감 '+(()=>{const d=(rd('aeth_sea').dex)||{};return Object.keys(d).filter(k=>k!=='bottle').length})()+'/8',adv:(rd('aeth_adv_meta').clear1?'제1장 클리어':'제1장 초원의 층 · 체험판'),tower:'최고 '+I.best+'층 · 보스 '+I.bosses+'마리',fish:'도감 '+I.dex+'/12 · 편지 '+I.got+'/5',forge:(()=>{const f=rd('aeth_forge'),n=Object.keys(f.own||{}).length;return f.intro?'장비 '+n+'/5 · 💰 '+(rd('aeth_sea').coins||0):'첫 제작 무료'})()};
   const PIN={adv:[64.5,36,'🏰','탑'],tower:[43,47,'🗡️','등대 수련장'],sea:[28.5,66,'🎣','물빛 마을'],forge:[86,27,'🔨','화산 대장간']};
-  $('carts').innerHTML=CARTS_LIST.map((c,i)=>{const p=PIN[c.id];if(!p)return '';return '<button class="opt pin'+(c.id==='adv'?' main':'')+(!(window.READY||{})[c.id]?' lock':rd('aeth_seen_'+c.id).v?'':' new')+'" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+c.c+'"><span class="pi">'+p[2]+'</span><span class="pn">'+(c.id==='adv'?'<span class="mq">★ 메인 퀘스트</span>':'')+esc(c.name)+'<small>'+esc(p[3]+' · '+sub[c.id])+'</small></span></button>'}).join('');
+  $('carts').innerHTML=CARTS_LIST.map((c,i)=>{const p=PIN[c.id];if(!p)return '';return '<button class="opt pin'+(c.id==='adv'?' main':'')+(!(window.READY||{})[c.id]?' lock':rd('aeth_seen_'+c.id).v?'':' new')+'" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+c.c+'"><span class="pi"><img class="pimg" src="assets/ui/pin_'+c.id+'.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()">'+p[2]+'</span><span class="pn">'+(c.id==='adv'?'<span class="mq">★ 메인 퀘스트</span>':'')+esc(c.name)+'<small>'+esc(p[3]+' · '+sub[c.id])+'</small></span></button>'}).join('');
   const wm=$('wmap');if(wm)[30,200].forEach(t=>setTimeout(()=>{wm.scrollLeft=wm.firstElementChild.offsetWidth*.62-wm.clientWidth/2},t));
   $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(rd('aeth_adv_meta').clear1?'제1장 클리어 · 2장 준비 중':'제1장 초원의 층')+'</small></button><div style="margin-top:6px;text-align:center">🎣 낚시로 도감과 💰를 모으고, 🔨 대장간에서 장비를 벼려요</div>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
 }
