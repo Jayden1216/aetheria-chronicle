@@ -1495,7 +1495,7 @@ let T=0,last=0,raf=0,glow=.3,sparks=[],steam=[],shake=0,pose='idle',poseT=0,ingo
 function strike(power){pose=ok(IMG['bron_wind.png'])?'wind':'atk';poseT=0;strikeP=power}
 let strikeP=1;
 function update(dt){T+=dt;
-  if(pose==='wind'){poseT+=dt;if(poseT>.09){pose='atk';poseT=0;impact()}}
+  if(pose==='wind'){poseT+=dt;if(poseT>.13){pose='atk';poseT=0;impact()}}
   else if(pose==='atk'){if(poseT===0&&!ok(IMG['bron_wind.png'])&&!impacted){impact()}poseT+=dt;if(poseT>.26){pose='idle';impacted=false}}
   glow=lerp(glow,G&&G.on?.75:.35,Math.min(1,dt*3));shake=Math.max(0,shake-dt*4);ingotHeat=Math.max(G&&G.on?.55:0,ingotHeat-dt*.25);
   sparks.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1100*dt});sparks=sparks.filter(p=>p.t>0);
@@ -1518,8 +1518,8 @@ function draw(){if(!cv.width)return;const r=cv.getBoundingClientRect(),dpr=cv.wi
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,BW,BH);ctx.globalCompositeOperation='source-over';
   if(showIngot){const w=70+shape*80,h=20-shape*8,x=AV.x,y=AV.y;ctx.fillStyle='#1a1220';ctx.fillRect(x-w/2-3,y-h-3,w+6,h+6);ctx.fillStyle=heatCol(ingotHeat);ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle='#fff8';ctx.fillRect(x-w/2,y-h,w,Math.max(3,h*.25))}
   ctx.imageSmoothingEnabled=false;const key=pose==='wind'?'bron_wind.png':pose==='atk'?'bron_atk.png':'bron_idle.png',im=IMG[key];
-  if(ok(im)){const h=BRH,w=im.naturalWidth*h/im.naturalHeight,foot=AV.y+.2*BRH+(pose==='idle'?Math.sin(T*2.2)*2:0);
-    const x=pose==='atk'?AV.x+24-.11*w:pose==='wind'?AV.x+40:AV.x+46;ctx.drawImage(im,x,foot-h,w,h)}
+  if(ok(im)){const h=BRH*(pose==='atk'?.88:1),w=im.naturalWidth*h/im.naturalHeight,foot=AV.y+.2*BRH+(pose==='idle'?Math.sin(T*2.2)*2:0);
+    const x=pose==='atk'?AV.x+30-.11*w:pose==='wind'?AV.x+30:AV.x+46;ctx.drawImage(im,x,foot-h,w,h)}
   sparks.forEach(p=>{ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.z,p.z)});
   steam.forEach(p=>{const z=14+(1.6-p.t)*22;ctx.globalAlpha=clamp(p.t/1.6,0,.6);ctx.fillStyle='#e8f0ff';ctx.fillRect(AV.x+p.x-z/2,AV.y-20+p.y-z/2,z,z)});ctx.globalAlpha=1;
   ctx.restore()}
