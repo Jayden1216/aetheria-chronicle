@@ -620,6 +620,14 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #scrMenu .wmGo{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 10px;font:400 17px GB,G;color:#3a1a00;background:linear-gradient(180deg,#ffe9a0,#ffb030);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #6a3a00;cursor:pointer;animation:goPulse 1.6s ease-in-out infinite}
 #scrMenu .wmGo small{display:block;font:400 11px G;color:#6a3a10}
 #scrAdv .stage{z-index:3;pointer-events:none}
+.dev[data-cart=adv] .top,.dev[data-cart=sea] .top,.dev[data-cart=forge] .top,.dev[data-cart=menu] .top{display:none!important}
+#scrAdv .bRel{display:none!important}
+#scrAdv .die[hidden],#scrAdv .dtx[hidden]{display:none!important}
+#scrAdv .drel{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:3px;align-items:center;max-height:44px;overflow:hidden}
+#scrAdv .drel img{width:22px;height:22px;background:#0b1638b3;border:1.5px solid #fff6;border-radius:6px;padding:1px;image-rendering:pixelated;cursor:pointer}
+#scrAdv .btick{top:6px!important}
+#scrAdv #pDraw{cursor:pointer;text-decoration:underline dotted}
+#scrSea #seaWorld,#scrForge #fgWorld{flex:none;padding:4px 10px!important;cursor:pointer}
 #scrAdv .panel{z-index:35!important;top:50%!important;bottom:auto!important;transform:translateY(-50%);max-height:86%;gap:6px!important;padding:8px 9px 10px!important}
 #scrAdv:has(#panel:not(.hide)) .me,#scrAdv:has(#panel:not(.hide)) .btick{visibility:hidden}
 #scrAdv .panel .cgrid{gap:6px!important}#scrAdv .panel .btn2{padding:8px!important}
@@ -694,7 +702,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
     <div class="screen" id="scrAdv"><div class="av" id="vCut"><div class="page" id="page"></div><div class="flash" id="flash"></div><button class="skip" id="cutSkip">건너뛰기 ▶▶</button><div class="tapnext">▼</div></div>
       <div class="av" id="vTitle"><div class="art-wrap" id="titleArt"></div><div class="ctitle"><small id="titleNo">제1장</small><b id="titleName">초원의 층</b><span id="titleSub">1F ~ 15F</span></div></div>
       <div class="av" id="vMap">
-        <div class="tbar"><span class="hpw"><i class="hpi"></i><b id="mHp">60/60</b></span><span><b id="mGold">99</b>G</span><span id="mFloor">1F</span><button class="mini" id="mDeck">덱</button></div>
+        <div class="tbar"><button class="mini" id="mWorld">◀ 월드</button><span class="hpw"><i class="hpi"></i><b id="mHp">60/60</b></span><span><b id="mGold">99</b>G</span><span id="mFloor">1F</span><button class="mini" id="mDeck">덱</button></div>
         <div class="relics" id="mRelics"></div>
         <div class="mapsc" id="mapSc"><div class="mapin" id="mapIn"></div></div>
         <div class="legend">⚔️ 전투 · 💀 강적 · ❓ 사건 · 💰 상점 · 🔥 휴식 · 🎁 보물</div>
@@ -706,7 +714,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
         <div class="me" id="me"><div class="hrow"><span class="blk" id="pBlk"></span><div class="bar"><i id="pHpBar"></i><span id="pHpTxt">60/60</span></div></div><div class="st" id="pSt"></div></div>
         <div class="pops" id="pops"></div>
         <div class="dock">
-          <div class="drow"><span class="orb" id="orb">3/3</span><div class="die" id="dieBox"><b>?</b></div><span class="dtx" id="dieTxt"><b>🎲 행운 주사위</b><br>턴마다 굴려요</span><span class="pile" id="pDraw">🂠 5</span><span class="pile" id="pDisc">♻ 0</span><button class="endt" id="endT">턴 종료</button></div>
+          <div class="drow"><span class="orb" id="orb">3/3</span><div class="die" id="dieBox" hidden><b>?</b></div><span class="dtx" id="dieTxt" hidden></span><div class="drel" id="dRel"></div><span class="pile" id="pDraw">🂠 5</span><span class="pile" id="pDisc">♻ 0</span><button class="endt" id="endT">턴 종료</button></div>
           <div class="hand" id="hand"></div>
         </div>
         <div class="gauge hide" id="gauge"><div class="gt">일섬! 금빛 칸에서 탭</div><div class="gb"><span class="gz" id="gZ"></span><span class="gp" id="gP"></span><span class="gn" id="gN"></span></div></div>
@@ -720,7 +728,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
       <div class="cutin hide" id="cutin"><div class="art-wrap" id="cutinArt"></div><div class="sfx big" id="cutinSfx" style="--c:#ff6a3a;--r:-10deg;left:6%;top:9%">쿠구궁!!</div><div class="cutname" id="cutinName"></div></div>
       <div class="toast2 hide" id="toast2"></div></div>
     <div class="screen" id="scrSea"><canvas id="seaCv"></canvas>
-      <div class="seaHud"><span id="seaBait">🪱 10</span><span class="sp">🌊 마을 선착장</span><button id="seaDexB" type="button">📖 도감</button></div>
+      <div class="seaHud"><button id="seaWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀</button><span id="seaBait">🪱 10</span><span class="sp">🌊 마을 선착장</span><button id="seaDexB" type="button">📖 도감</button></div>
       <div class="seaDepth hide" id="seaDepth"><span class="t">수심</span><div class="col"><i id="seaDm"><b id="seaDv">0m</b></i></div><span class="t">30m</span></div>
       <div class="seaRing hide" id="seaRing"><div class="pwBar"><i id="seaPw"></i></div><div class="ring"><i class="gold" id="seaGold"></i><i class="needle" id="seaNeedle"></i><b>POWER</b></div></div>
       <div class="seaFight hide" id="seaFight"><div class="fl"><span>줄 장력</span><div class="bar ten"><i id="seaTen"></i></div></div><div class="fl"><span>끌어오기</span><div class="bar prog"><i id="seaProg"></i></div></div></div>
@@ -773,7 +781,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
         <div class="blink">A 버튼으로 시작</div>
       </div></div>
     <div class="screen" id="scrForge"><canvas id="fgCv"></canvas>
-      <div class="fgHud"><span id="fgCoin">💰 0</span><span class="sp">🔨 화산 대장간</span><button id="fgGearB" type="button">🛡️ 장비</button></div>
+      <div class="fgHud"><button id="fgWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀</button><span id="fgCoin">💰 0</span><span class="sp">🔨 화산 대장간</span><button id="fgGearB" type="button">🛡️ 장비</button></div>
       <div class="fgBoard" id="fgBoard"></div>
       <div class="fgBig" id="fgBig"></div><div class="fgToast" id="fgToast"></div>
       <div class="fgBottom"><p id="fgHint"></p><div class="fgBar hide" id="fgBar"><div class="tm"><i id="fgTm"></i><span id="fgTt"></span></div><span class="prg" id="fgPr"></span><span class="cb" id="fgCb"></span><button type="button" id="fgHamB" class="dim"><span id="fgHm">🔨 0</span></button><button type="button" id="fgHintB"><span id="fgHn">💡 3</span></button><button type="button" id="fgShufB"><span id="fgSh">🔀 2</span></button></div></div>
@@ -1854,6 +1862,8 @@ const closePanel=()=>$('panel').classList.add('hide');
 function cardHTML(c,i,extra='',cls=''){const d=CARDS[c.id];return '<button class="card t-'+(d.ult?'ult':d.t)+(c.u?' up':'')+cls+'" data-i="'+i+'"'+extra+'><span class="art"><img src="'+ASSET+'c_'+c.id+'.png" alt="" onerror="this.remove()"></span><span class="cost">'+d.c+'</span><b>'+esc(d.n)+(c.u?'+':'')+'</b><small>'+esc(d.d(c.u))+'</small><i class="ty">'+(d.ult?'필살기':({atk:'공격',skl:'기술',pow:'파워'})[d.t])+'</i></button>'}
 function showLog(){if(!B)return;const L=B.log||[];panel('전투 기록','<div class="blogw" id="blogW">'+(L.length?L.map(([t,c])=>'<p class="lk-'+c+'">'+esc(t)+'</p>').join(''):'<p class="lk-mute">아직 기록이 없어요</p>')+'</div><p class="bloghint">🎲 주사위 1이면 피해가 절반, 방어는 매 턴 사라져요</p><button class="btn2" id="pClose">닫기</button>',b=>{b.querySelector('#pClose').onclick=()=>closePanel();const w=b.querySelector('#blogW');w.scrollTop=w.scrollHeight})}
 $('bTick').onclick=()=>{SFX.sel&&SFX.sel();showLog()};
+$('pDraw').onclick=()=>{if(S&&cur==='vBattle')showDeck()};
+$('mWorld').onclick=()=>{window.tryLeave&&window.tryLeave()};
 function tick(){const e=$('bTick');if(!e)return;const L=(B&&B.log)||[];e.innerHTML=L.slice(-3).map(([t,c],i,a)=>'<p class="lk-'+c+(i<a.length-1?' old':'')+'">'+esc(t)+'</p>').join('')||'<p class="lk-mute">전투 기록이 여기에 표시돼요</p>'}
 function showDeck(){const prev=$('panel').classList.contains('hide');panel('덱 '+S.deck.length+'장','<div class="cgrid">'+S.deck.map((c,i)=>cardHTML(c,i)).join('')+'</div><button class="btn2" id="pClose">닫기</button>',b=>b.querySelector('#pClose').onclick=()=>closePanel())}
 function rewardCards(n=3,rare=false){const owned=k=>S.deck.filter(c=>c.id===k).length;let pool=POOL.filter(k=>owned(k)<MAXCOPY);const out=[];
@@ -1905,6 +1915,7 @@ function seaItems(keys,kind){const sea=load('aeth_sea')||{};const it=sea.items||
 function startBattle(keys,kind){
   B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0};
   view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m);
+  $('dRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('dRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   $('bRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('bRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   if(S.relics.includes('charm')){B.p.block=6;setTimeout(()=>relicFx('charm','방어 6'),700)}
   if(!M.tut){M.tut=1;saveM();talk([['mochi',0,'카이, 싸움은 카드로 해! 손에 든 카드를 누르면 바로 써.'],['mochi',0,'적 머리 위 글자가 다음 행동이야. "공격 6"이면 6만큼 때리니까 막기로 방어해!'],['kai',0,'에너지는 한 턴에 3. 다 쓰면 턴 종료를 누르면 되지?'],['mochi',1,'맞아! 공격할 땐 주사위를 직접 던져. 6이 나오면 두 배, 1이면 반만 들어가!']],startTurn)}
@@ -1972,7 +1983,7 @@ function lose(){B=null;M.deaths++;const n=nodeById(S.pos);const key=n.t==='boss'
   localStorage.removeItem(KR);S=null;
   talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',2,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickHeat(h=>{newRun(h);chapterTitle(()=>showMap())})})}
 function clearChapter(){const h=S?S.heat||0:0;M.clear1=true;M.maxHeat=Math.min(5,Math.max(M.maxHeat||0,h+1));saveM();localStorage.removeItem(KR);
-  talk([['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다.'],['mochi',1,'해냈어! 1장 돌파야!'],['kai',1,'리나에게 편지를 써야겠다. 첫 번째 층을 넘었다고.'],['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어!"'],['mochi',1,'저기 봐! 탑 밖으로 마을이랑 화산까지 보여. 이제 지도에서 가고 싶은 곳을 고를 수 있어!'],['narr',0,'월드 지도가 열렸습니다! 2장 \'바위 광산\'은 다음 업데이트에서 이어집니다.']],()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
+  talk([['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다.'],['mochi',1,'해냈어! 1장 돌파야!'],['kai',1,'리나에게 편지를 써야겠다. 첫 번째 층을 넘었다고.'],['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어!"'],['mochi',1,'저기 봐! 탑 밖으로 마을이랑 화산까지 보여. 리나랑 브론 아저씨한테도 들러 보자!'],['narr',0,'제1장 클리어! 2장 \'바위 광산\'은 다음 업데이트에서 이어집니다.']],()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
 function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':'쿠구궁!!';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show');art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
   setTimeout(()=>{c.classList.add('hide');talk([['narr',0,d.line],['mochi',2,k==='king'?'층의 주인이야! 분열하기 전에 최대한 몰아붙여!':'가시에 조심해! 막기를 아끼지 마!']],cb)},2200)}
 
@@ -2327,7 +2338,7 @@ let ac=null;
 function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;gn.gain.setValueAtTime(.04,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function start(i){const id=CARTS_LIST[i].id;try{localStorage.setItem('aeth_seen_'+id,JSON.stringify({v:1}))}catch(e){}go(id)}
 const canSel=id=>!(id==='menu'||id==='intro');
-const tryLeave=()=>{const id=window.CART;if(!canSel(id))return;const c=window.CARTS[id];if(c&&c.canLeave&&!c.canLeave()){c.noLeave&&c.noLeave();return}go('menu')};
+window.tryLeave=()=>tryLeave();const tryLeave=()=>{const id=window.CART;if(!canSel(id))return;const c=window.CARTS[id];if(c&&c.canLeave&&!c.canLeave()){c.noLeave&&c.noLeave();return}go('menu')};
 const MENU={a:()=>start(sel),b:()=>{},up:()=>{sel=(sel+CARTS_LIST.length-1)%CARTS_LIST.length;render();tone(880,.03)},down:()=>{sel=(sel+1)%CARTS_LIST.length;render();tone(880,.03)}};
 window.CARTS.menu=MENU;
 window.READY={adv:1,sea:1,forge:1};const READY=window.READY;
