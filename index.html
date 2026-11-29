@@ -112,6 +112,25 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #scrForge .nm{flex:1;min-width:0;display:flex;flex-direction:column}#scrForge .nm b{font:400 14px GB,G}#scrForge .nm small{font:400 11px G;color:#7a6a60;word-break:keep-all}
 #scrForge .irow em{font:400 13px GB,G;font-style:normal;color:#8a4a20}#scrForge .grow i{font:400 11px GB,G;font-style:normal;color:#2a7a3a}
 #scrForge .eq{border:2px solid #1a1220;border-radius:8px;background:#ffd45e;font:400 12px GB,G;padding:5px 8px;cursor:pointer}#scrForge .grow.on .eq{background:#5ad07a;color:#fff}
+#scrForge #fgCv{height:31%!important}
+#scrForge .fgBoard{position:absolute;left:4px;right:4px;top:31%;bottom:96px;z-index:2;background:linear-gradient(180deg,#2a1410,#1a0c0a);border-top:2px solid #ffb06a55;touch-action:manipulation}
+#scrForge .fgBottom{height:96px!important;gap:4px!important;padding:6px 10px!important}
+#scrForge #fgHint{min-height:0!important;font-size:12px!important}
+#scrForge .fgBar{display:flex;gap:6px;align-items:center}
+#scrForge .fgBar .tm{flex:1;position:relative;height:24px;border:2px solid #fff;border-radius:8px;background:#0006;overflow:hidden}
+#scrForge .fgBar .tm i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff8a3a,#ffd45e);transition:width .2s linear}#scrForge .fgBar .tm i.lo{background:#ff4a5a}
+#scrForge .fgBar .tm span{position:absolute;inset:0;text-align:center;font:400 13px/20px GB,G;color:#fff;text-shadow:1px 1px 0 #000}
+#scrForge .fgBar .prg{font:400 12px GB,G;color:#ffe0c0;min-width:38px;text-align:center}
+#scrForge .fgBar button{border:2px solid #1a1220;border-radius:10px;background:linear-gradient(180deg,#ffc84a,#d0801a);color:#fff;font:400 14px GB,G;padding:6px 9px;box-shadow:0 3px 0 #120606;cursor:pointer}
+#scrForge .tile{position:absolute;border:0;border-radius:8px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;background:linear-gradient(180deg,#f6e6c8,#cfb488);box-shadow:inset 0 -4px 0 #0003,0 3px 0 #120606;transition:transform .08s}
+#scrForge .tile.k1{background:linear-gradient(180deg,#e8f0ff,#a8c0e8)}#scrForge .tile.k2{background:linear-gradient(180deg,#ffe0c8,#f0a070)}#scrForge .tile.k3{background:linear-gradient(180deg,#e8e8ec,#b8b8c4)}#scrForge .tile.k6{background:linear-gradient(180deg,#f0dcc0,#c09060)}#scrForge .tile.k7{background:linear-gradient(180deg,#dff4ff,#90c8f0)}#scrForge .tile.k8{background:linear-gradient(180deg,#e0f4ff,#80b0e0)}
+#scrForge .tile.sel{background:linear-gradient(180deg,#fff3a0,#ffc84a)!important;transform:translateY(-3px);box-shadow:0 0 0 3px #ff8a3a,0 4px 0 #120606}
+#scrForge .tile.hint{animation:tileHint .6s ease-in-out 3}
+@keyframes tileHint{50%{transform:scale(1.12);box-shadow:0 0 0 3px #5ad07a,0 0 12px #5ad07a}}
+#scrForge svg.lk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#scrForge svg.lk polyline{fill:none;stroke:#ffd45e;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ff8a3a)}
+#scrForge .lv{font-style:normal;font-size:11px;color:#c8902a;letter-spacing:-1px}
+#scrForge .irow[disabled]{opacity:.7;cursor:default}
+#scrForge .fgBig{top:26%!important;z-index:6}
 /* intro */
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 #scrIntro .art{animation:kb 24s ease-in-out infinite alternate}
@@ -749,9 +768,9 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
       </div></div>
     <div class="screen" id="scrForge"><canvas id="fgCv"></canvas>
       <div class="fgHud"><span id="fgCoin">💰 0</span><span class="sp">🔨 화산 대장간</span><button id="fgGearB" type="button">🛡️ 장비</button></div>
-      <div class="fgGauge hide" id="fgGauge"><div id="fgGl">온도</div><div class="gbar"><span class="gz" id="fgGz"></span><span class="gp" id="fgGp"></span><span class="gn" id="fgGn"></span></div><div class="dots" id="fgDots"></div></div>
+      <div class="fgBoard" id="fgBoard"></div>
       <div class="fgBig" id="fgBig"></div><div class="fgToast" id="fgToast"></div>
-      <div class="fgBottom"><p id="fgHint"></p><div class="fgCtl" id="fgCtl"></div></div>
+      <div class="fgBottom"><p id="fgHint"></p><div class="fgBar hide" id="fgBar"><div class="tm"><i id="fgTm"></i><span id="fgTt"></span></div><span class="prg" id="fgPr"></span><button type="button" id="fgHintB"><span id="fgHn">💡 3</span></button><button type="button" id="fgShufB"><span id="fgSh">🔀 2</span></button></div></div>
       <div class="fgCard hide" id="fgCard"></div>
     </div>
   </div>
@@ -1435,14 +1454,14 @@ hud();requestAnimationFrame(loop);
 const R=document.getElementById('scrForge');const $=id=>R.querySelector('#'+id);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const SP=window.SPR,PAL=SP.PAL,ADV='assets/adv/';
+const ADV='assets/adv/',FA='assets/forge/';
 // ---------- sound
 let ac=null;
 const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
 const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
-const SFX={sel:()=>tone(880,.04,'square',.03),fire:()=>tone(110+Math.random()*70,.09,'sawtooth',.018,.6),
- hit:()=>{tone(1700,.05,'square',.035,.6);tone(150,.12,'sawtooth',.05,.5)},perfect:()=>{tone(2100,.09,'square',.04,.8);tone(170,.14,'sawtooth',.06,.4);seq([0,1568,2093],.04,'square',.03)},
- miss:()=>tone(210,.16,'triangle',.05,.6),hiss:()=>{tone(2600,.7,'sawtooth',.018,.25);tone(900,.5,'triangle',.02,.4,.05)},done:()=>seq([523,659,784,1047,0,1319],.08),warn:()=>seq([392,0,392],.05,'square',.04),coin:()=>seq([1319,1760],.05,'square',.035)};
+const SFX={sel:()=>tone(880,.04,'square',.03),pick:()=>tone(660,.05,'square',.03),
+ hit:()=>{tone(1700,.05,'square',.035,.6);tone(150,.12,'sawtooth',.05,.5)},big:()=>{tone(2100,.09,'square',.04,.8);tone(170,.14,'sawtooth',.06,.4);seq([0,1568,2093],.04,'square',.03)},
+ miss:()=>tone(210,.16,'triangle',.05,.6),hiss:()=>{tone(2600,.7,'sawtooth',.018,.25);tone(900,.5,'triangle',.02,.4,.05)},done:()=>seq([523,659,784,1047,0,1319],.08),fail:()=>seq([392,330,262],.12,'triangle',.05),warn:()=>seq([392,0,392],.05,'square',.04),coin:()=>seq([1319,1760],.05,'square',.035),shuf:()=>seq([523,659,523,659],.04,'square',.03)};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- save
 const KF='aeth_forge';
@@ -1450,144 +1469,146 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let FG=null;const loadF=()=>FG=Object.assign({own:{},acc:null,made:0,free:1,intro:0},load(KF)||{});const saveF=()=>store(KF,FG);
 const coins=()=>(load('aeth_sea')||{}).coins||0;
-const spend=n=>{const s=load('aeth_sea')||{};s.coins=Math.max(0,(s.coins||0)-n);store('aeth_sea',s)};
-// ---------- data
-const accG=q=>q>1?' · 품질 보너스: 시작 골드 +'+(q===3?30:15):'';
+const addCoins=n=>{const s=load('aeth_sea')||{};s.coins=Math.max(0,(s.coins||0)+n);store('aeth_sea',s)};
+// ---------- equipment (level based)
 const ITEMS=[
- {id:'sword',n:'강철 검',slot:'무기',cost:40,icon:'c_slash.png',diff:0,eff:q=>'시작 덱의 베기 '+q+'장이 베기+로 강화돼요'},
- {id:'shield',n:'강철 방패',slot:'방패',cost:40,icon:'c_guard.png',diff:0,eff:q=>'시작 덱의 막기 '+q+'장이 막기+로 강화돼요'},
- {id:'hook',n:'낚싯바늘 목걸이',slot:'장신구',cost:50,icon:'r_hook.png',relic:'hook',diff:1,eff:q=>'유물로 시작: 적 처치 시 골드 +8'+accG(q)},
- {id:'whet',n:'숫돌',slot:'장신구',cost:60,icon:'r_whet.png',relic:'whet',diff:1,eff:q=>'유물로 시작: 매 전투 첫 공격 피해 +5'+accG(q)},
- {id:'boot',n:'철 장화',slot:'장신구',cost:90,icon:'r_boot.png',relic:'boot',diff:2,eff:q=>'유물로 시작: 강적 처치 시 최대 HP +5'+accG(q)}];
+ {id:'sword',n:'강철 검',slot:'무기',max:5,base:30,icon:ADV+'c_slash.png',eff:l=>'시작 덱의 베기 '+l+'장이 베기+로 강화'},
+ {id:'shield',n:'강철 방패',slot:'방패',max:4,base:30,icon:ADV+'c_guard.png',eff:l=>'시작 덱의 막기 '+l+'장이 막기+로 강화'},
+ {id:'armor',n:'가죽 갑옷',slot:'갑옷',max:5,base:40,icon:ADV+'c_wall.png',eff:l=>'최대 HP +'+(l*4)},
+ {id:'die',n:'강철 주사위',slot:'도구',max:3,base:60,icon:ADV+'c_coin.png',eff:l=>'전투마다 주사위 1이 나오면 '+l+'번까지 다시 굴림'},
+ {id:'hook',n:'낚싯바늘 목걸이',slot:'장신구',max:3,base:40,icon:ADV+'r_hook.png',relic:'hook',eff:l=>'유물: 적 처치 시 골드 +8'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
+ {id:'whet',n:'숫돌',slot:'장신구',max:3,base:50,icon:ADV+'r_whet.png',relic:'whet',eff:l=>'유물: 매 전투 첫 공격 피해 +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
+ {id:'boot',n:'철 장화',slot:'장신구',max:3,base:70,icon:ADV+'r_boot.png',relic:'boot',eff:l=>'유물: 강적 처치 시 최대 HP +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')}];
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-const QN=['','보통','좋음','걸작'];
-const stars=q=>'★'.repeat(q)+'☆'.repeat(3-q);
-// ---------- canvas
-const cv=$('fgCv'),ctx=cv.getContext('2d'),lo=document.createElement('canvas'),lx=lo.getContext('2d');const VW=100;let H=150,P=4;
-function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+const lv=id=>FG.own[id]||0,costOf=it=>FG.free?0:it.base*(lv(it.id)+1);
+// puzzle by target level: [cols, rows, kinds, seconds]
+const PZ=[null,[6,6,6,120],[6,7,7,120],[6,8,8,130],[7,8,7,140],[8,8,8,150]];
+const KINDS=['🪨','💎','🔥','⚙️','🔩','⛓️','🪵','💧','🐟','🪶'];
+// ---------- canvas scene
+const cv=$('fgCv'),ctx=cv.getContext('2d');
+function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);layoutBoard()}
 window.addEventListener('resize',()=>{if(window.CART==='forge')resize()});
-function drawSpr(x0,sp,x,y,s=1,flip=false){const rows=sp.spr||sp,pal=sp.pal||PAL,w=rows[0].length;for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<w;i++){const c=r[i];if(c==='.')continue;x0.fillStyle=pal[c]||'#f0f';x0.fillRect(Math.round(x+(flip?w-1-i:i)*s),Math.round(y+j*s),s,s)}}}
-const SMITH={spr:SP.SMITH,pal:PAL};
+const IMG={};['bg_forge.webp','bron_idle.png','bron_atk.png','bron_wind.png'].forEach(f=>{const i=new Image();i.onerror=()=>{i.bad=1};i.src=FA+f;IMG[f]=i});
+const ok=i=>i&&!i.bad&&i.complete&&i.naturalWidth;
+const BW=720,BH=1290,AV={x:.535*BW,y:.662*BH},FI={x:.085*BW,y:.60*BH},BRH=.27*BH;
+let T=0,last=0,raf=0,glow=.3,sparks=[],steam=[],shake=0,pose='idle',poseT=0,ingotHeat=0,shape=0,showIngot=false;
+function strike(power){pose=ok(IMG['bron_wind.png'])?'wind':'atk';poseT=0;strikeP=power}
+let strikeP=1;
+function update(dt){T+=dt;
+  if(pose==='wind'){poseT+=dt;if(poseT>.09){pose='atk';poseT=0;impact()}}
+  else if(pose==='atk'){if(poseT===0&&!ok(IMG['bron_wind.png'])&&!impacted){impact()}poseT+=dt;if(poseT>.26){pose='idle';impacted=false}}
+  glow=lerp(glow,G&&G.on?.75:.35,Math.min(1,dt*3));shake=Math.max(0,shake-dt*4);ingotHeat=Math.max(G&&G.on?.55:0,ingotHeat-dt*.25);
+  sparks.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1100*dt});sparks=sparks.filter(p=>p.t>0);
+  steam.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt});steam=steam.filter(p=>p.t>0);
+  if(Math.random()<dt*(2+glow*8))sparks.push({x:FI.x+rnd(-30,40),y:FI.y-rnd(40,120),vx:rnd(-30,50),vy:rnd(-200,-80),t:rnd(.5,1.1),c:'#ff9a3a',z:rnd(4,7)});
+  if(G&&G.on){G.left-=dt;if(G.left<=0){G.left=0;endGame(false)}timerUI()}}
+let impacted=false;
+function impact(){impacted=true;shake=.5+strikeP*.5;ingotHeat=1;for(let i=0;i<10+strikeP*10;i++)sparks.push({x:AV.x+rnd(-20,40),y:AV.y-8,vx:rnd(-280,280),vy:rnd(-380,-110),t:rnd(.3,.7),c:Math.random()<.5?'#ffd45e':'#ff8a2a',z:rnd(5,9)});(strikeP>1?SFX.big:SFX.hit)();buzz(strikeP>1?30:15)}
 const HC=[[0,'#4a4e5c'],[.3,'#6a2a20'],[.5,'#b8321a'],[.68,'#ff7a22'],[.84,'#ffd45e'],[1,'#fff8d8']];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function heatCol(t){t=clamp(t,0,1);for(let i=1;i<HC.length;i++)if(t<=HC[i][0]){const a=HC[i-1],b=HC[i],k=(t-a[0])/(b[0]-a[0]),A=hx(a[1]),B=hx(b[1]);return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'}return HC[HC.length-1][1]}
-// ---------- state
-let st='menu',T=0,last=0,raf=0,hold=false,pressed={};
-let job=null,temp=0,cur=0,cdir=1,swing=0,shake=0,glow=0,sparks=[],steam=[],shape=0,ingot='none',fireT=0;
-// ---------- controls
-function setCtl(m,txt){const c=$('fgCtl');pressed={};hold=false;const B=(id,t,cls)=>'<button class="sb '+(cls||'')+'" id="'+id+'">'+t+'</button>';
-  const hints={heat:'풀무를 꾹 눌러 쇠를 달궈요. 바늘이 금빛 칸에 있을 때 꺼내기! 너무 달구면 과열돼요.',hammer:'움직이는 바늘이 금빛 칸에 올 때 망치질! 한 번 칠 때마다 빨라져요.',quench:'김이 금빛 칸에 닿는 순간 물에 담가요. 마지막 한 번!'};
-  $('fgHint').textContent=txt||hints[m]||'';
-  c.innerHTML=m==='heat'?B('fbBel','🔥 풀무 (누르기)','half fire')+B('fbOut','✋ 꺼내기','half out'):m==='hammer'?B('fbHam','🔨 망치질!','big ham'):m==='quench'?B('fbQ','💧 물에 담그기!','big wat'):'';
-  c.querySelectorAll('.sb').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(b.id,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>press(b.id,false)))})}
-function press(id,down){if(pressed[id]===down)return;pressed[id]=down;
-  if(st==='heat'){if(id==='fbBel')hold=down;else if(id==='fbOut'&&down)takeOut()}
-  else if(st==='hammer'&&id==='fbHam'&&down)strike();
-  else if(st==='quench'&&id==='fbQ'&&down)quench()}
-// ---------- gauge
-function gauge(label,g0,g1,p0,p1,dots){const G=$('fgGauge');G.classList.remove('hide');$('fgGl').textContent=label;
-  Object.assign($('fgGz').style,{left:g0*100+'%',width:(g1-g0)*100+'%'});Object.assign($('fgGp').style,{left:p0*100+'%',width:(p1-p0)*100+'%'});
-  $('fgDots').innerHTML=dots==null?'':Array.from({length:5},(_,i)=>'<i class="'+(job.hits[i]==null?'':job.hits[i]===2?'p':job.hits[i]===1?'g':'m')+'"></i>').join('')}
-const needle=v=>{$('fgGn').style.left=clamp(v,0,1)*100+'%'};
-function zoneScore(v,z){return v>=z.p0&&v<=z.p1?2:v>=z.g0&&v<=z.g1?1:0}
-function mkZone(c,gw,pw){c=clamp(c,gw/2+.02,1-gw/2-.02);return {g0:c-gw/2,g1:c+gw/2,p0:c-pw/2,p1:c+pw/2}}
-// ---------- forging
-function craft(id){const it=IT[id],free=FG.free;const cost=free?0:it.cost;
-  if(coins()<cost){toastF('💰가 '+(cost-coins())+' 모자라요. 물빛 낚시로 모아 와요!');SFX.warn();return}
-  if(cost)spend(cost);if(free){FG.free=0;saveF()}hud();hideCard();
-  job={it,diff:it.diff,heat:0,hits:[],q:0,n:0};temp=.05;shape=0;ingot='fire';
-  st='heat';job.z=mkZone(rnd(.66,.76),.3-.03*job.diff,.12-.02*job.diff);gauge('🔥 온도',job.z.g0,job.z.g1,job.z.p0,job.z.p1);needle(temp);setCtl('heat');
-  big(free?'첫 제작은 공짜!':it.n,'#ffd45e')}
-function takeOut(){if(st!=='heat')return;hold=false;const s=temp>=1?0:zoneScore(temp,job.z);job.heat=s;
-  big(s===2?'완벽한 온도!':s===1?'좋은 온도':temp<job.z.g0?'미지근해요…':'과열!',s===2?'#ffd45e':s===1?'#fff':'#ff9080');s?SFX.sel():SFX.miss();
-  st='wait';setCtl('',s===2?'브론: "좋아, 딱 알맞게 달궜군!"':s===1?'브론: "나쁘지 않아. 두드려 보자!"':'브론: "흠, 이 쇠는 좀 아쉽군. 망치질로 만회해라!"');ingot='anvil';
-  setTimeout(nextStrike,800)}
-function nextStrike(){if(job.hits.length>=5){toQuench();return}st='hammer';const k=job.hits.length;
-  job.sp=(.85+.16*k+.14*job.diff)*(job.heat===2?.92:job.heat===1?1:1.1);job.z=mkZone(rnd(.22,.78),.26-.02*job.diff,.1-.015*job.diff-.006*k);
-  cur=Math.random()<.5?0:1;cdir=cur?-1:1;gauge('🔨 망치질 '+(k+1)+'/5',job.z.g0,job.z.g1,job.z.p0,job.z.p1,1);needle(cur);setCtl('hammer')}
-function strike(){if(st!=='hammer')return;const s=zoneScore(cur,job.z);job.hits.push(s);swing=1;
-  if(s){shape=Math.min(1,shape+(s===2?.24:.16));shake=s===2?1:.6;for(let i=0;i<(s===2?22:12);i++)sparks.push(spark());(s===2?SFX.perfect:SFX.hit)();buzz(s===2?35:20)}else{SFX.miss();shake=.2}
-  big(s===2?'PERFECT!':s===1?'GOOD':'MISS',s===2?'#ffd45e':s===1?'#bff0c0':'#ff9080');gauge('🔨 망치질 '+job.hits.length+'/5',job.z.g0,job.z.g1,job.z.p0,job.z.p1,1);
-  st='wait';setCtl('','');setTimeout(nextStrike,s?420:520)}
-function toQuench(){st='quench';cur=0;cdir=1;job.sp=.9+.12*job.diff;job.z=mkZone(rnd(.6,.82),.24,.09);gauge('💧 담금질',job.z.g0,job.z.g1,job.z.p0,job.z.p1);needle(0);setCtl('quench')}
-function quench(){if(st!=='quench')return;const s=zoneScore(cur,job.z);job.qs=s;ingot='steel';SFX.hiss();buzz(30);for(let i=0;i<26;i++)steam.push({x:rnd(-8,8),y:0,vx:rnd(-4,4),vy:rnd(-22,-8),t:rnd(.8,1.6)});
-  big(s===2?'완벽한 담금질!':s===1?'좋아요!':'아슬아슬…',s===2?'#ffd45e':'#fff');st='wait';setCtl('','');$('fgGauge').classList.add('hide');setTimeout(result,1100)}
-function result(){const it=job.it,sc=job.heat+job.hits.reduce((a,b)=>a+b,0)+(job.qs||0);const q=sc>=12?3:sc>=7?2:1;
-  const prev=FG.own[it.id]||0;FG.own[it.id]=Math.max(prev,q);FG.made++;if(it.relic&&!FG.acc)FG.acc=it.id;saveF();SFX.done();buzz([40,30,60]);st='menu';
-  const up=q>prev;
-  showCard('<div class="cc'+(q===3?' legend':'')+'">'+(prev?'':'<span class="new">NEW</span>')+'<div class="cart"><img src="'+ADV+it.icon+'" alt=""></div><h3>'+esc(it.n)+'</h3><p class="qs q'+q+'">'+stars(q)+' '+QN[q]+'</p><p class="pr">점수 '+sc+'/14 · 온도 '+job.heat+' · 망치 '+job.hits.reduce((a,b)=>a+b,0)+' · 담금질 '+(job.qs||0)+'</p>'+
-   '<p class="sx">'+esc(it.eff(FG.own[it.id]))+'</p>'+(prev&&!up?'<p class="in">이미 '+QN[prev]+' 품질이 있어서 그대로 유지돼요.</p>':'')+(it.relic&&FG.acc!==it.id?'<p class="in">장신구는 하나만 찰 수 있어요. 🛡️ 장비에서 바꿔 차요.</p>':'')+
-   '<div class="hd">'+faceOf(q===3?3:q===2?1:0)+'<div class="tx"><p>'+(q===3?'걸작이다! 이건 내 평생 자랑이 되겠군.':q===2?'하하, 제법 쓸 만한 물건이 나왔어!':'흠, 일단 쓸 만은 하다. 다음엔 더 잘해 보자고.')+'</p></div></div><p class="in">용사의 모험으로 돌아가면 바로 적용돼요.</p><button class="sb big" id="fgOk">대장간으로</button></div>');
-  $('fgOk').onclick=()=>{ingot='none';shape=0;menu()};hud()}
-// ---------- cards
-function big(t,c){const e=$('fgBig');e.textContent=t;e.style.color=c||'#fff';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
-function toastF(t){const e=$('fgToast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
-function showCard(h){$('fgCard').innerHTML=h;$('fgCard').classList.remove('hide');}
-function hideCard(){$('fgCard').classList.add('hide')}
-function hud(){$('fgCoin').textContent='💰 '+coins()}
-const FP=['0 0','100% 0','0 100%','100% 100%'];const faceOf=e=>'<div class="face" style="background-position:'+FP[e||0]+'"></div>';const face=faceOf(0);
-function talk(lines,cb){let i=0;const step=()=>{if(i>=lines.length){cb&&cb();return}const l=lines[i++],[e,tx]=Array.isArray(l)?l:[0,l];showCard('<div class="cc talk">'+faceOf(e)+'<div class="tx"><b>브론</b><p>'+esc(tx)+'</p></div><button class="sb big" id="fgNx">'+(i<lines.length?'다음 ▶':'알겠어요!')+'</button></div>');$('fgNx').onclick=()=>{SFX.sel();step()}};step()}
-function menu(){st='menu';setCtl('','만든 장비는 용사의 모험으로 돌아가면 카이가 바로 챙겨요.');$('fgGauge').classList.add('hide');hud();
-  if(!FG.intro){FG.intro=1;saveF();talk([[2,'뭐? 카이 녀석이 탑에 올랐다고? 맨손으로는 어림도 없지!'],[1,'리나가 낚시로 번 💰를 가져오면 장비를 벼려 주마. 첫 번째는 내가 공짜로 해 주지!'],[0,'풀무로 쇠를 달구고, 금빛일 때 망치를 내리쳐라. 잘 벼릴수록 좋은 장비가 나온다!']],menu);return}
-  const c=coins();
-  showCard('<div class="cc menu"><div class="hd">'+face+'<div class="tx"><b>브론의 대장간</b><p>'+(FG.free?'첫 제작은 공짜다. 골라 봐!':'뭘 벼려 줄까? 💰 '+c)+'</p></div></div><div class="ilist">'+ITEMS.map(it=>{const q=FG.own[it.id]||0,cost=FG.free?0:it.cost,can=c>=cost;
-    return '<button class="irow'+(can?'':' poor')+'" data-id="'+it.id+'"><img src="'+ADV+it.icon+'" alt=""><span class="nm"><b>'+esc(it.n)+'</b><small>'+esc(it.slot)+(q?' · '+stars(q):'')+(it.relic&&FG.acc===it.id?' · 착용 중':'')+'</small></span><em>'+(cost?'💰'+cost:'무료')+'</em></button>'}).join('')+
-   '</div><p class="sx">💰는 물빛 낚시에서 물고기를 낚으면 모여요</p><button class="sb" id="fgGear">🛡️ 장비 보기</button></div>');
-  R.querySelectorAll('.irow').forEach(b=>b.onclick=()=>{SFX.sel();const it=IT[b.dataset.id];confirmCraft(it)});$('fgGear').onclick=gear}
-function confirmCraft(it){const q=FG.own[it.id]||0,cost=FG.free?0:it.cost;
-  showCard('<div class="cc"><div class="cart"><img src="'+ADV+it.icon+'" alt=""></div><h3>'+esc(it.n)+'</h3><p class="in">'+esc(it.slot)+' · 난이도 '+'🔥'.repeat(it.diff+1)+'</p>'+[1,2,3].map(k=>'<p class="ef'+(q>=k?' on':'')+'"><b>'+stars(k)+'</b> '+esc(it.eff(k))+'</p>').join('')+(q?'<p class="in">지금 '+QN[q]+' 품질. 더 잘 만들면 올라가요.</p>':'')+
-   '<button class="sb big" id="fgDo">🔨 제작하기 '+(cost?'(💰'+cost+')':'(무료)')+'</button><button class="sb" id="fgBack">돌아가기</button></div>');
-  $('fgDo').onclick=()=>craft(it.id);$('fgBack').onclick=menu}
-function gear(){if(st!=='menu')return;const own=ITEMS.filter(i=>FG.own[i.id]);
-  showCard('<div class="cc"><h3>카이의 장비</h3>'+(own.length?own.map(it=>{const q=FG.own[it.id],on=!it.relic||FG.acc===it.id;return '<div class="grow'+(on?' on':'')+'"><img src="'+ADV+it.icon+'" alt=""><span class="nm"><b>'+esc(it.n)+' '+stars(q)+'</b><small>'+esc(it.eff(q))+'</small></span>'+(it.relic?'<button class="eq" data-id="'+it.id+'">'+(on?'착용 중':'착용')+'</button>':'<i>자동</i>')+'</div>'}).join(''):'<p class="in">아직 만든 장비가 없어요.</p>')+
-   '<p class="in">무기·방패는 자동으로 챙기고, 장신구는 하나만 골라 차요.</p><button class="sb big" id="fgGx">닫기</button></div>');
-  R.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{FG.acc=b.dataset.id;saveF();SFX.coin();gear()});$('fgGx').onclick=menu}
-// ---------- spark/steam
-// ---------- art (bg units = pixels of the 720px-wide background)
-const IMG={};['bg_forge.webp','bron_idle.png','bron_atk.png'].forEach(f=>{const i=new Image();i.src='assets/forge/'+f;IMG[f]=i});
-const BW=720,BH=1290,AV={x:.535*BW,y:.662*BH},FI={x:.085*BW,y:.60*BH},BRH=.27*BH;
-let L={s:.5,ox:0,oy:0};
-const AXp=()=>AV.x,AYp=()=>AV.y;
-function spark(){return {x:AV.x+rnd(-20,40),y:AV.y-8,vx:rnd(-280,280),vy:rnd(-380,-110),t:rnd(.3,.7),c:Math.random()<.5?'#ffd45e':'#ff8a2a',z:rnd(5,9)}}
-// ---------- update
-function update(dt){T+=dt;
-  if(st==='heat'){if(hold){temp+=(.3+.14*job.diff)*dt;fireT-=dt;if(fireT<=0){fireT=.11;SFX.fire()}}else temp-=.06*dt;temp=clamp(temp,0,1.02);needle(temp);if(temp>=1.02){toastF('과열됐어요! 바로 꺼냈어요');takeOut()}}
-  if(st==='hammer'||st==='quench'){cur+=cdir*dt*job.sp;if(cur>1){cur=1;cdir=-1}if(cur<0){cur=0;cdir=1}needle(cur)}
-  glow=lerp(glow,st==='heat'&&hold?1:st==='heat'?.55:.3,Math.min(1,dt*5));swing=Math.max(0,swing-dt*2.6);shake=Math.max(0,shake-dt*4);
-  sparks.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1100*dt});sparks=sparks.filter(p=>p.t>0);
-  steam.forEach(p=>{p.t-=dt;p.x+=p.vx*7*dt;p.y+=p.vy*7*dt});steam=steam.filter(p=>p.t>0);
-  if(Math.random()<dt*(2+glow*10))sparks.push({x:FI.x+rnd(-30,40),y:FI.y-rnd(40,120),vx:rnd(-30,50),vy:rnd(-200,-80),t:rnd(.5,1.1),c:'#ff9a3a',z:rnd(4,7)})}
-// ---------- draw
 function draw(){if(!cv.width)return;const r=cv.getBoundingClientRect(),dpr=cv.width/r.width,cw=r.width,ch=r.height;
-  const s=Math.max(cw/BW,ch/BH),ox=(cw-BW*s)/2,oy=ch-BH*s;L={s,ox,oy};
+  // focus on the anvil area: scale so that the scene band shows furnace, anvil and Bron
+  const s=Math.max(cw/BW,ch/(BH*.42)),ox=(cw-BW*s)/2,oy=ch*.62-AV.y*s;
   const sh=shake?rnd(-1,1)*shake*4:0;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#140a10';ctx.fillRect(0,0,cw,ch);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#140a10';ctx.fillRect(0,0,cw,ch);
   ctx.save();ctx.translate(ox+sh,oy);ctx.scale(s,s);
-  const bg=IMG['bg_forge.webp'];if(bg.complete&&bg.naturalWidth)ctx.drawImage(bg,0,0,BW,BH);
-  // fire glow
+  if(ok(IMG['bg_forge.webp']))ctx.drawImage(IMG['bg_forge.webp'],0,0,BW,BH);
   const g=ctx.createRadialGradient(FI.x,FI.y,20,FI.x,FI.y,260+glow*140);g.addColorStop(0,'rgba(255,150,50,'+(.12+.38*glow)+')');g.addColorStop(1,'rgba(255,90,20,0)');
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,BW,BH);ctx.globalCompositeOperation='source-over';
-  // ingot
-  const tv=ingot==='steel'?0:st==='heat'||ingot==='fire'?temp:Math.max(0,temp-(job?job.hits.length*.05:0));
-  const bar=(x,y,w,h,c,lit)=>{ctx.fillStyle='#1a1220';ctx.fillRect(x-w/2-3,y-h-3,w+6,h+6);ctx.fillStyle=c;ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle=lit;ctx.fillRect(x-w/2,y-h,w,Math.max(3,h*.25))};
-  if(ingot==='fire')bar(FI.x+40,FI.y+40,70,16,heatCol(tv),'#fff6');
-  else if(ingot!=='none'){const w=70+shape*80,h=20-shape*8;
-    if(ingot==='steel'){bar(AV.x,AV.y,w,h,'#c8d0e0','#fff');if(job&&job.it.id==='sword'){ctx.fillStyle='#8a5a36';ctx.fillRect(AV.x+w/2,AV.y-h-6,16,h+12)}}
-    else{bar(AV.x,AV.y,w,h,heatCol(tv),'#fff8');ctx.globalCompositeOperation='lighter';const ig=ctx.createRadialGradient(AV.x,AV.y-8,4,AV.x,AV.y-8,110);ig.addColorStop(0,'rgba(255,170,60,'+(.45*clamp(tv,0,1))+')');ig.addColorStop(1,'rgba(255,90,0,0)');ctx.fillStyle=ig;ctx.fillRect(AV.x-120,AV.y-130,240,240);ctx.globalCompositeOperation='source-over'}}
-  // bron
-  const atk=swing>.35,im=IMG[atk?'bron_atk.png':'bron_idle.png'];
-  if(im.complete&&im.naturalWidth){const h=BRH,w=im.naturalWidth*h/im.naturalHeight,foot=AV.y+.2*BRH+(atk?0:Math.sin(T*2.2)*2);
-    const x=atk?AV.x+24-.11*w:AV.x+46;ctx.drawImage(im,x,foot-h,w,h)}
-  // particles
+  if(showIngot){const w=70+shape*80,h=20-shape*8,x=AV.x,y=AV.y;ctx.fillStyle='#1a1220';ctx.fillRect(x-w/2-3,y-h-3,w+6,h+6);ctx.fillStyle=heatCol(ingotHeat);ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle='#fff8';ctx.fillRect(x-w/2,y-h,w,Math.max(3,h*.25))}
+  ctx.imageSmoothingEnabled=false;const key=pose==='wind'?'bron_wind.png':pose==='atk'?'bron_atk.png':'bron_idle.png',im=IMG[key];
+  if(ok(im)){const h=BRH,w=im.naturalWidth*h/im.naturalHeight,foot=AV.y+.2*BRH+(pose==='idle'?Math.sin(T*2.2)*2:0);
+    const x=pose==='atk'?AV.x+24-.11*w:pose==='wind'?AV.x+40:AV.x+46;ctx.drawImage(im,x,foot-h,w,h)}
   sparks.forEach(p=>{ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.z,p.z)});
-  steam.forEach(p=>{const z=14+(1.6-p.t)*22;ctx.globalAlpha=clamp(p.t/1.6,0,.6);ctx.fillStyle='#e8f0ff';ctx.fillRect(AV.x+p.x*7-z/2,AV.y-20+p.y*7-z/2,z,z)});ctx.globalAlpha=1;
+  steam.forEach(p=>{const z=14+(1.6-p.t)*22;ctx.globalAlpha=clamp(p.t/1.6,0,.6);ctx.fillStyle='#e8f0ff';ctx.fillRect(AV.x+p.x-z/2,AV.y-20+p.y-z/2,z,z)});ctx.globalAlpha=1;
   ctx.restore()}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-(last||t))/1000);last=t;update(dt);draw()}
-$('fgGearB').onclick=()=>{if(st==='menu')gear();else toastF('제작이 끝나면 볼 수 있어요')};
-function enter(){loadF();resize();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);hud();if(st==='menu'||!job)menu()}
-function leave(){cancelAnimationFrame(raf);hold=false;pressed={}}
+// ---------- Shisen-sho puzzle
+let G=null;// {it,lvl,cols,rows,grid,sel,left,total,pairs,hints,shuf,combo,lastT,on}
+const brd=$('fgBoard');
+function newGame(it,lvl){const [c,r,k,sec]=PZ[lvl];const n=c*r,per=n/k;const tiles=[];for(let i=0;i<k;i++)for(let j=0;j<per;j++)tiles.push(i);
+  G={it,lvl,cols:c,rows:r,grid:[],sel:null,left:sec,total:sec,pairs:n/2,done:0,hints:3,shuf:2,combo:0,lastT:-9,on:true,best:0};
+  do{shuffleArr(tiles);G.grid=[];for(let y=0;y<r;y++)G.grid.push(tiles.slice(y*c,y*c+c))}while(!findMove());
+  showIngot=true;shape=0;ingotHeat=.6;layoutBoard();renderBoard();timerUI();$('fgBar').classList.remove('hide');hint('같은 재료 두 개를 골라요. 꺾이는 곳이 두 번 이하인 길로 이어져야 해요.')}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const at=(x,y)=>(x<0||y<0||x>=G.cols||y>=G.rows)?-1:G.grid[y][x];
+// path with at most 2 turns through empty cells; border ring (one cell outside) is free
+function link(a,b){if(a.x===b.x&&a.y===b.y)return null;const W=G.cols+2,H=G.rows+2;const free=(x,y)=>{const gx=x-1,gy=y-1;if(x<0||y<0||x>=W||y>=H)return false;if(gx===b.x&&gy===b.y)return true;if(gx<0||gy<0||gx>=G.cols||gy>=G.rows)return true;return G.grid[gy][gx]<0};
+  const D=[[1,0],[-1,0],[0,1],[0,-1]];const best={};const Q=[];const sx=a.x+1,sy=a.y+1,tx=b.x+1,ty=b.y+1;
+  for(let d=0;d<4;d++)Q.push([sx,sy,d,0,[[sx,sy]]]);
+  while(Q.length){const [x,y,d,t,p]=Q.shift();const nx=x+D[d][0],ny=y+D[d][1];if(!free(nx,ny))continue;const np=p.concat([[nx,ny]]);if(nx===tx&&ny===ty)return np;
+    const k=nx+','+ny+','+d;if(best[k]!=null&&best[k]<=t)continue;best[k]=t;
+    for(let e=0;e<4;e++){if(e===(d^1))continue;const tt=t+(e===d?0:1);if(tt>2)continue;Q.push([nx,ny,e,tt,np])}}
+  return null}
+function findMove(){const pos={};for(let y=0;y<G.rows;y++)for(let x=0;x<G.cols;x++){const v=G.grid[y][x];if(v<0)continue;(pos[v]=pos[v]||[]).push({x,y})}
+  for(const v in pos){const L=pos[v];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(link(L[i],L[j]))return [L[i],L[j]]}}return null}
+let TS=40,BX=0,BY=0;
+function layoutBoard(){if(!G)return;const r=brd.getBoundingClientRect();if(!r.width)return;TS=Math.floor(Math.min((r.width-8)/G.cols,(r.height-8)/G.rows));BX=Math.floor((r.width-TS*G.cols)/2);BY=Math.floor((r.height-TS*G.rows)/2);renderBoard()}
+function renderBoard(){if(!G){brd.innerHTML='';return}let h='';for(let y=0;y<G.rows;y++)for(let x=0;x<G.cols;x++){const v=G.grid[y][x];if(v<0)continue;const sel=G.sel&&G.sel.x===x&&G.sel.y===y;
+  h+='<button class="tile k'+v+(sel?' sel':'')+'" data-x="'+x+'" data-y="'+y+'" style="left:'+(BX+x*TS)+'px;top:'+(BY+y*TS)+'px;width:'+(TS-3)+'px;height:'+(TS-3)+'px;font-size:'+Math.round(TS*.52)+'px">'+KINDS[v]+'</button>'}
+  brd.innerHTML=h+'<svg class="lk" id="fgLink"></svg>';brd.querySelectorAll('.tile').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();tap(+b.dataset.x,+b.dataset.y)}))}
+function tap(x,y){if(!G||!G.on)return;const v=at(x,y);if(v<0)return;
+  if(!G.sel){G.sel={x,y};SFX.pick();renderBoard();return}
+  if(G.sel.x===x&&G.sel.y===y){G.sel=null;renderBoard();return}
+  if(at(G.sel.x,G.sel.y)!==v){G.sel={x,y};SFX.pick();renderBoard();return}
+  const p=link(G.sel,{x,y});if(!p){SFX.miss();big('길이 막혔어요','#ff9080');G.sel={x,y};renderBoard();return}
+  drawPath(p);G.grid[G.sel.y][G.sel.x]=-1;G.grid[y][x]=-1;G.sel=null;G.done++;
+  const now=G.total-G.left;G.combo=now-G.lastT<=3?G.combo+1:1;G.lastT=now;G.best=Math.max(G.best,G.combo);
+  shape=G.done/G.pairs;strike(G.combo>=3?2:1);if(G.combo>=3){G.left=Math.min(G.total,G.left+2);big(G.combo+' 콤보! +2초','#ffd45e')}
+  setTimeout(()=>{if(!G)return;renderBoard();if(G.done>=G.pairs){endGame(true);return}if(!findMove()){autoShuffle()}},180)}
+function drawPath(p){const s=$('fgLink');if(!s)return;const pts=p.map(([x,y])=>(BX+(x-1)*TS+TS/2-1.5)+','+(BY+(y-1)*TS+TS/2-1.5)).join(' ');s.innerHTML='<polyline points="'+pts+'"/>'}
+function autoShuffle(){const cells=[],vals=[];for(let y=0;y<G.rows;y++)for(let x=0;x<G.cols;x++)if(G.grid[y][x]>=0){cells.push([x,y]);vals.push(G.grid[y][x])}
+  let n=0;do{shuffleArr(vals);cells.forEach(([x,y],i)=>G.grid[y][x]=vals[i]);n++}while(!findMove()&&n<50);SFX.shuf();big('재료를 다시 섞었어요','#bfe6ff');renderBoard()}
+function useHint(){if(!G||!G.on)return;if(G.hints<=0){toastF('힌트를 다 썼어요');return}const m=findMove();if(!m)return;G.hints--;timerUI();SFX.sel();
+  m.forEach(({x,y})=>{const b=brd.querySelector('.tile[data-x="'+x+'"][data-y="'+y+'"]');if(b)b.classList.add('hint')})}
+function useShuffle(){if(!G||!G.on)return;if(G.shuf<=0){toastF('섞기를 다 썼어요');return}G.shuf--;G.left=Math.max(1,G.left-5);G.sel=null;autoShuffle();timerUI();toastF('섞기: 시간 -5초')}
+function timerUI(){if(!G)return;const p=G.left/G.total;$('fgTm').style.width=(p*100)+'%';$('fgTm').className=p<.25?'lo':'';$('fgTt').textContent=Math.ceil(G.left)+'초';
+  $('fgHn').textContent='💡 '+G.hints;$('fgSh').textContent='🔀 '+G.shuf;$('fgPr').textContent=G.done+'/'+G.pairs}
+function endGame(win){if(!G||!G.on)return;G.on=false;lastBest=G.best;const leftS=Math.ceil(G.left);const it=G.it,lvl=G.lvl;$('fgBar').classList.add('hide');
+  if(win){FG.own[it.id]=lvl;FG.made++;if(it.relic&&!FG.acc)FG.acc=it.id;saveF();SFX.done();SFX.hiss();buzz([40,30,60]);for(let i=0;i<26;i++)steam.push({x:rnd(-60,60),y:0,vx:rnd(-30,30),vy:rnd(-160,-60),t:rnd(.8,1.6)});
+    setTimeout(()=>{brd.innerHTML='';G=null;showIngot=false;
+      showCard('<div class="cc'+(lvl>=4?' legend':'')+'"><span class="new">Lv '+lvl+'</span><div class="cart"><img src="'+it.icon+'" alt=""></div><h3>'+esc(it.n)+' Lv '+lvl+'</h3><p class="pr">남은 시간 '+leftS+'초 · 최고 콤보 '+lastBest+'</p><p class="sx">'+esc(it.eff(lvl))+'</p>'+
+        (it.relic&&FG.acc!==it.id?'<p class="in">장신구는 하나만 찰 수 있어요. 🛡️ 장비에서 바꿔 차요.</p>':'')+
+        '<div class="hd">'+faceOf(lvl>=4?3:1)+'<div class="tx"><p>'+(lvl>=it.max?'최고 단계다! 이 이상은 나도 못 만들어.':lvl>=3?'이 정도면 탑 위층에서도 버틸 거다.':'하하, 제법 쓸 만한 물건이 나왔어!')+'</p></div></div><p class="in">용사의 모험으로 돌아가면 바로 적용돼요.</p><button class="sb big" id="fgOk">대장간으로</button></div>');
+      $('fgOk').onclick=menu;hud()},900)}
+  else{const back=Math.floor((G.paid||0)/2);if(back)addCoins(back);SFX.fail();buzz(60);
+    setTimeout(()=>{brd.innerHTML='';G=null;showIngot=false;
+      showCard('<div class="cc"><h3>시간 초과!</h3><div class="hd">'+faceOf(2)+'<div class="tx"><p>쇠가 식어 버렸군… 재료 절반은 돌려주마. 다시 해 보자고!</p></div></div><p class="pr">'+(back?'💰 '+back+' 돌려받음':'')+'</p><button class="sb big" id="fgOk">대장간으로</button></div>');$('fgOk').onclick=menu;hud()},700)}}
+let lastBest=0;
+// ---------- UI helpers
+function big(t,c){const e=$('fgBig');e.textContent=t;e.style.color=c||'#fff';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function toastF(t){const e=$('fgToast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function hint(t){$('fgHint').textContent=t}
+function showCard(h){$('fgCard').innerHTML=h;$('fgCard').classList.remove('hide')}
+function hideCard(){$('fgCard').classList.add('hide')}
+function hud(){$('fgCoin').textContent='💰 '+coins()}
+const FP=['0 0','100% 0','0 100%','100% 100%'];const faceOf=e=>'<div class="face" style="background-position:'+FP[e||0]+'"></div>';
+function talk(lines,cb){let i=0;const step=()=>{if(i>=lines.length){cb&&cb();return}const l=lines[i++],[e,tx]=Array.isArray(l)?l:[0,l];showCard('<div class="cc talk">'+faceOf(e)+'<div class="tx"><b>브론</b><p>'+esc(tx)+'</p></div><button class="sb big" id="fgNx">'+(i<lines.length?'다음 ▶':'알겠어요!')+'</button></div>');$('fgNx').onclick=()=>{SFX.sel();step()}};step()}
+const stars=(l,m)=>'◆'.repeat(l)+'◇'.repeat(m-l);
+function menu(){hint('재료 퍼즐을 맞출 때마다 브론이 망치를 내리쳐요.');hud();
+  if(FG.intro<2){const first=!FG.intro;FG.intro=2;saveF();talk(first?[[2,'뭐? 카이 녀석이 탑에 올랐다고? 맨손으로는 어림도 없지!'],[1,'리나가 낚시로 번 💰를 가져오면 장비를 벼려 주마. 첫 번째는 내가 공짜로 해 주지!'],[0,'같은 재료 둘을 찾아 이어 주면 내가 망치를 내리친다. 시간 안에 판을 다 비우면 장비 완성이다!']]:[[1,'오, 왔군! 대장간 방식을 바꿨다.'],[0,'이제 장비는 단계(Lv)로 올린다. 같은 재료 둘을 찾아 이어 주면 내가 망치를 내리치지.'],[3,'단계가 오를수록 재료판이 커지고 빡빡해진다. 각오해 둬!']],menu);return}
+  const c=coins();
+  showCard('<div class="cc menu"><div class="hd">'+faceOf(0)+'<div class="tx"><b>브론의 대장간</b><p>'+(FG.free?'첫 제작은 공짜다. 골라 봐!':'뭘 벼려 줄까? 💰 '+c)+'</p></div></div><div class="ilist">'+ITEMS.map(it=>{const l=lv(it.id),mx=l>=it.max,cost=costOf(it),can=!mx&&c>=cost;
+    return '<button class="irow'+(can?'':' poor')+'" data-id="'+it.id+'"'+(mx?' disabled':'')+'><img src="'+it.icon+'" alt=""><span class="nm"><b>'+esc(it.n)+' <i class="lv">'+stars(l,it.max)+'</i></b><small>'+esc(l?it.eff(l):it.slot+' · 아직 없음')+(it.relic&&FG.acc===it.id?' · 착용 중':'')+'</small></span><em>'+(mx?'MAX':cost?'💰'+cost:'무료')+'</em></button>'}).join('')+
+   '</div><p class="sx">💰는 물빛 낚시에서 모여요 · 실패하면 절반 환불</p><button class="sb" id="fgGear">🛡️ 장비 보기</button></div>');
+  R.querySelectorAll('.irow').forEach(b=>b.onclick=()=>{SFX.sel();confirmCraft(IT[b.dataset.id])});$('fgGear').onclick=gear}
+function confirmCraft(it){const l=lv(it.id),n=l+1,cost=costOf(it),[c,r,k,sec]=PZ[n];
+  showCard('<div class="cc"><div class="cart"><img src="'+it.icon+'" alt=""></div><h3>'+esc(it.n)+' Lv '+l+' → '+n+'</h3><p class="sx">'+esc(it.eff(n))+'</p><p class="in">재료판 '+c+'×'+r+' · 재료 '+k+'종 · 제한 '+sec+'초</p>'+(l?'<p class="in">지금: '+esc(it.eff(l))+'</p>':'')+
+   '<button class="sb big" id="fgDo">🔨 벼리기 '+(cost?'(💰'+cost+')':'(무료)')+'</button><button class="sb" id="fgBack">돌아가기</button></div>');
+  $('fgDo').onclick=()=>start(it);$('fgBack').onclick=menu}
+function start(it){const cost=costOf(it);if(coins()<cost){toastF('💰가 '+(cost-coins())+' 모자라요. 물빛 낚시로 모아 와요!');SFX.warn();return}
+  if(cost)addCoins(-cost);const wasFree=FG.free;if(FG.free){FG.free=0;saveF()}hud();hideCard();newGame(it,lv(it.id)+1);G.paid=cost;big(wasFree?'첫 제작은 공짜!':it.n+' Lv '+G.lvl,'#ffd45e')}
+function gear(){const own=ITEMS.filter(i=>lv(i.id));
+  showCard('<div class="cc"><h3>카이의 장비</h3>'+(own.length?own.map(it=>{const l=lv(it.id),on=!it.relic||FG.acc===it.id;return '<div class="grow'+(on?' on':'')+'"><img src="'+it.icon+'" alt=""><span class="nm"><b>'+esc(it.n)+' Lv '+l+'</b><small>'+esc(it.eff(l))+'</small></span>'+(it.relic?'<button class="eq" data-id="'+it.id+'">'+(on?'착용 중':'착용')+'</button>':'<i>자동</i>')+'</div>'}).join(''):'<p class="in">아직 만든 장비가 없어요.</p>')+
+   '<p class="in">장신구 말고는 자동으로 챙기고, 장신구는 하나만 골라 차요.</p><button class="sb big" id="fgGx">닫기</button></div>');
+  R.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{FG.acc=b.dataset.id;saveF();SFX.coin();gear()});$('fgGx').onclick=menu}
+$('fgGearB').onclick=()=>{if(G&&G.on){toastF('제작이 끝나면 볼 수 있어요');return}gear()};
+$('fgHintB').onclick=useHint;$('fgShufB').onclick=useShuffle;
+function enter(){loadF();for(const k in FG.own){const it=IT[k];if(it)FG.own[k]=Math.min(it.max,FG.own[k])}resize();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);hud();if(!G)menu()}
+function leave(){cancelAnimationFrame(raf)}
 window.CARTS=window.CARTS||{};
-window.CARTS.forge={label:'망치',a:()=>{const b=$('fgCtl').querySelector('.sb');if(b){press(b.id,true);setTimeout(()=>press(b.id,false),120)}},b:()=>{if(st==='menu')gear()},up:()=>{},down:()=>{},enter,leave,canLeave:()=>st==='menu'||st==='wait'&&!job,noLeave:()=>toastF('제작 중에는 자리를 비울 수 없어요!')};
+window.CARTS.forge={label:'망치',a:()=>{},b:()=>{if(!G)gear()},up:()=>{},down:()=>{},enter,leave,canLeave:()=>!G,noLeave:()=>toastF('제작 중에는 자리를 비울 수 없어요!')};
 })();</script>
 <script>(()=>{
 const R=document.getElementById('scrAdv');const $=id=>R.querySelector('#'+id);
@@ -1761,6 +1782,7 @@ const ENC={easy:[['rat'],['slime'],['bee','bee'],['rat','slime']],mid:[['rat','s
 function applyForge(){if(!S)return '';const fg=load('aeth_forge')||{},own=fg.own||{},fm=[];
   if(!S.fga&&S.forgeMsg)S.fga={sword:own.sword||0,shield:own.shield||0,acc:fg.acc?{[fg.acc]:own[fg.acc]||0}:{}};
   const A=S.fga=S.fga||{sword:0,shield:0,acc:{}};
+  const ar=(own.armor||0)-(A.armor||0);if(ar>0){S.max+=ar*4;S.hp+=ar*4;A.armor=own.armor;fm.push('최대 HP +'+ar*4)}
   [['sword','slash','베기+'],['shield','guard','막기+']].forEach(([k,id,nm])=>{let n=(own[k]||0)-(A[k]||0);if(n<=0)return;let d=0;S.deck.forEach(c=>{if(n>0&&c.id===id&&!c.u){c.u=1;n--;d++}});A[k]=own[k];if(d)fm.push(nm+' '+d+'장')});
   const AR={hook:'hook',whet:'whet',boot:'boot'}[fg.acc];
   if(AR&&own[fg.acc]){const q=own[fg.acc],had=A.acc[fg.acc]||0,gv=x=>x===3?30:x===2?15:0;if(q>had){if(!S.relics.includes(AR)){S.relics.push(AR);fm.push(RELICS[AR].n)}const g=gv(q)-gv(had);if(g>0){S.gold+=g;fm.push('골드 +'+g)}A.acc[fg.acc]=q}}
@@ -1872,7 +1894,7 @@ function seaItems(keys,kind){const sea=load('aeth_sea')||{};const it=sea.items||
   if((kind==='boss'||kind==='mid')&&it.bream>0){it.bream--;S.hp=Math.min(S.max,S.hp+15);msg.push(['rina',1,'도미구이 싸 왔어! 든든하게 먹고 힘내! (HP +15)'])}
   if(msg.length){sea.items=it;store('aeth_sea',sea);B.seaMsg=msg}}
 function startBattle(keys,kind){
-  B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet')};
+  B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0};
   view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m);
   $('bRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('bRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   if(S.relics.includes('charm')){B.p.block=6;setTimeout(()=>relicFx('charm','방어 6'),700)}
@@ -1983,7 +2005,7 @@ function throwDie(title,cb){const o=$('bigDie');const b=o.querySelector('b'),hin
         setTimeout(()=>{o.className='bigdie hide';dieUI();if(B)cb(fin)},fin>=5?800:560)};
       if(fin!==n){setTimeout(()=>{b.innerHTML=face(fin);b.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:260});hint.textContent='🔮 눈 +'+mod;show()},300)}else show()};
     const second=n1=>{if(adv){const n2=ri(1,6);hint.textContent='🍀 한 번 더!';setTimeout(()=>land(n2,.4,()=>{const best=Math.max(n1,n2);hint.textContent='🍀 '+n1+' / '+n2+' → '+best;b.innerHTML=face(best);setTimeout(()=>fire(best),450)}),350)}else fire(n1)};
-    const fire=n=>{if(n===1&&S.relics.includes('firefly')&&!B.ffUsed){B.ffUsed=1;o.className='bigdie land lo';hint.innerHTML=relIco('firefly')+' 반딧불 병 발동! 1은 무효, 다시 던져요';o.classList.add('relon');SFX.coin&&SFX.coin();buzz(30);
+    const fire=n=>{if(n===1&&B.dieRe>0){B.dieRe--;o.className='bigdie land lo';hint.textContent='🎲 강철 주사위! 1은 무효, 다시 던져요 (남은 '+B.dieRe+')';SFX.coin&&SFX.coin();buzz(30);blog('🎲 강철 주사위 발동: 1 다시 굴림','die');setTimeout(()=>{const n3=ri(1,6);land(n3,.45,()=>settle(n3))},900);return}if(n===1&&S.relics.includes('firefly')&&!B.ffUsed){B.ffUsed=1;o.className='bigdie land lo';hint.innerHTML=relIco('firefly')+' 반딧불 병 발동! 1은 무효, 다시 던져요';o.classList.add('relon');SFX.coin&&SFX.coin();buzz(30);
         setTimeout(()=>{o.classList.remove('relon');const n3=ri(1,6);land(n3,.45,()=>settle(n3))},1100)}else settle(n)};
     land(n,pw,()=>second(n))};
   o.onpointerdown=e=>{e.preventDefault();p0={y:e.clientY,t:performance.now()}};
