@@ -621,13 +621,14 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #scrMenu .wmGo small{display:block;font:400 11px G;color:#6a3a10}
 #scrAdv .stage{z-index:3;pointer-events:none}
 #scrMenu .pin .pi{position:relative}#scrMenu .pin .pi .pimg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);image-rendering:pixelated;border-radius:50%}
+#scrMenu .pin .pi.art{width:60px!important;height:60px!important}#scrMenu .pin.main .pi.art{width:78px!important;height:78px!important}#scrMenu .pin .pi .pimg{image-rendering:auto!important}
 #scrMenu .pin .pi.art{background:none!important;border:0!important;box-shadow:0 5px 0 #0007!important;font-size:0!important}
 #scrAdv .bossmark{position:absolute;left:50%;top:3%;width:46%;transform:translateX(-50%);z-index:4;image-rendering:pixelated;animation:bmk .7s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes bmk{0%{transform:translateX(-50%) scale(2.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #scrAdv .sfximg{position:absolute;left:4%;top:16%;width:58%;z-index:4;opacity:0;transform:rotate(-10deg);image-rendering:pixelated;pointer-events:none}
 #scrAdv .sfximg.on.show{animation:sfxin .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes sfxin{0%{opacity:0;transform:rotate(-10deg) scale(.3)}35%{opacity:1;transform:rotate(-10deg) scale(1.15)}50%{transform:rotate(-7deg) scale(1) translateX(-4px)}60%{transform:rotate(-12deg) translateX(4px)}100%{opacity:1;transform:rotate(-10deg) scale(1)}}
-#scrAdv .cutplate{position:absolute;left:3%;right:3%;bottom:5%;aspect-ratio:1024/420;background:url(assets/ui/boss_plate.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;z-index:4;image-rendering:pixelated;animation:slidein .5s .15s cubic-bezier(.2,1.3,.4,1) both}
+#scrAdv .cutplate{position:absolute;left:3%;right:3%;bottom:5%;aspect-ratio:500/206;background:url(assets/ui/boss_plate.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;z-index:4;image-rendering:pixelated;animation:slidein .5s .15s cubic-bezier(.2,1.3,.4,1) both}
 #scrAdv .cutplate .cutname{position:static!important;padding-top:3%;font:400 clamp(20px,8cqw,30px) GB,G!important;color:#ffe9a0!important;text-shadow:2px 2px 0 #3a0610,-1px -1px 0 #3a0610,1px -1px 0 #3a0610,-1px 1px 0 #3a0610,0 0 10px #ff6a3a!important;letter-spacing:1px}
 .dev[data-cart=adv] .top,.dev[data-cart=sea] .top,.dev[data-cart=forge] .top,.dev[data-cart=menu] .top{display:none!important}
 #scrAdv .bRel{display:none!important}
@@ -2329,7 +2330,7 @@ function render(){
   const PIN={adv:[64.5,36,'🏰','탑'],tower:[43,47,'🗡️','등대 수련장'],sea:[28.5,66,'🎣','물빛 마을'],forge:[86,27,'🔨','화산 대장간']};
   $('carts').innerHTML=CARTS_LIST.map((c,i)=>{const p=PIN[c.id];if(!p)return '';return '<button class="opt pin'+(c.id==='adv'?' main':'')+(!(window.READY||{})[c.id]?' lock':rd('aeth_seen_'+c.id).v?'':' new')+'" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+c.c+'"><span class="pi"><img class="pimg" src="assets/ui/pin_'+c.id+'.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()">'+p[2]+'</span><span class="pn">'+(c.id==='adv'?'<span class="mq">★ 메인 퀘스트</span>':'')+esc(c.name)+'<small>'+esc(p[3]+' · '+sub[c.id])+'</small></span></button>'}).join('');
   const wm=$('wmap');if(wm)[30,200].forEach(t=>setTimeout(()=>{wm.scrollLeft=wm.firstElementChild.offsetWidth*.62-wm.clientWidth/2},t));
-  $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(rd('aeth_adv_meta').clear1?'제1장 클리어 · 2장 준비 중':'제1장 초원의 층')+'</small></button><div style="margin-top:6px;text-align:center">🎣 낚시로 도감과 💰를 모으고, 🔨 대장간에서 장비를 벼려요</div>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
+  $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(rd('aeth_adv_meta').clear1?'제1장 클리어 · 2장 준비 중':'제1장 초원의 층')+'</small></button>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
 }
 let msgT=null;
 function flashMsg(t){$('links').innerHTML='<b>알림</b><br>'+esc(t);clearTimeout(msgT);msgT=setTimeout(render,1800)}
