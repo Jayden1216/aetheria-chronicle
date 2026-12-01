@@ -728,6 +728,12 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .a{background:var(--pink);margin-top:-26px}.b{background:#e0a81f}
 @media(max-height:660px){.dpad{transform:scale(.75)}.btn{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.blink,.new,.opt.on::before{animation:none}}
+/* 전투 배치 v2: 캐릭터 축소, 모찌 위치, 기록창 1줄 */
+#scrAdv .stage .kai{height:38%!important;left:25%!important;bottom:8%!important}
+#scrAdv .stage .mochi{height:10.5%!important;left:10%!important;top:auto!important;bottom:27%!important}
+#scrAdv .stage .ksh{left:29%!important;bottom:7.2%!important;width:15%!important}
+#scrAdv .btick{min-height:0!important;padding:3px 8px!important}
+#scrAdv .btick p.old{display:none}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="에테리아"></head>
 <body>
@@ -1613,7 +1619,7 @@ const RELICS={
 
 // ---------- enemies
 const FIMG={rat:'e_rat',slime:'e_slime',shroom:'e_shroom',goblin:'e_goblin',bee:'e_bee',golem:'e_golem',queen:'e_queen',slimeb:'e_slimeb',hedge:'b_hedge',king:'b_king'};
-const FSZ={rat:15,slime:17,slimeb:14.5,bee:19,shroom:20,goblin:21,golem:30,queen:27,hedge:40,king:40};
+const FSZ={rat:13,slime:14.5,slimeb:12.5,bee:16,shroom:17,goblin:18,golem:25.5,queen:23,hedge:33,king:33};
 const FOES={
  rat:{n:'들쥐',hp:[11,14],spr:'rat',ai:[{t:'atk',n:6},{t:'atk',n:4,weak:1}]},
  slime:{n:'초원 슬라임',hp:[14,17],spr:'slime',ai:[{t:'atk',n:5},{t:'def',n:6},{t:'atk',n:7}]},
@@ -1904,11 +1910,12 @@ function renderB(){if(!B)return;tick();const p=B.p;
   renderFoes();
 }
 const SLOT=[[[56,54]],[[36,55],[70,48]],[[24,55],[52,46],[79,55]],[[18,55],[40,45],[62,55],[85,45]],[[14,56],[32,45],[50,56],[68,45],[87,56]]];
-function foeXY(i){const live=B.foes.filter(f=>!f.dead||f.el&&f.el.isConnected),n=Math.min(5,B.foes.length),s=SLOT[n-1];return s[Math.min(i,s.length-1)]}
+const BOSS_XY=[60,58],BSLOT=[[18,47],[83,49],[33,38],[78,36]];
+function foeXY(i){const n=Math.min(5,B.foes.length),bi=B.foes.findIndex(f=>FOES[f.k].boss);if(bi<0){const s=SLOT[n-1];return s[Math.min(i,s.length-1)]}if(i===bi)return BOSS_XY;const m=i<bi?i:i-1;return BSLOT[Math.min(m,BSLOT.length-1)]}
 function renderFoes(){const host=$('foes');B.foes.forEach((f,i)=>{
   if(!f.el){const el=document.createElement('button');el.className='foe';el.dataset.i=i;el.innerHTML='<span class="lab"><span class="tga"></span><span class="intent"></span><span class="hrow"><span class="blk"></span><span class="fhp"><i></i><em></em></span></span><span class="fst"></span></span>';el.appendChild(sprImg(FIMG[f.k],sprOf(FOES[f.k].spr),'fs'));host.appendChild(el);f.el=el}
   const el=f.el;if(f.dead){if(!el.classList.contains('die')){el.classList.add('die');setTimeout(()=>el.remove(),600)}return}
-  const [x,y]=foeXY(i),h=FSZ[f.k]||32;Object.assign(el.style,{left:x+'%',bottom:(100-y)+'%',height:h+'%'});el.classList.toggle('tg',tgtCard!=null);
+  const [x,y]=foeXY(i),h=FSZ[f.k]||32;Object.assign(el.style,{left:x+'%',bottom:(100-y)+'%',height:h+'%',zIndex:Math.round(y)});el.classList.toggle('tg',tgtCard!=null);
   const it=intentOf(f),lab=it.t==='atk'?'공격 '+(it.n+(f.st.str||0))+(it.times?'×'+it.times:'')+'🎲'+(it.poison?' 독'+it.poison:'')+(it.weak?' 약화':''):it.t==='def'?'방어':it.t==='buff'?'강화':it.t==='summon'?'부하 호출':'';
   const ie=el.querySelector('.intent');ie.textContent=lab;ie.className='intent i-'+it.t;el.querySelector('.fhp i').style.width=(Math.max(0,f.hp)/f.max*100)+'%';el.querySelector('.fhp em').textContent=Math.max(0,f.hp)+'/'+f.max;const fb=el.querySelector('.blk');fb.textContent=f.block||'';fb.classList.toggle('on',f.block>0);el.querySelector('.fst').innerHTML=stTxt(f.st)})}
 function fx(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||450)}
