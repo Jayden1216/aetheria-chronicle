@@ -1,0 +1,6 @@
+{
+  "name": "aeth-regress",
+  "private": true,
+  "description": "리팩터링 전후 화면 회귀 확인 (게임 실행에는 필요 없음)",
+  "dependencies": { "playwright-core": "1.49.1" }
+}
