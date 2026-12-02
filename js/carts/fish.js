@@ -51,20 +51,11 @@ const persist=()=>{try{localStorage.setItem('aetheria_fish',JSON.stringify(S))}c
 const phase=()=>Math.floor(S.tick/5)%3;
 
 // ---------- sound
-let ac=null;
-const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime+delay;
-  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
-  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
-};
-const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const {tone,seq,buzz}=BEEP;
 const SFX={cast:()=>tone(700,.25,'triangle',.05,.3),plop:()=>tone(300,.08,'sine',.08,.5),bite:()=>seq([988,1319],.06),
  reel:()=>tone(1400,.02,'square',.015),snap:()=>tone(500,.3,'sawtooth',.06,.2),catch:()=>seq([523,659,784,1047],.08),
  rare:()=>seq([523,659,784,1047,0,1047,1319,1568],.09),sel:()=>tone(880,.04,'square',.03),ok:()=>seq([660,990],.06),
  coin:()=>seq([1319,1760],.05,'square',.035),build:()=>seq([392,523,659,784,1047,784,1047],.1),miss:()=>tone(330,.25,'triangle',.06,.5)};
-const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ---------- sprites
 const mk=rows=>{const w=Math.max(...rows.map(r=>r.length));return rows.map(r=>r.padEnd(w,'.'))};

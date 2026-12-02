@@ -4,13 +4,10 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ASSET='assets/sea/';
 // ---------- sound
-let ac=null;
-const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
-const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const {tone,seq,buzz}=BEEP;
 const SFX={cast:()=>tone(900,.25,'triangle',.05,.3),splash:()=>{tone(300,.15,'sawtooth',.04,.4);tone(1200,.08,'triangle',.03,.5,.02)},twitch:()=>tone(1400,.04,'square',.025),
  bite:()=>seq([1568,0,1568],.06,'square',.05),hit:()=>{tone(220,.12,'sawtooth',.06,.5);tone(1760,.08,'square',.04,1,.05)},reel:()=>tone(600+Math.random()*80,.03,'square',.015),
  snap:()=>tone(180,.3,'sawtooth',.06,.3),catch:()=>seq([523,659,784,1047,0,1319],.08),nice:()=>seq([1047,1319,1568],.05),sel:()=>tone(880,.04,'square',.03),warn:()=>seq([392,0,392],.05,'square',.04)};
-const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- save
 const KS='aeth_sea';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};

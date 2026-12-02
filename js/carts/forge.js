@@ -4,13 +4,10 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ADV='assets/adv/',FA='assets/forge/';
 // ---------- sound
-let ac=null;
-const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
-const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const {tone,seq,buzz}=BEEP;
 const SFX={sel:()=>tone(880,.04,'square',.03),pick:()=>tone(660,.05,'square',.03),
  hit:()=>{tone(1700,.05,'square',.035,.6);tone(150,.12,'sawtooth',.05,.5)},big:()=>{tone(2100,.09,'square',.04,.8);tone(170,.14,'sawtooth',.06,.4);seq([0,1568,2093],.04,'square',.03)},
  miss:()=>tone(210,.16,'triangle',.05,.6),hiss:()=>{tone(2600,.7,'sawtooth',.018,.25);tone(900,.5,'triangle',.02,.4,.05)},done:()=>seq([523,659,784,1047,0,1319],.08),fail:()=>seq([392,330,262],.12,'triangle',.05),warn:()=>seq([392,0,392],.05,'square',.04),coin:()=>seq([1319,1760],.05,'square',.035),shuf:()=>seq([523,659,523,659],.04,'square',.03)};
-const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- save
 const KF='aeth_forge';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};

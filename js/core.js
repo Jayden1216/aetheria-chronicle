@@ -1,6 +1,13 @@
 window.CARTS={};window.CART='intro';
 window.pressFxA=d=>{document.getElementById('bA').classList.toggle('pr',!!d)};
 window.OPT=(()=>{const d={bgm:1,sfx:1,motion:1,vib:1,vol:.6,track:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('aeth_opt')||'{}'))}catch(e){return d}})();
+// 효과음(공용). 모든 카트가 AudioContext 하나를 함께 쓴다.
+// tone(주파수, 길이초, 파형, 볼륨, 끝주파수 배율, 지연초) · seq([음...], 간격) · buzz(진동ms)
+window.BEEP=(()=>{let ac=null;
+const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+return {tone,seq,buzz};})();
 window.saveOpt=()=>{try{localStorage.setItem('aeth_opt',JSON.stringify(OPT))}catch(e){}document.documentElement.classList.toggle('nomo',!OPT.motion);BGM.sync()};
 window.BGM=(()=>{const C='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/',SRC={world:'66546635-e0f1-49da-95ef-2b795b431636',battle:'1340bf17-08ff-4b10-afa3-fc39940cea17',boss:'62a51d77-602b-421a-96a9-f5a2101ee99f',village:'ada1bc4b-7adc-483a-a9ee-d20497b46744',forge:'0de3580a-e260-4f27-bc9d-9aa195413ec0',win:'3be0f679-10c8-40d8-a10d-f21368e5bc85'};
   const A={};let want=null,cur=null,unlocked=false,jing=null;

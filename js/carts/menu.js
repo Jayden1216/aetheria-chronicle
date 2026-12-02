@@ -43,8 +43,7 @@ function go(id){
   if(window.CARTS[id]&&window.CARTS[id].enter)window.CARTS[id].enter();
   tone(id==='menu'?523:784,.08);setTimeout(()=>tone(id==='menu'?392:1047,.1),80);
 }
-let ac=null;
-function tone(f,d){if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;gn.gain.setValueAtTime(.04,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d){BEEP.tone(f,d,'square',.04)}
 function start(i){const id=CARTS_LIST[i].id;try{localStorage.setItem('aeth_seen_'+id,JSON.stringify({v:1}))}catch(e){}go(id)}
 const canSel=id=>!(id==='menu'||id==='intro');
 window.tryLeave=()=>tryLeave();const tryLeave=()=>{const id=window.CART;if(!canSel(id))return;const c=window.CARTS[id];if(c&&c.canLeave&&!c.canLeave()){c.noLeave&&c.noLeave();return}go('menu')};

@@ -8,13 +8,10 @@ const SP=window.SPR,PAL=SP.PAL;
 const ASSET='assets/adv/';
 
 // ---------- sound
-let ac=null;
-const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
-const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const {tone,seq,buzz}=BEEP;
 const SFX={sel:()=>tone(880,.04,'square',.03),hit:()=>{tone(200,.1,'sawtooth',.06,.4)},crit:()=>{tone(1400,.08,'square',.05,.5);tone(180,.15,'sawtooth',.06,.3,.03)},
  block:()=>tone(520,.08,'triangle',.07,1.3),hurt:()=>tone(220,.25,'sawtooth',.06,.3),buff:()=>seq([523,784],.06),win:()=>seq([523,659,784,1047,0,784,1047],.1),
  coin:()=>seq([1319,1760],.05,'square',.035),boss:()=>seq([196,0,185,0,175,0,165,147],.11,'square',.05),heal:()=>seq([659,880,1175],.07,'triangle',.06),lose:()=>seq([392,330,262,196],.18,'triangle',.06)};
-const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ---------- save
 const KR='aeth_adv_run',KM='aeth_adv_meta';

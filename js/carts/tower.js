@@ -3,11 +3,8 @@ const R=document.getElementById('scrTower');const $=id=>R.querySelector('#'+id);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ---------- sound
-let ac=null;
-const tone=(f,d=.08,type='square',v=.05,slide=0,delay=0)=>{if(!OPT.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
-const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1.3,type,v,0,i*step));
+const {tone,seq,buzz}=BEEP;
 const SFX={sel:()=>tone(880,.04,'square',.03),drop:()=>{tone(220,.08,'triangle',.06,.6);tone(120,.1,'square',.03,.5)},perfect:n=>{seq([784+n*40,1047+n*50],.05,'square',.04)},cut:()=>tone(320,.12,'sawtooth',.03,.4),over:()=>seq([523,392,330,196],.12,'triangle',.05),mile:()=>seq([523,659,784,1047],.07),unlock:()=>seq([659,784,988,1319,0,1568],.07),coin:()=>seq([1319,1760],.05,'square',.035)};
-const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- save
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
