@@ -6,6 +6,9 @@ GitHub Pages로 배포한다: https://jayden1216.github.io/aetheria-chronicle/ (
 ## 작업 원칙
 - 대상 기기는 세로 모바일(약 412×915). 변경 후 반드시 모바일 뷰포트로 화면을 확인한다.
 - 빌드 도구 없음. `index.html`을 그대로 연다. 로컬 확인은 `python3 -m http.server 8765` 후 `http://localhost:8765/`.
+- **css/·js/를 고쳤으면 커밋 전에 `python3 tools/stamp.py`를 실행한다.** index.html의 `?v=` 해시를 파일 내용 기준으로 바꿔서, 폰에 캐시된 옛 파일 대신 새 파일을 받게 한다. 깜빡하면 배포 후 최대 10분쯤 옛 파일과 새 파일이 섞일 수 있다.
+  - 자동 검사 훅: `git config core.hooksPath tools/hooks`를 한 번 실행해 두면, 해시가 오래된 채로 커밋할 때 막아 준다.
+  - `assets/` 이미지는 해시 대상이 아니다. 그림을 같은 파일 이름으로 덮어쓰면 한동안 옛 그림이 보일 수 있으니 새 이름으로 바꾸는 게 확실하다.
 - 한국어 UI. 대사·안내문은 짧고 구체적으로.
 - 저장은 모두 localStorage. 키를 바꾸면 기존 테스터 진행이 날아가므로 키 이름은 유지한다.
   - `aeth_adv_meta`(메타 진행), `aeth_adv_run`(현재 런), `aeth_sea`, `aeth_forge`, `aeth_tower`, `aeth_opt`(설정), `aeth_coach`(첫 접속 가이드 완료), `aeth_pid`(익명 테스터 ID), `aeth_fb`(의견 제출 여부)

@@ -20,7 +20,7 @@ const fs = require('fs');
   let total = 0; const byProp = {};
   async function render(dom, style) {
     await p.goto(origin + basePath + '__blank__.html').catch(() => {});
-    let html = dom.html.replace(/<link rel="stylesheet" href="css\/[a-z]+\.css">/g, '').replace(/<style>[\s\S]*?<\/style>/, '');
+    let html = dom.html.replace(/<link rel="stylesheet" href="css\/[a-z]+\.css(?:\?v=[0-9a-f]+)?">/g, '').replace(/<style>[\s\S]*?<\/style>/, '');
     html = html.replace('</head>', () => style + '<style id="__nofx">*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}</style></head>');
     await p.setContent('<!DOCTYPE html>' + html, { waitUntil: 'load' });
     await p.waitForFunction(() => [...document.querySelectorAll('link[rel=stylesheet][href^="css/"]')].every(l => l.sheet && l.sheet.cssRules.length), null, { timeout: 10000 }).catch(e => console.log('sheet wait timeout'));

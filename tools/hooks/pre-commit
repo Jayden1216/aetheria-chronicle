@@ -1,0 +1,7 @@
+#!/bin/sh
+# css/·js/를 고쳤는데 index.html의 ?v= 해시를 안 바꿨으면 커밋을 막는다.
+# 켜기: git config core.hooksPath tools/hooks
+PY=$(command -v python3 || command -v python)
+[ -z "$PY" ] && exit 0
+# 작업 트리의 파일 기준으로 검사한다
+"$PY" tools/stamp.py --check || exit 1
