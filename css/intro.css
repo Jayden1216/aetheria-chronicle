@@ -1,0 +1,13 @@
+#scrIntro .art{animation:kb 24s ease-in-out infinite alternate}
+#scrIntro .logo{position:absolute;left:3%;right:3%;top:5%;width:94%;filter:drop-shadow(0 6px 10px #0a0f3388);animation:lg 1.2s cubic-bezier(.2,1.4,.4,1) both}
+#scrIntro .tap{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);min-width:62%;padding:12px 22px;border:0;cursor:pointer;
+ font:400 clamp(15px,6.4cqw,22px)/1 GB,G;color:#fff3c0;text-shadow:0 2px 0 #5a1010,0 0 10px #ffb040;
+ background:radial-gradient(120% 140% at 50% 0%,#e8455a,#8a1424 60%,#4a0a14);border-radius:28px;
+ box-shadow:0 0 0 3px #ffd45e,0 0 0 5px #7a4a10,0 0 0 7px #ffe8a0,0 8px 18px #0008;animation:gl 1.6s ease-in-out infinite}
+#scrIntro .tap::before,#scrIntro .tap::after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:#ffd45e;font-size:.8em;text-shadow:none}
+#scrIntro .tap::before{left:-14px}#scrIntro .tap::after{right:-14px}
+#scrIntro .ver{position:absolute;left:8px;bottom:6px;color:#fff;font-size:11px;text-shadow:1px 1px 0 #0008}
+#scrIntro .cp{position:absolute;right:8px;bottom:6px;color:#fff;font-size:11px;text-shadow:1px 1px 0 #0008}
+#scrIntro .petal{position:absolute;top:-10px;width:6px;height:6px;background:#fff;border-radius:60% 0;opacity:.8;animation:fall linear infinite}
+#scrIntro .fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+@media(prefers-reduced-motion:reduce){#scrIntro .art,#scrIntro .tap,#scrIntro .petal{animation:none}}

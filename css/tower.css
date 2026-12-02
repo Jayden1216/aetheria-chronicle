@@ -1,0 +1,45 @@
+/* tower (lighthouse training) */
+#scrTower{aspect-ratio:auto!important;width:100%;height:100%;max-width:none;background:#140f22;touch-action:none}
+#scrTower #twCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#scrTower .hide{display:none!important}
+#scrTower .twHud{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center;z-index:10}
+#scrTower .twHud span,#scrTower .twHud button{background:#0b1638d9;border:2px solid #fff5;border-radius:10px;color:#fff;font:400 13px GB,G;padding:4px 9px}
+#scrTower .twHud .sp{flex:1;text-align:center;font-size:15px}#scrTower .twHud button{cursor:pointer}#scrTower #twWorld{background:#3a2a6ae6;border-color:#fff}
+#scrTower .twSay{position:absolute;right:10px;top:52px;max-width:70%;display:flex;gap:8px;align-items:center;background:#f6eedb;border:3px solid #1a1220;border-radius:12px;padding:6px 10px;z-index:6;box-shadow:0 3px 0 #0007}
+#scrTower .twSay p{margin:0;font:400 13px/1.4 G;color:#2a1a14;word-break:keep-all}
+#scrTower .face{width:44px;height:44px;flex:none;background:url(../assets/adv/portrait_mochi.png) 0 0/200% 200% #2a3a8a;image-rendering:pixelated;border:2px solid #1a1220;border-radius:9px}
+#scrTower .cc .face,#scrTower .talk .face{width:60px;height:60px}
+#scrTower .twBig{position:absolute;left:0;right:0;top:30%;text-align:center;font:400 30px GB,G;-webkit-text-stroke:2px #1a1220;paint-order:stroke;opacity:0;z-index:7;pointer-events:none}#scrTower .twBig.show{animation:bigp 1.1s ease-out}
+#scrTower .twToast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#0b1638ee;border:2px solid #ffd45e;border-radius:10px;color:#fff;font:400 13px G;padding:6px 12px;white-space:nowrap;opacity:0;z-index:9;pointer-events:none}#scrTower .twToast.show{animation:tst 2s ease-out}
+#scrTower .twHint{position:absolute;left:10px;right:10px;bottom:14px;text-align:center;font:400 12px G;color:#fff;text-shadow:1px 1px 0 #000;z-index:5;pointer-events:none}
+#scrTower .twCard{position:absolute;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+#scrTower .cc{position:relative;width:100%;max-width:340px;background:#f6eedb;border:4px solid #1a1220;border-radius:14px;box-shadow:0 6px 0 #0008;padding:14px;color:#2a1a14;text-align:center;display:flex;flex-direction:column;gap:7px;max-height:90%;overflow:auto;box-sizing:border-box}
+#scrTower .cc h3{margin:0;font:400 22px GB,G}#scrTower .cc p{margin:0}
+#scrTower .cc .in{font:400 12px G;color:#5a4a40;word-break:keep-all}#scrTower .cc .pr{font:400 13px GB,G;color:#2a5aa0}
+#scrTower .cc .sx{font:400 12px GB,G;color:#2a7a3a;background:#e2f4dc;border-radius:8px;padding:5px 7px;word-break:keep-all}
+#scrTower .cc .new{position:absolute;right:10px;top:10px;background:#ff3b5c;color:#fff;font:400 11px GB,G;padding:2px 7px;border-radius:6px}
+#scrTower .sb{border:0;border-radius:14px;font:400 16px GB,G;color:#fff;padding:10px;background:linear-gradient(180deg,#8a7aa8,#5a4a7a);box-shadow:inset 0 -5px 0 #0004,0 4px 0 #120a1a;cursor:pointer}
+#scrTower .sb.big{background:linear-gradient(180deg,#5ab0ff,#2a6ad0)}#scrTower .sb .dot{font-style:normal;background:#ff3b5c;border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
+#scrTower .cc.talk,#scrTower .hd{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;text-align:left}#scrTower .talk .tx,#scrTower .hd .tx{flex:1;min-width:0}#scrTower .talk .sb{width:100%}
+#scrTower .tx b{font:400 15px GB,G;color:#2a5aa0}#scrTower .tx p{font:400 14px/1.5 G;word-break:keep-all}
+#scrTower .ilist{display:flex;flex-direction:column;gap:6px;text-align:left}
+#scrTower .irow{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #1a1220;border-radius:10px;padding:5px 7px 5px 5px}
+#scrTower .irow.got{background:#fff2c8}#scrTower .irow.soon{opacity:.6}
+#scrTower .irow img,#scrTower .irow .qm{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:#1a1220;image-rendering:pixelated}#scrTower .irow .qm{display:flex;align-items:center;justify-content:center;color:#fff;font:400 22px GB,G}
+#scrTower .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#scrTower .nm b{font:400 14px GB,G}#scrTower .nm .who{display:block;font-style:normal;font:400 10px G;color:#8a6a4a}
+#scrTower .nm small{font:400 11px G;color:#6a5a50;word-break:keep-all}
+#scrTower .req{display:flex;gap:4px;flex-wrap:wrap}#scrTower .req span{font:400 10px GB,G;border-radius:5px;padding:1px 5px}#scrTower .req .ok{background:#d8f0d0;color:#2a7a3a}#scrTower .req .no{background:#f4d8d8;color:#a03040}
+#scrTower .eq{flex:none;border:2px solid #1a1220;border-radius:8px;background:#ffd45e;font:400 12px GB,G;padding:6px 8px;cursor:pointer}#scrTower .eq.on{background:#5ad07a;color:#fff}#scrTower .eq.lrn{background:#ff8a3a;color:#fff}
+/* tower */
+#scrTower .hp{color:#ff7a8a;letter-spacing:1px}
+#scrTower .boss{top:44px;left:6px;right:6px;padding:5px 9px}
+#scrTower .bar{height:7px;margin-top:3px}
+#scrTower .bar.atk{height:4px;border-color:#9fb0ff}#scrTower .bar.atk i{background:var(--yel)}
+#scrTower .say{min-height:46px}
+#scrTower .menu{left:8%;right:8%;top:24%;padding:10px}
+#scrTower .opt{padding:6px 4px 6px 22px}
+#scrTower .ov{background:#070a24d9}
+#scrTower .ov h1{font-size:clamp(26px,13cqw,44px);line-height:1.15;text-shadow:3px 3px 0 #2a3cb0,6px 6px 0 #0a0f33}
+#scrTower .ov .sub{letter-spacing:3px}
+#scrTower .rec{list-style:none;margin:0;padding:0;min-width:70%}
+#scrTower .rec li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #6b7bd8;padding:2px}
