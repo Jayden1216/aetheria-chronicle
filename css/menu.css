@@ -1,0 +1,80 @@
+#scrMenu .art{filter:brightness(.55) saturate(1.1)}
+#scrMenu .lt{background:none;border:0;outline:0;box-shadow:none;padding:4px 0 0}
+#scrMenu .lt img{width:78%;display:block;margin:0 auto}
+/* world map */
+#scrMenu{background:#0b0f2a}
+#scrMenu .wmap{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#scrMenu .wmap::-webkit-scrollbar{display:none}
+#scrMenu .wmIn{position:relative;height:100%;aspect-ratio:1344/752;overflow:hidden}
+#scrMenu .wmBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scrMenu #carts{position:absolute;inset:0}
+#scrMenu .pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;z-index:2}
+#scrMenu .pin .pi{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c0,var(--c) 62%,#3a2210);border:3px solid #1a1220;box-shadow:0 4px 0 #0008,0 0 0 3px #fffc,0 0 18px var(--c);font-size:26px;display:flex;align-items:center;justify-content:center;animation:pinB 1.6s ease-in-out infinite}
+#scrMenu .pin.main .pi{width:66px;height:66px;font-size:36px}
+#scrMenu .pin .pn{margin-top:6px;background:#140f22ee;border:2px solid var(--c);border-radius:9px;padding:4px 9px;font:400 14px GB,G;white-space:nowrap;text-align:center;line-height:1.3;box-shadow:0 3px 0 #0007}
+#scrMenu .pin .pn small{display:block;font:400 10.5px G;color:#cfd6ff}
+#scrMenu .pin .pn{position:relative}#scrMenu .pin.new .pn::after{content:"NEW";position:absolute;top:-9px;right:-8px;background:#ff3b5c;color:#fff;font:400 9px GB,G;padding:1px 4px;border-radius:4px}
+#scrMenu .wmTop{position:absolute;left:10px;right:10px;top:8px;background:#0b0f2ad0;border:2px solid #fff3;border-radius:10px;padding:7px 12px;color:#fff;font:400 16px GB,G;pointer-events:none;z-index:3}
+#scrMenu .wmTop small{display:block;font:400 11.5px G;color:#b8c4ff;margin-top:2px}
+#scrMenu .wmInfo{position:absolute;left:8px;right:8px;bottom:8px;top:auto!important;background:#0b0f2ae6;border:2px solid #fff3;border-radius:10px;padding:8px 11px;color:#dfe4ff;font-size:11.5px;line-height:1.65;z-index:3}
+#scrMenu .wmap{touch-action:none;cursor:grab}
+#scrMenu .pin{width:max-content!important;max-width:none!important;min-width:0!important;margin:0!important;height:auto!important}
+#scrMenu .pin.lock .pi{filter:grayscale(.85) brightness(.8);animation:none}
+#scrMenu .pin.lock .pn{border-color:#8888;color:#cfd0dd}
+#scrMenu .pin.lock .pn::after{content:"준비 중";position:absolute;top:-9px;right:-8px;background:#555a78;color:#fff;font:400 9px GB,G;padding:1px 4px;border-radius:4px}
+/* world map: main quest emphasis */
+#scrMenu .pin:not(.main){transform:translate(-50%,-50%) scale(.82)}
+#scrMenu .pin.main{z-index:4}
+#scrMenu .pin.main .pi{width:84px!important;height:84px!important;font-size:46px!important;border-width:4px;box-shadow:0 5px 0 #0008,0 0 0 4px #fff,0 0 34px 10px #ffd45e!important}
+#scrMenu .pin.main::before{content:"";position:absolute;left:50%;bottom:62%;width:70px;height:260px;transform:translateX(-50%);background:linear-gradient(0deg,#ffd45e99,#fff6c000);filter:blur(6px);pointer-events:none;animation:beam 2.4s ease-in-out infinite;z-index:-1}
+#scrMenu .pin.main .pn{font-size:18px!important;padding:6px 14px!important;background:linear-gradient(180deg,#3a2a10f0,#1a1220f0)!important;border:3px solid #ffd45e!important}
+#scrMenu .pin.main .mq{display:block;margin:0 auto 5px;width:max-content;background:#ff3b5c;color:#fff;font:400 11px GB,G;padding:2px 10px;border-radius:10px;letter-spacing:1px;box-shadow:0 2px 0 #0008}
+#scrMenu .pin .mq{display:none}
+#scrMenu .wmGo{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 10px;font:400 17px GB,G;color:#3a1a00;background:linear-gradient(180deg,#ffe9a0,#ffb030);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #6a3a00;cursor:pointer;animation:goPulse 1.6s ease-in-out infinite}
+#scrMenu .wmGo small{display:block;font:400 11px G;color:#6a3a10}
+#scrMenu .pin .pi{position:relative}#scrMenu .pin .pi .pimg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);image-rendering:pixelated;border-radius:50%}
+#scrMenu .pin .pi.art{width:60px!important;height:60px!important}#scrMenu .pin.main .pi.art{width:78px!important;height:78px!important}#scrMenu .pin .pi .pimg{image-rendering:auto!important}
+#scrMenu .pin .pi.art{background:none!important;border:0!important;box-shadow:0 5px 0 #0007!important;font-size:0!important}
+#scrMenu .pin .pi,#scrMenu .pin.main::before,#scrMenu .wmGo,#scrMenu .pin *,#scrMenu .wmBg{animation:none!important}
+/* launcher */
+#scrMenu .lt{top:6px;left:6px;right:6px;text-align:center;padding:6px}
+#scrMenu .lt div{color:#b8c4ff;font-size:.88em}
+#scrMenu .carts{left:6px;right:6px;top:40%;padding:6px}
+#scrMenu .ci{display:inline-block;width:14px;height:16px;margin-right:6px;vertical-align:-3px;border:2px solid #0a0f33;border-radius:2px 2px 0 0;background:var(--c);box-shadow:inset 0 4px 0 #ffffff55}
+#scrMenu .opt{padding-left:24px}
+#scrMenu .links{left:6px;right:6px;bottom:6px;line-height:1.7}
+#scrMenu .links b{font-family:GB,G;font-weight:400;color:var(--yel)}
+#scrMenu .links .k{color:#b8c4ff}
+/* world map v3: one-screen pixel world */
+#scrMenu{background:#0059b5}
+#scrMenu .wmap{position:absolute;inset:0;overflow:hidden!important;display:flex;align-items:flex-end;justify-content:center;container-type:size;touch-action:manipulation!important;cursor:default!important;background:linear-gradient(180deg,#003f8a,#0059b5 40%)}
+#scrMenu .wmIn{position:relative;height:auto!important;aspect-ratio:752/1344!important;width:min(100cqw,100cqh*0.5595);flex:none}
+#scrMenu .wmBg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;filter:none!important}
+#scrMenu .wmTop{display:none}
+#scrMenu .wmHead{position:absolute;left:8px;right:8px;top:8px;z-index:5;display:flex;align-items:center;gap:6px}
+#scrMenu .wmT{flex:1;background:#0b0f2ad9;border:2px solid #fff4;border-radius:10px;padding:6px 11px;color:#fff;font:400 16px GB,G;line-height:1.25}
+#scrMenu .wmT small{display:block;font:400 11px G;color:#b8c4ff}
+#scrMenu .wmCoin{background:#0b0f2ad9;border:2px solid #ffd45e88;border-radius:10px;padding:8px 9px;color:#ffe9a0;font:400 13px GB,G;white-space:nowrap}
+#scrMenu .wmBtn{width:40px;height:40px;flex:none;border-radius:10px;border:2px solid #fff6;background:#0b0f2ad9;color:#fff;font:400 18px GB,G;display:grid;place-items:center;padding:0;cursor:pointer}
+#scrMenu .gear{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#0b0f2a 0 3px,#dfe4ff 3.5px 6px,transparent 6.5px),conic-gradient(#dfe4ff 0 10%,transparent 0 15%,#dfe4ff 0 23%,transparent 0 27%,#dfe4ff 0 35%,transparent 0 40%,#dfe4ff 0 48%,transparent 0 52%,#dfe4ff 0 60%,transparent 0 65%,#dfe4ff 0 73%,transparent 0 77%,#dfe4ff 0 85%,transparent 0 90%,#dfe4ff 0 98%,transparent 0);-webkit-mask:radial-gradient(circle,#000 9.5px,transparent 10px);mask:radial-gradient(circle,#000 9.5px,transparent 10px)}
+#scrMenu .pin{transform:translate(-50%,-50%)!important;gap:0}
+#scrMenu .pin::before{display:none!important}
+#scrMenu .pin .pi,#scrMenu .pin.main .pi,#scrMenu .pin .pi.art,#scrMenu .pin.main .pi.art{width:46px!important;height:46px!important;font-size:0!important;box-shadow:0 0 0 3px #fff,0 0 16px 4px var(--c),0 4px 0 #0008!important;border-radius:50%!important;background:#fff8!important;animation:pinBob 1.8s ease-in-out infinite!important}
+#scrMenu .pin.main .pi,#scrMenu .pin.main .pi.art{width:58px!important;height:58px!important;box-shadow:0 0 0 3px #fff,0 0 26px 8px #ffd45e,0 4px 0 #0008!important}
+#scrMenu .pin .pimg{filter:none!important}
+#scrMenu .pin:not(.lock) .pi{filter:none!important}
+#scrMenu .pin.new{animation:none!important;color:#fff!important}
+#scrMenu .pin .pn{margin-top:4px!important;font-size:12.5px!important;padding:3px 8px!important;border-width:2px!important;background:#140f22f0!important}
+#scrMenu .pin.main .pn{font-size:14px!important;padding:4px 10px!important;border:2px solid #ffd45e!important}
+#scrMenu .pin .pn small{font-size:9.5px!important}
+#scrMenu .pin.main .mq{font-size:9.5px;padding:1px 7px;margin-bottom:3px}
+#scrMenu .pin.lock .pi{animation:none!important;filter:grayscale(1) brightness(.55)!important;box-shadow:0 0 0 2px #8889,0 3px 0 #0008!important;background:#2228!important}
+#scrMenu .pin.lock .pn{color:#9aa0b8!important;border-color:#6668!important;background:#0b0f2acc!important}
+#scrMenu .pin.lock .pn::after{content:"잠김"!important}
+#scrMenu .pin.lock .pi::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:11px;transform:translate(-50%,-20%);background:#cfd3e6;border-radius:2px;box-shadow:0 0 0 2px #1a1220}
+#scrMenu .pin.lock .pi::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:9px;transform:translate(-50%,-95%);border:3px solid #cfd3e6;border-bottom:0;border-radius:6px 6px 0 0;z-index:1}
+#scrMenu .pin.new .pn::after{top:-8px;right:-8px}
+html.nomo #scrMenu .pin .pi{animation:none!important}
+#scrMenu .wmInfo{background:none!important;border:0!important;padding:0!important;left:10px!important;right:10px!important;bottom:10px!important}
+#scrMenu .wmGo{animation:none}
+#scrMenu .wmBtn.fb{width:auto;padding:0 9px;font-size:13px;border-color:#ffd45e;color:#ffe9a0}

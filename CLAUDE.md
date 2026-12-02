@@ -12,7 +12,13 @@ GitHub Pages로 배포한다: https://jayden1216.github.io/aetheria-chronicle/ (
 
 ## 파일 구조 (현재)
 ```
-index.html        약 820KB. CSS·JS·일부 이미지(base64)가 전부 들어 있음
+index.html        약 14KB. 화면 마크업과 css/·js/ 로드 순서만 있음
+css/              base.css(공용) → intro → menu → adv → sea → fish → forge → tower 순서로 로드
+js/spr.js         스프라이트 데이터 window.SPR (약 35KB)
+js/core.js        전역: CARTS·CART, OPT(설정), BEEP(효과음 tone/seq/buzz), BGM, PT(플레이테스트 기록)
+js/carts/         tower → fish → forge → adv → sea → menu 순서. 각 파일은 IIFE 하나
+assets/fonts      픽셀 폰트 G.woff2, GB.woff2 (index.html에서 preload)
+tools/regress/    리팩터링 회귀 확인 스크립트 (아래 "회귀 확인" 참고)
 assets/adv        용사의 모험: 전투 스프라이트(kb_* 카이 뒷모습, mb_* 모찌, b_* 보스, e_* 몹), 카드 일러스트(c_*), 초상화(portrait_*, 2×2 표정 시트)
 assets/sea        물빛 낚시 (리나, 물고기)
 assets/forge      브론의 대장간
@@ -21,33 +27,33 @@ assets/ui         월드맵(world.webp), 핀 아이콘, 보스 연출
 supabase/         플레이테스트 DB 마이그레이션과 분석 쿼리
 ```
 
-### index.html 안의 구성 (줄 번호는 대략)
-| 구간 | 내용 |
-|---|---|
-| 9–799 `<style>` | 전체 CSS. 뒤쪽에 덧씌우기(override) 블록이 여러 겹 쌓여 있음(`!important` 다수) |
-| 17–18 | 폰트 woff2 base64 (약 40KB) |
-| 806–807 | 인트로 배경·로고 webp base64 (약 460KB) ← 가장 큰 덩어리 |
-| 917–958 `<script>` | 전역: `OPT`(설정), `BGM`(배경음악), `PT`(플레이테스트 기록), 스프라이트 데이터 |
-| 959–1089 | 등대 수련장 `CARTS.tower` |
-| 1090–1425 | 물빛 낚시 `CARTS.fish` |
-| 1426–1588 | 브론의 대장간 `CARTS.forge` |
-| 1589–2090 | 용사의 모험 `CARTS.adv` (전투, 맵, 대화 `talk()`, 카드) |
-| 2091–2260 | 물빛 마을 `CARTS.sea` |
-| 2261–끝 | 월드맵 `CARTS.menu`(핀, 설정, 의견, 첫 접속 가이드), 인트로, 화면 전환 `go(id)` |
+각 카트는 IIFE로 닫혀 있고 `window.CARTS.<id>`에 입력 핸들러를 등록한다. 화면 전환 `go(id)`는 menu.js IIFE 안에 있다(전역 아님). 밖에서 쓸 수 있는 건 `window.tryLeave()`(월드맵으로), `window.openFeedback()`, `window.menuCoach(true)` 정도.
 
-각 카트는 IIFE로 닫혀 있고 `window.CARTS.<id>`에 입력 핸들러를 등록한다. 화면 전환은 `go(id)`.
+- `<script>` 순서(spr → core → 카트 → menu)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
+- CSS의 `url()`은 css/ 기준 상대경로(`../assets/...`)다. GitHub Pages가 `/aetheria-chronicle/` 하위 경로라 루트 절대경로(`/assets/...`)를 쓰면 배포에서 깨진다.
+- adv.js 안에 컷신 효과음용 `const SND`가 따로 있다. 공용 효과음은 `BEEP`.
 
-## 다음 작업 1순위: index.html 줄이기·쪼개기
-목표는 기능 변화 없이 파일을 나누고 중복을 걷어내는 것. 단계마다 화면을 확인하고 커밋한다.
-1. base64 이미지 2장(806–807줄)을 `assets/ui/intro.webp`, `assets/ui/logo.webp`로 빼기. 460KB 감소.
-2. 폰트 base64를 `assets/fonts/*.woff2`로 빼고 `@font-face`에서 참조.
-3. CSS를 `css/base.css` + 카트별 파일로 분리하고, 같은 선택자를 덮어쓰는 override 블록(예: `#scrMenu .pin`, `#scrAdv .stage .kai`)을 하나로 합쳐 `!important`를 걷어낸다.
-4. JS를 `js/core.js`(OPT·BGM·PT·공용), `js/carts/{adv,sea,fish,forge,tower,menu}.js`로 분리. 처음엔 IIFE 그대로 옮기고, 이후 ES 모듈로 전환.
-5. 카트마다 따로 있는 `tone()`/`buzz()` 효과음 함수를 core로 통합.
-6. 스프라이트 JSON(`window.SPR`, 약 35KB)을 `assets/spr.json`으로 분리해도 된다.
-7. 서비스워커로 assets 캐시(오프라인·재방문 로딩 개선)는 분리 후에.
+## 리팩터링 진행 (기능 변화 없이 쪼개기)
+완료 (브랜치 `refactor/split-index`): 이미지·폰트 base64 추출, CSS 화면별 분리, JS 파일 분리(SPR 포함), 효과음 BEEP 통합. index.html 821KB → 14KB.
 
-주의: 분리할 때 `<script>` 순서(전역 → 카트 → 메뉴)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
+남은 것:
+1. CSS 덮어쓰기 블록 합치기·`!important` 걷어내기. 대부분 adv.css(약 219개)와 menu.css(약 70개)에 있다. v4/v6/v7… 단계별로 선택자 문자열이 달라 기계적으로 못 합친다. **먼저 회귀 확인 경로에 보스전·필살기 컷인·패배·클리어 화면을 추가**한 뒤 진행한다.
+2. JS를 ES 모듈로 전환(전역 `OPT`·`BGM`·`PT`·`BEEP`·`CARTS`를 import로).
+3. 서비스워커로 assets 캐시.
+4. SPR은 지금 `js/spr.js`(동기 로드)다. JSON fetch로 바꾸면 로드가 비동기가 되어 시작 순서를 손봐야 한다.
+
+## 회귀 확인 (tools/regress)
+리팩터링 전후로 화면이 같은지 Playwright로 확인한다. 게임 실행과는 무관하다.
+```
+cd tools/regress && npm i            # playwright-core만 설치. 브라우저는 설치된 Chrome 사용(CHROME 환경변수로 경로 변경)
+python3 -m http.server 8765          # 저장소 루트에서
+node snap.js out/a                   # 난수 고정, 인트로→모험(전투)→월드맵→수련장·낚시·대장간을 돌며 36개 상태의 계산 스타일·DOM·스크린샷 저장
+node diff.js out/a out/b out/n1 out/n2   # 두 실행 비교. n1·n2(같은 코드 두 번 실행)에서 달라지는 값은 노이즈로 제외
+node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>… 또는 <link>…)을 입혀 비교. 타이밍 영향 없음. CSS 수정 검증용
+```
+- `BASE=/aetheria-chronicle/ node snap.js …`로 GitHub Pages 하위 경로를 흉내 내고, 경로를 벗어난 요청이 있으면 알려 준다(Git Bash에서는 `MSYS_NO_PATHCONV=1` 필요).
+- `SFX=1`이면 효과음을 켜고 생성된 오실레이터 수를 센다.
+- 전투는 타이밍에 따라 진행이 갈라질 수 있다. CSS 변경은 `restyle.js`로, JS 변경은 `snap.js` 두 번 실행한 노이즈와 비교한다.
 
 ## 플레이테스트 기록 (Supabase)
 - 프로젝트: `hyhgcbqwmhsgejtnoyrd` (다른 앱 테이블도 같이 있는 공용 프로젝트. `aeth_` 접두사만 이 게임 것)

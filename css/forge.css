@@ -1,0 +1,74 @@
+/* forge (reboot) */
+#scrForge{aspect-ratio:auto!important;width:100%;height:100%;max-width:none;background:#140a10;touch-action:none}
+#scrForge #fgCv{position:absolute;left:0;top:0;width:100%;height:calc(100% - 150px);image-rendering:pixelated}
+#scrForge .hide{display:none!important}
+#scrForge .fgHud{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center;z-index:3}
+#scrForge .fgHud span,#scrForge .fgHud button{background:#2a0e0cd9;border:2px solid #ffb06a66;border-radius:10px;color:#fff;font:400 13px GB,G;padding:4px 9px}
+#scrForge .fgHud .sp{flex:1;text-align:center}#scrForge .fgHud button{cursor:pointer}
+#scrForge .fgGauge{position:absolute;left:10px;right:10px;top:50px;z-index:3;background:#2a0e0ce6;border:2px solid #ffb06a88;border-radius:10px;padding:7px 10px;color:#fff;font:400 12px GB,G}
+#scrForge .gbar{position:relative;height:18px;margin-top:5px;border:2px solid #fff;border-radius:8px;background:linear-gradient(90deg,#3a4a7a,#8a3020 55%,#ff7a22 80%,#fff3c0);overflow:hidden}
+#scrForge .gz{position:absolute;top:0;bottom:0;background:#5ad07acc}#scrForge .gp{position:absolute;top:0;bottom:0;background:#ffd45e;box-shadow:0 0 8px #ffd45e}
+#scrForge .gn{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #1a1220,0 0 6px #fff}
+#scrForge .dots{display:flex;gap:5px;justify-content:center;margin-top:6px}#scrForge .dots:empty{display:none}
+#scrForge .dots i{width:12px;height:12px;border-radius:50%;border:2px solid #fff8;background:#0006}
+#scrForge .dots i.p{background:#ffd45e;border-color:#fff}#scrForge .dots i.g{background:#5ad07a;border-color:#fff}#scrForge .dots i.m{background:#a03040}
+#scrForge .fgBig{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 32px GB,G;-webkit-text-stroke:2px #1a1220;paint-order:stroke;opacity:0;z-index:5;pointer-events:none}
+#scrForge .fgBig.show{animation:bigp 1.1s ease-out}
+#scrForge .fgToast{position:absolute;left:50%;bottom:162px;transform:translateX(-50%);background:#2a0e0cee;border:2px solid #ffd45e;border-radius:10px;color:#fff;font:400 13px G;padding:6px 12px;white-space:nowrap;opacity:0;z-index:6;pointer-events:none}
+#scrForge .fgToast.show{animation:tst 2s ease-out}
+#scrForge .fgBottom{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,#3a1610,#1a0a08);border-top:2px solid #ffb06a44;padding:8px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+#scrForge #fgHint{margin:0;font:400 12px G;color:#ffe0c0;text-align:center;min-height:32px;line-height:1.35;word-break:keep-all}
+#scrForge .fgCtl{flex:1;display:flex;gap:8px}
+#scrForge .sb{flex:1;border:0;border-radius:14px;font:400 18px GB,G;color:#fff;background:linear-gradient(180deg,#8a6a5a,#5a3a2a);box-shadow:inset 0 -5px 0 #0004,0 4px 0 #120606;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scrForge .sb:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #0004,0 1px 0 #120606}
+#scrForge .sb.fire{background:linear-gradient(180deg,#ff8a3a,#c8461a)}#scrForge .sb.out{background:linear-gradient(180deg,#5ad07a,#2a9a4a)}
+#scrForge .sb.ham{background:linear-gradient(180deg,#ffc84a,#d0801a);font-size:24px}#scrForge .sb.wat{background:linear-gradient(180deg,#5ab0ff,#2a6ad0);font-size:22px}
+#scrForge .fgCard{position:absolute;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+#scrForge .cc{position:relative;width:100%;max-width:340px;background:#f6eedb;border:4px solid #1a1220;border-radius:14px;box-shadow:0 6px 0 #0008;padding:14px;color:#2a1a14;text-align:center;display:flex;flex-direction:column;gap:7px;max-height:92%;overflow:auto;box-sizing:border-box}
+#scrForge .cc.legend{border-color:#ffd45e;box-shadow:0 0 24px #ffd45e}
+#scrForge .cc h3{margin:0;font:400 20px GB,G}#scrForge .cc p{margin:0}
+#scrForge .cc .in{font:400 12px G;color:#5a4a40;word-break:keep-all}
+#scrForge .cc .pr{font:400 12px GB,G;color:#8a4a20}
+#scrForge .cc .sx{font:400 12px GB,G;color:#2a7a3a;background:#e2f4dc;border-radius:8px;padding:5px 7px;word-break:keep-all}
+#scrForge .cc .new{position:absolute;right:10px;top:10px;background:#ff3b5c;color:#fff;font:400 11px GB,G;padding:2px 7px;border-radius:6px}
+#scrForge .cc .qs{font:400 20px GB,G;color:#c8902a;letter-spacing:1px}#scrForge .cc .qs.q3{color:#e0602a;text-shadow:0 0 8px #ffd45e}
+#scrForge .cc .ef{font:400 12px G;text-align:left;background:#efe4cc;border-radius:8px;padding:5px 8px;color:#7a6a60;word-break:keep-all}#scrForge .cc .ef b{color:#c8902a;font-family:GB,G}#scrForge .cc .ef.on{background:#fff2c8;color:#2a1a14}
+#scrForge .cart{height:104px;display:flex;align-items:center;justify-content:center;background:radial-gradient(#ffd8a0,#c8501a);border-radius:10px;border:2px solid #1a1220;overflow:hidden}
+#scrForge .cart img{height:96px;width:96px;object-fit:cover;image-rendering:pixelated;border-radius:6px}
+#scrForge .cc .sb{flex:none;padding:10px;font-size:16px}#scrForge .cc .sb.big{background:linear-gradient(180deg,#ff9a3a,#d0601a)}
+#scrForge .face{width:60px;height:60px;flex:none;image-rendering:pixelated;background:url(../assets/forge/portrait_bron.png) 0 0/200% 200% #1a2a8a;border:2px solid #1a1220;border-radius:10px}
+#scrForge .talk,#scrForge .hd{flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left}
+#scrForge .hd{display:flex;gap:10px}
+#scrForge .talk .tx,#scrForge .hd .tx{flex:1;min-width:0}#scrForge .talk .sb{width:100%}
+#scrForge .tx b{font:400 15px GB,G;color:#b8481e}#scrForge .tx p{font:400 14px/1.5 G;word-break:keep-all}
+#scrForge .ilist{display:flex;flex-direction:column;gap:6px}
+#scrForge .irow,#scrForge .grow{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #1a1220;border-radius:10px;padding:5px 9px 5px 5px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#scrForge .irow.poor{opacity:.55}#scrForge .grow{cursor:default}#scrForge .grow.on{background:#fff2c8}
+#scrForge .irow img,#scrForge .grow img{width:40px;height:40px;object-fit:cover;border-radius:6px;image-rendering:pixelated;flex:none;background:#1a1220}
+#scrForge .nm{flex:1;min-width:0;display:flex;flex-direction:column}#scrForge .nm b{font:400 14px GB,G}#scrForge .nm small{font:400 11px G;color:#7a6a60;word-break:keep-all}
+#scrForge .irow em{font:400 13px GB,G;font-style:normal;color:#8a4a20}#scrForge .grow i{font:400 11px GB,G;font-style:normal;color:#2a7a3a}
+#scrForge .eq{border:2px solid #1a1220;border-radius:8px;background:#ffd45e;font:400 12px GB,G;padding:5px 8px;cursor:pointer}#scrForge .grow.on .eq{background:#5ad07a;color:#fff}
+#scrForge #fgCv{height:31%!important}
+#scrForge .fgBoard{position:absolute;left:4px;right:4px;top:31%;bottom:96px;z-index:2;background:linear-gradient(180deg,#2a1410,#1a0c0a);border-top:2px solid #ffb06a55;touch-action:manipulation}
+#scrForge .fgBottom{height:96px!important;gap:4px!important;padding:6px 10px!important}
+#scrForge #fgHint{min-height:0!important;font-size:12px!important}
+#scrForge .fgBar{display:flex;gap:6px;align-items:center}
+#scrForge .fgBar .tm{flex:1;position:relative;height:24px;border:2px solid #fff;border-radius:8px;background:#0006;overflow:hidden}
+#scrForge .fgBar .tm i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff8a3a,#ffd45e);transition:width .2s linear}#scrForge .fgBar .tm i.lo{background:#ff4a5a}
+#scrForge .fgBar .tm span{position:absolute;inset:0;text-align:center;font:400 13px/20px GB,G;color:#fff;text-shadow:1px 1px 0 #000}
+#scrForge .fgBar .prg{font:400 12px GB,G;color:#ffe0c0;min-width:38px;text-align:center}
+#scrForge .fgBar button{border:2px solid #1a1220;border-radius:10px;background:linear-gradient(180deg,#ffc84a,#d0801a);color:#fff;font:400 13px GB,G;padding:6px 7px;box-shadow:0 3px 0 #120606;cursor:pointer}
+#scrForge .tile{position:absolute;border:0;border-radius:8px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;background:linear-gradient(180deg,#f6e6c8,#cfb488);box-shadow:inset 0 -4px 0 #0003,0 3px 0 #120606;transition:transform .08s}
+#scrForge .tile.k1{background:linear-gradient(180deg,#e8f0ff,#a8c0e8)}#scrForge .tile.k2{background:linear-gradient(180deg,#ffe0c8,#f0a070)}#scrForge .tile.k3{background:linear-gradient(180deg,#e8e8ec,#b8b8c4)}#scrForge .tile.k6{background:linear-gradient(180deg,#f0dcc0,#c09060)}#scrForge .tile.k7{background:linear-gradient(180deg,#dff4ff,#90c8f0)}#scrForge .tile.k8{background:linear-gradient(180deg,#e0f4ff,#80b0e0)}
+#scrForge .tile.sel{background:linear-gradient(180deg,#fff3a0,#ffc84a)!important;transform:translateY(-3px);box-shadow:0 0 0 3px #ff8a3a,0 4px 0 #120606}
+#scrForge .tile.hint{animation:tileHint .6s ease-in-out 3}
+#scrForge svg.lk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#scrForge svg.lk polyline{fill:none;stroke:#ffd45e;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ff8a3a)}
+#scrForge .ring{position:absolute;border:2px dashed #ffb06a44;border-radius:10px;pointer-events:none}
+#scrForge .fgBoard.hamOn .tile{animation:hamPick .5s ease-in-out infinite alternate}
+#scrForge .fgBar button.on{background:linear-gradient(180deg,#ff6a3a,#c8301a);box-shadow:0 0 0 2px #fff,0 3px 0 #120606}#scrForge .fgBar button.dim{filter:grayscale(.7);opacity:.7}
+#scrForge .fgBar .cb{position:absolute;left:12px;top:-22px;font:400 13px GB,G;color:#ffd45e;text-shadow:1px 1px 0 #000}#scrForge .fgBar{position:relative}
+#scrForge .prg b{font-family:GB,G}#scrForge .gS{color:#ffd45e}#scrForge .gA{color:#7ae08a}#scrForge .gB{color:#8ad0ff}#scrForge .gC{color:#ff8a8a}
+#scrForge .cc .grade{font:400 26px GB,G;-webkit-text-stroke:1px #1a1220;margin:0}
+#scrForge .lv{font-style:normal;font-size:11px;color:#c8902a;letter-spacing:-1px}
+#scrForge .irow[disabled]{opacity:.7;cursor:default}
+#scrForge .fgBig{top:26%!important;z-index:6}

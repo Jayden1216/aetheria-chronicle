@@ -1,0 +1,12 @@
+/* fish */
+#scrFish .fight{top:6px;left:6px;right:6px}
+#scrFish .ten{height:14px;background:#4a1020}#scrFish .ten .zone{position:absolute;top:0;bottom:0;background:#2f8f4a}#scrFish .ten .sweet{position:absolute;top:0;bottom:0;background:#6cdc7a}
+#scrFish .ten .nd{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0a0f33}
+#scrFish .tip{font-size:.85em;color:#b8c4ff;margin-top:4px}
+#scrFish .menu{left:6px;right:6px;top:12%;bottom:62px;padding:8px;display:flex;flex-direction:column}
+#scrFish .list{overflow-y:auto;flex:1;scrollbar-width:none}
+#scrFish .card{left:8%;right:8%;top:16%;text-align:center;padding:10px 12px}
+#scrFish .card canvas{width:100%;max-width:220px;aspect-ratio:2/1;margin:2px auto 6px;background:#0a1440;border:1px solid #6b7bd8}
+#scrFish .card .st{color:var(--yel);letter-spacing:2px}
+#scrFish .card p{margin:6px 0 0;text-align:left;line-height:1.7}
+#scrFish .card .new{color:var(--pink);animation:none}
