@@ -55,7 +55,7 @@ supabase/         플레이테스트 DB 마이그레이션과 분석 쿼리
 - `aeth_events`: `start` / `beat`(약 60초마다, 화면이 보일 때만 누적한 초) / `end` / `milestone`(win·lose·clear1, 층 정보)
 - `aeth_feedback`: 별점, 가장 재밌던 것, 재플레이 의사, 자유 의견, 닉네임(선택), 플레이 시간
 - 설정의 "플레이 기록 보내기"를 끄면 이벤트를 보내지 않는다. 플레이 8분이 지나 월드맵에 돌아오면 의견 창을 한 번 띄운다.
-- `supabase/migrations/20261202_aeth_playtest_views.sql`은 **아직 적용 전**이다. 적용하면 테스터별·세션별 요약 뷰가 생긴다.
+- 요약 뷰 `aeth_play_summary`(테스터별), `aeth_session_summary`(세션별) 적용 완료. 정의는 `supabase/migrations/20261202_aeth_playtest_views.sql`.
 - 분석 쿼리는 `supabase/playtest_queries.sql`.
 - 판단 기준(합의된 것): 모르는 사람 10명 중 3명 이상이 시키지 않아도 두 판 이상 하면 출시 목표로 계속.
 

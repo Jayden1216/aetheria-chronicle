@@ -1,5 +1,4 @@
--- 아직 적용 안 됨. Supabase SQL Editor에서 실행하거나 Claude Code에서 적용한다.
--- (현재 DB에는 임시 버전 aeth_play_summary가 있어서 drop 후 다시 만든다.)
+-- 적용 완료 (2026-12-02). 테스터별·세션별 요약 뷰.
 
 drop view if exists public.aeth_play_summary;
 
