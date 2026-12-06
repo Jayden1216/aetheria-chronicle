@@ -385,20 +385,29 @@ function dieUI(){if(!B)return;const e=$('dieBox'),m=B.dieMod||0;e.querySelector(
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function face(n){return '<i class="pips p'+n+'">'+[0,1,2,3,4,5,6,7,8].map(k=>'<u'+(PIPS[n].includes(k)?' class="on"':'')+'></u>').join('')+'</i>'}
 const tok=(v)=>{tone(260+Math.random()*80,.05,'triangle',.06*(v||1),.6);tone(120,.04,'square',.03*(v||1),.5)};
-function tumble(b,steps,cb){let i=0;const run=()=>{if(i>=steps.length){cb();return}const [delay,h,last]=steps[i++];b.innerHTML=face(last||ri(1,6));tok(Math.max(.4,h/40));const r=(i%2?1:-1)*(last?0:ri(30,90));
-  b.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-'+h+'px) rotate('+r/2+'deg)',offset:.45},{transform:'translateY(0) rotate('+r+'deg)'}],{duration:delay,easing:'ease-out'});setTimeout(run,delay)};run()}
-function throwDie(title,cb){const o=$('bigDie');const b=o.querySelector('b'),hint=o.querySelector('span');hint.textContent=title+' · 위로 쓸거나 탭해서 던지기!';
-  o.className='bigdie ready';b.innerHTML=face(ri(1,6));let p0=null,thrown=false;
-  const land=(n,pw,after)=>{o.className='bigdie fly';const H=-(110+pw*150),D=420+pw*160;
-    b.animate([{transform:'translateY(0) rotate(0) scale(1)'},{transform:'translateY('+H+'px) rotate('+(200+pw*300)+'deg) scale(.75)',offset:.5},{transform:'translateY(0) rotate('+(360+pw*360)+'deg) scale(1)'}],{duration:D,easing:'cubic-bezier(.3,.7,.6,1)'});
-    let iv=setInterval(()=>b.innerHTML=face(ri(1,6)),90);
-    setTimeout(()=>{clearInterval(iv);const k=3+Math.round(pw*2),steps=[];for(let q=0;q<k;q++)steps.push([110+q*55,Math.max(6,34-q*9),0]);steps.push([260,0,n]);tumble(b,steps,after)},D)};
+// 3D die: 6 faces on a CSS cube. opposite faces sum to 7. ORI = cube rotation (X,Y) that brings face n to the front
+const ORI={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+function cube3d(b){if(!b.querySelector('.cube'))b.innerHTML='<i class="cube">'+[1,2,3,4,5,6].map(n=>'<i class="fc f'+n+'">'+face(n)+'</i>').join('')+'</i>';const c=b.querySelector('.cube');c.R=c.R||[0,0];return c}
+// rotate to face n. spin=[full turns X, full turns Y]
+function orient(b,n,dur,spin,ease){const c=cube3d(b),[x,y]=ORI[n],[cx,cy]=c.R,sx=(spin&&spin[0])||0,sy=(spin&&spin[1])||0;
+  const tx=x+360*(Math.round((cx-x)/360)+sx),ty=y+360*(Math.round((cy-y)/360)+sy);c.R=[tx,ty];const to='rotateX('+tx+'deg) rotateY('+ty+'deg)';
+  if(c.A)c.A.cancel();if(dur){c.A=c.animate([{transform:'rotateX('+cx+'deg) rotateY('+cy+'deg)'},{transform:to}],{duration:dur,easing:ease||'cubic-bezier(.2,.6,.3,1)'})}c.style.transform=to}
+function shadow(o,h,dur){const s=o.querySelector('.dsh');if(s)s.animate(h.map(v=>({transform:'scale('+(1-v*.006)+')',opacity:Math.max(.15,.55-v*.003)})),{duration:dur,easing:'cubic-bezier(.3,.7,.6,1)'})}
+function tumble(o,b,steps,cb){let i=0;const run=()=>{if(i>=steps.length){cb();return}const [delay,h,r]=steps[i++];tok(Math.max(.4,h/40));
+  b.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-'+h+'px) rotate('+r/2+'deg)',offset:.45},{transform:'translateY(0) rotate(0)'}],{duration:delay,easing:'ease-out'});shadow(o,[0,h,0],delay);setTimeout(run,delay)};run()}
+function throwDie(title,cb){const o=$('bigDie');if(!o.querySelector('.dsh'))o.querySelector('b').insertAdjacentHTML('afterend','<i class="dsh"></i>');const b=o.querySelector('b'),hint=o.querySelector('span');hint.textContent=title+' · 위로 쓸거나 탭해서 던지기!';
+  o.className='bigdie ready';const c=cube3d(b);c.R=[-18,22];c.style.transform='rotateX(-18deg) rotateY(22deg)';let p0=null,thrown=false;
+  const land=(n,pw,after)=>{o.className='bigdie fly';const H=-(110+pw*150),D=420+pw*160,k=3+Math.round(pw*2),steps=[];
+    b.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY('+H+'px) scale(.8)',offset:.5},{transform:'translateY(0) scale(1)'}],{duration:D,easing:'cubic-bezier(.3,.7,.6,1)'});shadow(o,[0,-H,0],D);
+    for(let q=0;q<k;q++)steps.push([110+q*55,Math.max(6,34-q*9),(q%2?1:-1)*Math.max(4,18-q*5)]);steps.push([260,0,0]);
+    const T=D+steps.reduce((a,s)=>a+s[0],0);orient(b,n,T,[2+Math.round(pw*2)+ri(0,1),3+Math.round(pw*2)+ri(0,1)],'cubic-bezier(.15,.55,.25,1)');
+    setTimeout(()=>tumble(o,b,steps,after),D)};
   const go=pw=>{if(thrown)return;thrown=true;B.ffUsed=0;o.onpointerdown=o.onpointerup=null;SFX.sel();buzz(15);hint.textContent='';
     let n=ri(1,6);const adv=B.adv;if(adv){B.adv=0}const mod=B.dieMod||0;B.dieMod=0;
-    const settle=n=>{const fin=Math.min(6,n+mod);const show=()=>{const R=ROLL[fin];b.innerHTML=face(fin);o.className='bigdie land'+(fin>=5?' hi':fin===1?' lo':'');hint.textContent=(fin!==n?n+' +'+(fin-n)+' → ':'')+fin+' · '+R[1];(fin>=5?SFX.crit:SFX.sel)();if(fin>=5)buzz([20,20,40]);
+    const settle=n=>{const fin=Math.min(6,n+mod);const show=()=>{const R=ROLL[fin];o.className='bigdie land'+(fin>=5?' hi':fin===1?' lo':'');hint.textContent=(fin!==n?n+' +'+(fin-n)+' → ':'')+fin+' · '+R[1];(fin>=5?SFX.crit:SFX.sel)();if(fin>=5)buzz([20,20,40]);
         setTimeout(()=>{o.className='bigdie hide';dieUI();if(B)cb(fin)},fin>=5?800:560)};
-      if(fin!==n){setTimeout(()=>{b.innerHTML=face(fin);b.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:260});hint.textContent='🔮 눈 +'+mod;show()},300)}else show()};
-    const second=n1=>{if(adv){const n2=ri(1,6);hint.textContent='🍀 한 번 더!';setTimeout(()=>land(n2,.4,()=>{const best=Math.max(n1,n2);hint.textContent='🍀 '+n1+' / '+n2+' → '+best;b.innerHTML=face(best);setTimeout(()=>fire(best),450)}),350)}else fire(n1)};
+      if(fin!==n){setTimeout(()=>{orient(b,fin,320,null,'ease-out');b.animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:320});hint.textContent='🔮 눈 +'+mod;setTimeout(show,320)},300)}else show()};
+    const second=n1=>{if(adv){const n2=ri(1,6);hint.textContent='🍀 한 번 더!';setTimeout(()=>land(n2,.4,()=>{const best=Math.max(n1,n2);hint.textContent='🍀 '+n1+' / '+n2+' → '+best;if(best!==n2)orient(b,best,300,null,'ease-out');setTimeout(()=>fire(best),450)}),350)}else fire(n1)};
     const fire=n=>{if(n===1&&B.dieRe>0){B.dieRe--;o.className='bigdie land lo';hint.textContent='🎲 강철 주사위! 1은 무효, 다시 던져요 (남은 '+B.dieRe+')';SFX.coin&&SFX.coin();buzz(30);blog('🎲 강철 주사위 발동: 1 다시 굴림','die');setTimeout(()=>{const n3=ri(1,6);land(n3,.45,()=>settle(n3))},900);return}if(n===1&&S.relics.includes('firefly')&&!B.ffUsed){B.ffUsed=1;o.className='bigdie land lo';hint.innerHTML=relIco('firefly')+' 반딧불 병 발동! 1은 무효, 다시 던져요';o.classList.add('relon');SFX.coin&&SFX.coin();buzz(30);
         setTimeout(()=>{o.classList.remove('relon');const n3=ri(1,6);land(n3,.45,()=>settle(n3))},1100)}else settle(n)};
     land(n,pw,()=>second(n))};
