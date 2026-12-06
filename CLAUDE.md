@@ -66,7 +66,8 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 판단 기준(합의된 것): 모르는 사람 10명 중 3명 이상이 시키지 않아도 두 판 이상 하면 출시 목표로 계속.
 
 ## 외부 리소스
-- BGM 6곡은 Higgsfield CDN(`d2ol7oe51mr4n9.cloudfront.net`)에서 불러온다(`BGM` 모듈의 `SRC`). 저장소에 mp3가 없다. 받아서 `assets/bgm/`에 넣고 경로를 바꾸는 것을 권장.
+- BGM은 `BGM` 모듈의 `SRC`. 전투·보스는 `assets/bgm/battle.mp3`, `boss.mp3`(원곡의 마디 맞는 구간을 이어 붙인 약 2분 15초 무끊김 루프). 나머지 4곡은 아직 Higgsfield CDN(`d2ol7oe51mr4n9.cloudfront.net`)에서 불러온다.
+- 승리 징글(`BGM.jingle`)은 3.6초에서 페이드아웃하고, 전투 화면을 벗어나면 `BGM.endJingle()`로 바로 끊는다.
 - 그림·음악은 Higgsfield로 만들었다. 새 도트 스프라이트는 기존 외곽선 색 `#210a26`과 팔레트에 맞춘다.
 
 ## 남은 기획 (합의된 방향)

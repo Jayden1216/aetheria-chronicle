@@ -48,7 +48,7 @@ let toastT=null;function toast(t){const e=$('toast2');e.textContent=t;e.classLis
 
 // ---------- views
 const VIEWS=['vCut','vTitle','vMap','vBattle'];
-function view(v){VIEWS.forEach(x=>$(x).classList.toggle('on',x===v));cur=v;if(window.CART==='adv')BGM.play(v==='vBattle'?(B&&B.kind!=='fight'?'boss':'battle'):'world')}
+function view(v){VIEWS.forEach(x=>$(x).classList.toggle('on',x===v));cur=v;if(v!=='vBattle')BGM.endJingle();if(window.CART==='adv')BGM.play(v==='vBattle'?(B&&B.kind!=='fight'?'boss':'battle'):'world')}
 let cur='vMap';
 
 // ---------- comic cutscene
@@ -340,7 +340,7 @@ function act(f){const it=intentOf(f);
   else if(it.t==='buff'){addSt(f,'str',it.str);SFX.buff()}
   else if(it.t==='summon'){if(alive().length<4){B.foes.push(mkFoe(it.what));SFX.buff()}}
 }
-function winBattle(){const kind=B.kind;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.jingle();BGM.play('world');B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'}mochiCheer();
+function winBattle(){const kind=B.kind;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.play('world');BGM.jingle();B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'}mochiCheer();
   if(S.relics.includes('shell'))S.hp=Math.min(S.max,S.hp+4);
   if((kind==='elite'||kind==='mid')&&S.relics.includes('boot')){S.max+=5;S.hp+=5}
   const g=kind==='fight'?ri(12,20):kind==='elite'?ri(28,40):ri(50,70);S.gold+=g;saveS();
