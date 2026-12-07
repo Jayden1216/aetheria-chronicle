@@ -1,4 +1,4 @@
-window.AV='?v=202612072';
+window.AV='?v=202612072021';
 window.CARTS={};window.CART='intro';
 window.pressFxA=d=>{document.getElementById('bA').classList.toggle('pr',!!d)};
 window.OPT=(()=>{const d={bgm:1,sfx:1,motion:1,vib:1,vol:.6,track:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('aeth_opt')||'{}'))}catch(e){return d}})();

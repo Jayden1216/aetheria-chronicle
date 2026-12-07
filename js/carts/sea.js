@@ -42,8 +42,8 @@ const cv=$('seaCv'),ctx=cv.getContext('2d'),lo=document.createElement('canvas'),
 function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);P=r.height/H;VW=Math.ceil(r.width/P);lo.width=Math.ceil(VW*Q);lo.height=Math.round(H*Q)}
 window.addEventListener('resize',()=>{if(window.CART==='sea')resize()});
 // images
-const IM={};function img(n){if(IM[n]!==undefined)return IM[n];const i=new Image();IM[n]=null;i.onload=()=>{IM[n]=i};i.src=ASSET+n+'.png';return null}
-['bg','rina_idle','rina_cast','rina_reel','rina_win',...FISH.map(f=>'f_'+f.id)].forEach(img);
+const IM={};function img(n){if(IM[n]!==undefined)return IM[n];const i=new Image();IM[n]=null;i.onload=()=>{IM[n]=i};i.src=ASSET+n+'.png'+(window.AV||'');return null}
+['bg','l_sky','l_far','l_main','l_fg','rina_idle','rina_cast','rina_reel','rina_win',...FISH.map(f=>'f_'+f.id)].forEach(img);
 const silCache={};function sil(f){if(silCache[f.id])return silCache[f.id];const i=IM['f_'+f.id];const w=i?i.width:f.len,h=i?i.height:Math.ceil(f.len*.5);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(i)x.drawImage(i,0,0);else drawFishFB(x,f,0,0,1);x.globalCompositeOperation='source-in';x.fillStyle='#0a2440';x.fillRect(0,0,w,h);c._hi=!!i;if(i)silCache[f.id]=c;return c}
 function drawFishFB(x,f,px,py,flip){const L=f.len,h=Math.max(3,Math.round(L*.45));x.save();x.translate(px+(flip<0?L:0),py);x.scale(flip<0?-1:1,1);x.fillStyle=f.col;x.beginPath();x.ellipse(L*.45,h/2,L*.4,h/2,0,0,7);x.fill();x.beginPath();x.moveTo(L*.8,h/2);x.lineTo(L,0);x.lineTo(L,h);x.fill();x.fillStyle='#fff';x.fillRect(Math.round(L*.18),Math.round(h*.3),1,1);x.restore()}
 const fbC={};function fbCan(f){if(fbC[f.id])return fbC[f.id];const c=document.createElement('canvas');c.width=f.len;c.height=Math.max(3,Math.round(f.len*.45));drawFishFB(c.getContext('2d'),f,0,0,1);return fbC[f.id]=c}
@@ -73,7 +73,7 @@ function throwLure(){$('seaRing').classList.add('hide');const a=((cast.ang-cast.
   const tx=clamp(PIER+dist,PIER+12,WW-4);cast.fly={t:0,x0:tip[0],y0:tip[1],x1:tx};st='fly';SFX.cast();setCtl('');rinaPose='idle'}
 function twitch(){if(!lure)return;SFX.twitch();lure.x=Math.max(PIER,lure.x-2.5);lure.y=Math.max(SURF+1,lure.y-1.5);lure.tw=.25;fishes.forEach(F=>{if(near(F))F.int+=F.f.act==='twitch'?.42:F.f.act==='any'?.5:F.f.act==='reel'?.08:-.2})}
 function near(F){if(F.flee>0||!lure)return false;const dx=lure.x-F.x,dy=lure.y-F.y;const dd=Math.abs(depthOf(0,lure.y)-depthOf(0,F.y));return Math.hypot(dx,dy*1.4)<30&&(dd<5||Math.hypot(dx,dy)<12)}
-function hookIt(){const dt=T-biter.t0;const perfect=dt<.32;SFX.hit();buzz(40);big(perfect?'PERFECT HIT!':'HIT!',perfect?'#ffd45e':'#fff');hooked=biter.F;biter=null;
+function hookIt(){const dt=T-biter.t0;const perfect=dt<.32;SFX.hit();buzz(40);kick=1;big(perfect?'PERFECT HIT!':'HIT!',perfect?'#ffd45e':'#fff');hooked=biter.F;biter=null;
   fight={prog:perfect?32:18,ten:20,surge:0,next:rnd(1,2),warn:0,str:hooked.f.str,hx:lure.x,hy:lure.y};st='fight';setCtl('fight');rinaPose='reel';hold=false;$('seaFight').classList.remove('hide')}
 // ---------- text pops
 function big(t,c){const e=$('seaBig');e.textContent=t;e.style.color=c||'#fff';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
@@ -96,11 +96,12 @@ function update(dt){T+=dt;flash=Math.max(0,flash-dt);
     if(lure.x<=PIER+2){lure=null;endCast(null)}}
   if(st==='bite'&&biter){lure.x+=Math.sin(T*40)*.3;biter.F.x=lure.x+(biter.F.dir<0?-1:1)*2;biter.F.y=lure.y;if(T-biter.t0>.8){const F=biter.F;biter=null;F.flee=3;F.int=-2;F.dir=F.x<lure.x?-1:1;toastS('놓쳤어요… 조금 더 빨리!');st='act';setCtl('act')}}
   if(st==='fight'&&fight){const g=fight,s=g.str;g.next-=dt;if(g.next<=0&&g.surge<=0&&g.warn<=0){g.warn=.45;SFX.warn();toastS('달아나요! 손을 떼요!')}
-    if(g.warn>0){g.warn-=dt;if(g.warn<=0)g.surge=rnd(.6,1.1)}if(g.surge>0){g.surge-=dt;if(g.surge<=0)g.next=rnd(1.1,2.4)/(1+s*.12)}
+    if(g.warn>0){g.warn-=dt;if(g.warn<=0){g.surge=rnd(.6,1.1);kick=.7}}if(g.surge>0){g.surge-=dt;if(g.surge<=0)g.next=rnd(1.1,2.4)/(1+s*.12)}
     if(hold){g.prog+=(15-s*1.6)*dt;g.ten+=(16+s*5+(g.surge>0?55:0))*dt;if(Math.random()<dt*10)SFX.reel()}else{g.ten-=50*dt;g.prog-=(1.5+s*1.2+(g.surge>0?6:0))*dt}
     g.ten=clamp(g.ten,0,110);$('seaTen').style.width=Math.min(100,g.ten)+'%';$('seaTen').classList.toggle('hot',g.ten>75);$('seaProg').style.width=clamp(g.prog,0,100)+'%';$('seaFight').classList.toggle('surge',g.surge>0||g.warn>0);
     const t=clamp(g.prog/100,0,1);lure.x=lerp(g.hx,PIER+4,t)+(g.surge>0?Math.sin(T*30)*1.5:0);lure.y=lerp(g.hy,SURF+1,t*t);hooked.x=lure.x;hooked.y=lure.y;hooked.dir=g.surge>0?1:-1;
     if(g.ten>=100){SFX.snap();buzz(120);big('줄이 끊어졌어요…','#ff8080');lost()}else if(g.prog<=0){big('놓쳤어요…','#bfd0ff');lost()}else if(g.prog>=100){landed()}}
+  kick=Math.max(0,kick-dt*2.5);rope(dt);fx(dt);
   // camera
   const tx=lure?clamp(lure.x-VW*.45,0,WW-VW):clamp(RX-VW*.3,0,WW-VW);camX+=(tx-camX)*Math.min(1,dt*(st==='fly'?6:3));
 }
@@ -135,15 +136,37 @@ function rinaTalk(lines,cb){let i=0;const step=()=>{if(i>=lines.length){cb&&cb()
 function dex(cb){const back=st;showCard('<div class="cc"><h3>물고기 도감 '+dexCount()+'/8</h3><div class="dex">'+FISH.map(f=>{const r=SV.dex[f.id],im=fishImg(f);return '<div class="dx'+(r?'':' no')+'">'+(im?'<img src="'+ASSET+'fb_'+f.id+'.png" alt="">':'<i style="background:'+f.col+'"></i>')+'<b>'+(r?esc(f.n):'???')+'</b><small>'+(r?(r.max?'최대 '+r.max+'cm · ':'')+ACTN[f.act]:f.d[0]+'~'+f.d[1]+'m')+'</small></div>'}).join('')+'</div><button class="sb big" id="seaDexX">닫기</button></div>');
   $('seaDexX').onclick=()=>{if(cb)cb();else if(back==='menu')menu();else hideCard()}}
 // ---------- draw
-function drawBg(){const bg=IM.bg;if(bg){lx.drawImage(bg,-Math.round(camX),0,WW,H);return}
+const PLX=!/[?&]pl=0/.test(location.search),MO=()=>OPT.motion;let kick=0,RP=null,bub=[];
+function tile(im,x,y,w,h){let s=((x%w)+w)%w-w;for(;s<VW;s+=w)lx.drawImage(im,Math.round(s),Math.round(y),w,h)}
+// 수면 아래 효과: 빛줄기·거품(월드 좌표)
+function fx(dt){if(Math.random()<dt*2.2)bub.push({x:rnd(PIER+6,WW-4),y:0,v:rnd(7,13),p:Math.random()*6});
+  bub.forEach(b=>{if(!b.y)b.y=seabed(b.x)-2;b.y-=b.v*dt;b.p+=dt*4});bub=bub.filter(b=>b.y>SURF+1)}
+function drawWater(cx){if(MO())for(let k=0;k<4;k++){const x=150+k*68-cx*.85+Math.sin(T*.25+k)*6,a=.05+.035*Math.sin(T*.8+k*1.7);if(x<-60||x>VW+20)continue;
+    lx.globalAlpha=Math.max(0,a);lx.fillStyle='#d8fbff';lx.beginPath();lx.moveTo(x,SURF+1);lx.lineTo(x+9,SURF+1);lx.lineTo(x-14,SURF+78);lx.lineTo(x-30,SURF+78);lx.fill()}
+  lx.globalAlpha=1;lx.fillStyle='#d8f8ffaa';bub.forEach(b=>{const x=Math.round(b.x-cx+Math.sin(b.p)*.8);if(x>=0&&x<VW)lx.fillRect(x,Math.round(b.y),1,1)});
+  lx.fillStyle='#ffffffcc';const f=Math.floor(T*3);for(let sx=0;sx<VW;sx++){const wx=sx+cx,h=((wx*73856093)^(f*19349663))>>>0;if(wx>PIER&&h%97<2)lx.fillRect(sx,SURF+(h%3),1,1)}}
+function drawFg(cx){const F=IM.l_fg;if(!F||!PLX)return;const w=F.width,h=F.height,y0=H-h+5,ox=-cx*1.3;let s=((ox%w)+w)%w-w;lx.globalAlpha=.92;
+  for(let n=0;s<VW;s+=w,n++)for(let r=0;r<h;r+=2){const k=Math.pow(1-r/h,1.6),o=MO()?Math.round(k*2.4*Math.sin(T*1.5+n*1.9+r*.04)):0;lx.drawImage(F,0,r,w,2,Math.round(s)+o,y0+r,w,2)}lx.globalAlpha=1}
+function drawBg(){const S=IM.l_sky,Fr=IM.l_far,M=IM.l_main;if(PLX&&S&&Fr&&M){const cx=camX;tile(S,-cx*.12-(MO()?T*1.2:0),0,S.width,S.height);tile(Fr,-cx*.35,50-Fr.height,Fr.width,Fr.height);lx.drawImage(M,-Math.round(cx),0,WW,H);drawWater(Math.round(cx));return}
+  const bg=IM.bg;if(bg){lx.drawImage(bg,-Math.round(camX),0,WW,H);drawWater(Math.round(camX));return}
   const sky=lx.createLinearGradient(0,0,0,SURF);sky.addColorStop(0,'#5aa8e8');sky.addColorStop(1,'#bfe6ff');lx.fillStyle=sky;lx.fillRect(0,0,VW,SURF);
   const wa=lx.createLinearGradient(0,SURF,0,H);wa.addColorStop(0,'#3ac0d0');wa.addColorStop(.45,'#1a6aa0');wa.addColorStop(1,'#0a1f48');lx.fillStyle=wa;lx.fillRect(0,SURF,VW,H-SURF);
   lx.fillStyle='#e8d8a8';for(let sx=0;sx<VW;sx++){const wx=sx+camX;lx.fillRect(sx,Math.round(seabed(wx)),1,H)}
   lx.fillStyle='#c8b888';for(let sx=0;sx<VW;sx+=3){const wx=sx+Math.round(camX);if((wx*7)%11<2)lx.fillRect(sx,Math.round(seabed(wx))-1,2,1)}
   lx.fillStyle='#ffffff55';for(let sx=0;sx<VW;sx++)if(((sx+Math.round(camX))+Math.floor(T*4))%9===0)lx.fillRect(sx,SURF,2,1);
   const px=PIER-Math.round(camX);if(px>-40){lx.fillStyle='#8a5a3a';lx.fillRect(px-PIER,SURF-6,PIER,3);lx.fillStyle='#5a3a22';for(let i=4;i<PIER;i+=9)lx.fillRect(px-PIER+i,SURF-3,2,20)}}
+// 낚싯줄: 베를레 밧줄. 상태에 따라 느슨함·팽팽함이 달라지고 물속에선 저항을 받는다
+function rope(dt){if(!lure||rinaPose==='win'){RP=null;return}const N=16,a=tip,b=[lure.x,lure.y+lureBob()];
+  if(!RP)RP=Array.from({length:N},(_,i)=>{const t=i/(N-1),x=lerp(a[0],b[0],t),y=lerp(a[1],b[1],t);return{x,y,px:x,py:y}});
+  const D=Math.hypot(b[0]-a[0],b[1]-a[1]),f=fight,sl=st==='fight'?(hold?.97:1.0):st==='bite'?.99:st==='fly'?1.03:hold&&st==='act'?1.0:1.1,seg=D*sl/(N-1);
+  const n=clamp(Math.round(dt*60),1,3);for(let k=0;k<n;k++){for(let i=1;i<N-1;i++){const p=RP[i],uw=p.y>SURF,dm=uw?.86:.97,vx=(p.x-p.px)*dm,vy=(p.y-p.py)*dm;p.px=p.x;p.py=p.y;
+      p.x+=vx+(uw&&MO()?Math.sin(T*1.4+i*.6)*.012:0);p.y+=vy+(uw?.018:.09);if(f&&f.surge>0&&MO()){p.x+=rnd(-.35,.35);p.y+=rnd(-.35,.35)}}
+    RP[0].x=a[0];RP[0].y=a[1];RP[N-1].x=b[0];RP[N-1].y=b[1];
+    for(let it=0;it<10;it++)for(let i=0;i<N-1;i++){const p=RP[i],q=RP[i+1],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1e-4,e=(d-seg)/d*.5;
+      if(i>0){p.x+=dx*e;p.y+=dy*e}if(i+1<N-1){q.x-=dx*e;q.y-=dy*e}}}}
+function lureBob(){return lure&&MO()&&(st==='sink'||st==='act')&&lure.y<=SURF+1.5&&!hold?Math.round(Math.sin(T*3)*.6):0}
 function line(x0,y0,x1,y1,c){lx.strokeStyle=c;lx.lineWidth=1;lx.beginPath();lx.moveTo(x0+.5,y0+.5);lx.lineTo(x1+.5,y1+.5);lx.stroke()}
-function draw(){if(!cv.width)return;lx.setTransform(Q,0,0,Q,0,0);lx.imageSmoothingEnabled=false;lx.clearRect(0,0,VW,H);drawBg();const cx=Math.round(camX);
+function draw(){if(!cv.width)return;const kx=MO()&&kick?Math.round(Math.sin(T*55)*kick*2):0,ky=MO()&&kick?Math.round(Math.cos(T*47)*kick*1.5):0;lx.setTransform(Q,0,0,Q,kx*Q,ky*Q);lx.imageSmoothingEnabled=false;lx.clearRect(-4,-4,VW+8,H+8);drawBg();const cx=Math.round(camX);
   // fish
   fishes.forEach(F=>{const f=F.f,shown=F===hooked||(biter&&biter.F===F)||f.id==='bottle';const im=shown?fishImg(f):null;const s=shown&&!im?fbCan(f):sil(f);const src=im||s,dv=(im||s._hi)?Q:1,w=src.width/dv,h=src.height/dv;const x=Math.round(F.x-cx-w/2),y=Math.round(F.y-h/2+Math.sin(F.bob*3)*.5);if(x>VW+30||x<-w-30)return;
     lx.save();lx.globalAlpha=shown?1:clamp(.25+.4*(1-depthOf(0,F.y)/MAXD),.2,.6);if(F.dir>0){lx.translate(x+w,y);lx.scale(-1,1);lx.drawImage(src,0,0,w,h)}else lx.drawImage(src,x,y,w,h);lx.restore()});
@@ -152,8 +175,8 @@ function draw(){if(!cv.width)return;lx.setTransform(Q,0,0,Q,0,0);lx.imageSmoothi
   if(ri_){const w=ri_.width/Q,h=ri_.height/Q,x0=rx-w/2,y0=ry-h;lx.drawImage(ri_,x0,y0,w,h);const t=TIP[IM[rp]?rp:'rina_idle']||TIP.rina_idle;tipX=x0+t[0]/Q;tipY=y0+t[1]/Q}else{lx.fillStyle='#e8c070';lx.fillRect(rx-4,ry-26,9,4);lx.fillStyle='#3a8a4a';lx.fillRect(rx-3,ry-16,7,12);lx.fillStyle='#f0d0b0';lx.fillRect(rx-2,ry-22,5,6);line(rx+3,ry-14,tipX,tipY,'#8a5a3a')}
   tip=[tipX+cx,tipY];
   // line & lure
-  if(lure){const lxp=lure.x-cx,lyp=lure.y;if(rinaPose!=='win')line(tipX,tipY,lxp,lyp,'#ffffffaa');lx.fillStyle=lure.tw?'#fff':'#ff4a5a';lx.fillRect(Math.round(lxp)-1,Math.round(lyp)-1,3,2);if(lure.tw){lx.fillStyle='#ffffff88';lx.fillRect(Math.round(lxp)-3,Math.round(lyp)-3,7,1)}}
-  splashes.forEach(p=>{p.t-=1/60;p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=90/60;lx.fillStyle='#e8fbff';lx.fillRect(Math.round(p.x-cx),Math.round(p.y),1,1)});splashes=splashes.filter(p=>p.t>0);
+  if(lure){const lxp=lure.x-cx,lyp=lure.y+lureBob();if(rinaPose!=='win'){if(RP){lx.strokeStyle='#ffffffaa';lx.lineWidth=1;lx.beginPath();lx.moveTo(tipX+.5,tipY+.5);for(let i=1;i<RP.length-1;i++)lx.lineTo(Math.round(RP[i].x-cx)+.5,Math.round(RP[i].y)+.5);lx.lineTo(lxp+.5,lyp+.5);lx.stroke()}else line(tipX,tipY,lxp,lyp,'#ffffffaa')}lx.fillStyle=lure.tw?'#fff':'#ff4a5a';lx.fillRect(Math.round(lxp)-1,Math.round(lyp)-1,3,2);if(lure.tw){lx.fillStyle='#ffffff88';lx.fillRect(Math.round(lxp)-3,Math.round(lyp)-3,7,1)}}
+  splashes.forEach(p=>{p.t-=1/60;p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=90/60;lx.fillStyle='#e8fbff';lx.fillRect(Math.round(p.x-cx),Math.round(p.y),1,1)});splashes=splashes.filter(p=>p.t>0);drawFg(cx);
   ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(lo,0,0,lo.width,lo.height,0,0,VW*P*(cv.width/cv.getBoundingClientRect().width),cv.height);
   // HUD
   $('seaBait').textContent='🪱 '+bait;$('seaDepth').classList.toggle('hide',!lure||st==='fly'||st==='ready');if(lure){const d=depthOf(0,lure.y);$('seaDm').style.top=(d/MAXD*100)+'%';$('seaDv').textContent=d.toFixed(1)+'m'}
