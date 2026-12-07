@@ -344,7 +344,7 @@
 #scrAdv .btick p.old{display:none}
 html.nomo #scrAdv .stage .kai.p-atk,html.nomo #scrAdv .stage .kai.p-hurt,html.nomo #scrAdv .foe.hit .fs,html.nomo #scrAdv .foe.lunge .fs,html.nomo #scrAdv .stage.red::after{animation:none!important}
 
-#scrAdv .hand .card.drag{transition:none;pointer-events:none;opacity:.92}
+#scrAdv .hand .card.drag{transition:transform .09s ease-out;pointer-events:none;opacity:.92}
 #scrAdv .hand .card.drag.arm{box-shadow:0 0 0 3px #ffd45e,0 0 22px #ffd45ecc}
 #scrAdv .foe.dhov .fs{filter:drop-shadow(0 0 6px #ffd45e) brightness(1.18)}
 #scrAdv .dkh{margin:4px 0 0;font:400 13px GB,G;color:#ffd45e}
@@ -365,3 +365,20 @@ html.nomo #scrAdv .stage .kai.p-atk,html.nomo #scrAdv .stage .kai.p-hurt,html.no
 @keyframes mote{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}80%{opacity:.7}100%{opacity:0;transform:translate(calc(10*var(--u)),calc(-18*var(--u)))}}
 html.nomo #scrAdv .pl.ray,html.nomo #scrAdv .bfg .mote{animation:none}html.nomo #scrAdv .bfg .mote{display:none}
 #scrAdv .stage .scarf{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:4}
+
+/* 드래그 조준 표시 */
+#scrAdv .aim{position:absolute;pointer-events:none;opacity:0;transform:scale(1.25);transition:opacity .12s,transform .16s cubic-bezier(.3,1.6,.5,1);z-index:7}
+#scrAdv .aim.on{opacity:1;transform:scale(1);animation:aimP .6s ease-in-out .16s infinite alternate}
+#scrAdv .aim i{position:absolute;width:26%;height:22%;max-width:22px;max-height:22px;border:3px solid #ffd45e;filter:drop-shadow(0 0 2px #1a1220) drop-shadow(0 0 6px #ffd45e)}
+#scrAdv .aim i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#scrAdv .aim i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#scrAdv .aim i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#scrAdv .aim i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#scrAdv .aim b{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font:400 12px GB,G;color:#ffd45e;-webkit-text-stroke:3px #1a1220;paint-order:stroke;white-space:nowrap}
+@keyframes aimP{to{transform:scale(.93)}}
+#scrAdv .foe.dhov .fs{scale:1.08;filter:drop-shadow(0 0 6px #ffd45e) brightness(1.25)!important;transition:scale .12s}
+#scrAdv .foe .fs{transition:scale .12s}
+#scrAdv .hand .card.fly{pointer-events:none;box-shadow:0 0 0 3px #ffd45e,0 0 22px #ffd45ecc}
+/* 공격 3D 회전: 공격하는 동안만 원근을 켠다 */
+#scrAdv #vBattle.orb3{perspective:620px;perspective-origin:50% 32%}
+#scrAdv #vBattle.orb3 .stage{perspective:520px;perspective-origin:20% 70%}
+#scrAdv .foe{perspective:320px}
+#scrAdv .hand .card.drag.arm{opacity:.8}
