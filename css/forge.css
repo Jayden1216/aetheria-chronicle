@@ -44,7 +44,7 @@
 #scrForge .ilist{display:flex;flex-direction:column;gap:6px}
 #scrForge .irow,#scrForge .grow{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #1a1220;border-radius:10px;padding:5px 9px 5px 5px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 #scrForge .irow.poor{opacity:.55}#scrForge .grow{cursor:default}#scrForge .grow.on{background:#fff2c8}
-#scrForge .irow img,#scrForge .grow img{width:40px;height:40px;object-fit:cover;border-radius:6px;image-rendering:pixelated;flex:none;background:#1a1220}
+#scrForge .irow img,#scrForge .grow img{width:40px;height:40px;object-fit:cover;border-radius:6px;image-rendering:pixelated;flex:none;background:#e8d2a8}
 #scrForge .nm{flex:1;min-width:0;display:flex;flex-direction:column}#scrForge .nm b{font:400 14px GB,G}#scrForge .nm small{font:400 11px G;color:#7a6a60;word-break:keep-all}
 #scrForge .irow em{font:400 13px GB,G;font-style:normal;color:#8a4a20}#scrForge .grow i{font:400 11px GB,G;font-style:normal;color:#2a7a3a}
 #scrForge .eq{border:2px solid #1a1220;border-radius:8px;background:#ffd45e;font:400 12px GB,G;padding:5px 8px;cursor:pointer}#scrForge .grow.on .eq{background:#5ad07a;color:#fff}

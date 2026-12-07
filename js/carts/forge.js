@@ -17,13 +17,13 @@ const coins=()=>(load('aeth_sea')||{}).coins||0;
 const addCoins=n=>{const s=load('aeth_sea')||{};s.coins=Math.max(0,(s.coins||0)+n);store('aeth_sea',s)};
 // ---------- equipment (level based)
 const ITEMS=[
- {id:'sword',n:'강철 검',slot:'무기',max:5,base:30,icon:ADV+'c_slash.png',eff:l=>'시작 덱의 베기 '+l+'장이 베기+로 강화'},
- {id:'shield',n:'강철 방패',slot:'방패',max:4,base:30,icon:ADV+'c_guard.png',eff:l=>'시작 덱의 막기 '+l+'장이 막기+로 강화'},
- {id:'armor',n:'가죽 갑옷',slot:'갑옷',max:5,base:40,icon:ADV+'c_wall.png',eff:l=>'최대 HP +'+(l*4)},
- {id:'die',n:'강철 주사위',slot:'도구',max:3,base:60,icon:ADV+'c_coin.png',eff:l=>'전투마다 주사위 1이 나오면 '+l+'번까지 다시 굴림'},
- {id:'hook',n:'낚싯바늘 목걸이',slot:'장신구',max:3,base:40,icon:ADV+'r_hook.png',relic:'hook',eff:l=>'유물: 적 처치 시 골드 +8'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
- {id:'whet',n:'숫돌',slot:'장신구',max:3,base:50,icon:ADV+'r_whet.png',relic:'whet',eff:l=>'유물: 매 전투 첫 공격 피해 +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
- {id:'boot',n:'철 장화',slot:'장신구',max:3,base:70,icon:ADV+'r_boot.png',relic:'boot',eff:l=>'유물: 강적 처치 시 최대 HP +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')}];
+ {id:'sword',n:'강철 검',slot:'무기',max:5,base:30,icon:FA+'i_sword.png'+(window.AV||''),eff:l=>'시작 덱의 베기 '+l+'장이 베기+로 강화'},
+ {id:'shield',n:'강철 방패',slot:'방패',max:4,base:30,icon:FA+'i_shield.png'+(window.AV||''),eff:l=>'시작 덱의 막기 '+l+'장이 막기+로 강화'},
+ {id:'armor',n:'가죽 갑옷',slot:'갑옷',max:5,base:40,icon:FA+'i_armor.png'+(window.AV||''),eff:l=>'최대 HP +'+(l*4)},
+ {id:'die',n:'강철 주사위',slot:'도구',max:3,base:60,icon:FA+'i_die.png'+(window.AV||''),eff:l=>'전투마다 주사위 1이 나오면 '+l+'번까지 다시 굴림'},
+ {id:'hook',n:'낚싯바늘 목걸이',slot:'장신구',max:3,base:40,icon:FA+'i_hook.png'+(window.AV||''),relic:'hook',eff:l=>'유물: 적 처치 시 골드 +8'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
+ {id:'whet',n:'숫돌',slot:'장신구',max:3,base:50,icon:FA+'i_whet.png'+(window.AV||''),relic:'whet',eff:l=>'유물: 매 전투 첫 공격 피해 +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')},
+ {id:'boot',n:'철 장화',slot:'장신구',max:3,base:70,icon:FA+'i_boot.png'+(window.AV||''),relic:'boot',eff:l=>'유물: 강적 처치 시 최대 HP +5'+(l>1?' · 시작 골드 +'+(l===3?30:15):'')}];
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 const lv=id=>FG.own[id]||0,costOf=it=>FG.free?0:it.base*(lv(it.id)+1);
 // puzzle by target level: [cols, rows, kinds, seconds]
