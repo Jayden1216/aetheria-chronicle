@@ -28,7 +28,7 @@ function drawSpr(ctx,sp,x,y,s=1,flip=false,white=false){const rows=sp.spr,pal=sp
 const KAI=SP.KAI,MOCHI=SP.MOCHI,EN=SP.EN,KING=SP.BOSS[0];
 const fbCache={};
 function fbURL(sp){if(!sp)return '';const k=sp.spr.join('');if(fbCache[k])return fbCache[k];const w=sp.spr[0].length,h=sp.spr.length,c=document.createElement('canvas');c.width=w*6;c.height=h*6;drawSpr(c.getContext('2d'),sp,0,0,6);return fbCache[k]=c.toDataURL()}
-function sprImg(name,fb,cls){const im=new Image();im.className='spr '+(cls||'');im.alt='';im.draggable=false;im.src=ASSET+name+'.png';im.onerror=()=>{im.onerror=null;im.src=fbURL(fb)};return im}
+function sprImg(name,fb,cls){const im=new Image();im.className='spr '+(cls||'');im.alt='';im.draggable=false;im.src=ASSET+name+'.png'+AV;im.onerror=()=>{im.onerror=null;im.src=fbURL(fb)};return im}
 
 // ---------- dialog
 const NAMES={kai:'카이',rina:'리나',mochi:'모찌',narr:''};
@@ -342,7 +342,7 @@ function act(f){const it=intentOf(f);
   else if(it.t==='buff'){addSt(f,'str',it.str);SFX.buff()}
   else if(it.t==='summon'){if(alive().length<4){B.foes.push(mkFoe(it.what));SFX.buff()}}
 }
-function winBattle(){const kind=B.kind;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.play('world');BGM.jingle();B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'}mochiCheer();
+function winBattle(){const kind=B.kind;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.play('world');BGM.jingle();B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'+AV}mochiCheer();
   if(S.relics.includes('shell'))S.hp=Math.min(S.max,S.hp+4);
   if((kind==='elite'||kind==='mid')&&S.relics.includes('boot')){S.max+=5;S.hp+=5}
   const g=kind==='fight'?ri(12,20):kind==='elite'?ri(28,40):ri(50,70);S.gold+=g;saveS();
@@ -380,14 +380,17 @@ function shieldHit(){const k=$('sKai');if(!k)return;const r=rectIn(k);ringFx(r.c
 function shieldFx(){const k=$('sKai');if(!k)return;const r=rectIn(k);addFx('shield','left:'+r.cx+'px;top:'+r.cy+'px;width:'+r.h*.95+'px;height:'+r.h*.95+'px','',650)}
 function auraFx(col){const k=$('sKai');if(!k)return;const r=rectIn(k);col=col||'#ffd45e';ringFx(r.cx,r.cy,r.h*.8,col);for(let i=0;i<8;i++)setTimeout(()=>{const e=addFx('spark','left:'+(r.x+Math.random()*r.w)+'px;top:'+(r.y+r.h*.9)+'px;--c:'+col,'',800);e.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-'+(r.h*.8)+'px)',opacity:0}],{duration:700,fill:'forwards'})},i*45)}
 // layered parallax field: art pixels on a 156-wide grid (--u = one art pixel)
-let plxT=null,plxK=0;
+let plxT=null,plxK=0,plxC=null;
+// camera follows Kai's lunge: tx,ty = Kai displacement in px, D = lunge duration, S1 = time share to reach the target
+function plxCam(tx,ty,D,S1){plxC={t0:performance.now(),tx,ty,D,S1}}
+const easeO=u=>1-(1-u)*(1-u);
 function plxOn(){return OPT.motion!==false&&!/[?&]pl=0/.test(location.search)}
-function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+ASSET+'pl/clouds.png" alt=""><img class="pl fl" src="'+ASSET+'pl/floor.png" alt=""><img class="pl ar" src="'+ASSET+'pl/arch.png" alt=""><img class="pl pr" src="'+ASSET+'pl/props.png" alt=""><i class="pl ray"></i>';
-  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.innerHTML='<img class="pl fg" src="'+ASSET+'pl/fg.png" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
+function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+ASSET+'pl/clouds.png'+AV+'" alt=""><img class="pl fl" src="'+ASSET+'pl/floor.png'+AV+'" alt=""><img class="pl ar" src="'+ASSET+'pl/arch.png'+AV+'" alt=""><img class="pl pr" src="'+ASSET+'pl/props.png'+AV+'" alt=""><i class="pl ray"></i>';
+  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.innerHTML='<img class="pl fg" src="'+ASSET+'pl/fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
   cancelAnimationFrame(plxT);const L=[...el.querySelectorAll('.pl'),f.querySelector('.fg')],D=[.15,.25,1,.45,1.15,.6,2.2];const t0=performance.now();
-  const tick=t=>{if(!el.isConnected||!el.classList.contains('plx')||cur!=='vBattle'){plxT=null;return}const s=(t-t0)/1000;plxK*=.9;
-    const sx=Math.sin(s*.45)*1.6,sy=Math.cos(s*.33)*.8,cd=(s*.6)%40;
-    L.forEach((e,i)=>{const d=D[i];const z=1+plxK*.035*d;e.style.transform='translate('+(sx*d+(i===1?cd*-1:0))+'px,'+(sy*d+plxK*3*d)+'px) scale('+z+')'});
+  const tick=t=>{if(!el.isConnected||!el.classList.contains('plx')||cur!=='vBattle'){plxT=null;return}const s=(t-t0)/1000;plxK*=.9;let ph=0,C=plxC;if(C){const u=(t-C.t0)/C.D;if(u>=1)plxC=C=null;else ph=u<C.S1?easeO(u/C.S1):u<.6?1:1-easeO((u-.6)/.4)}
+    const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
+    L.forEach((e,i)=>{const d=D[i],cx=C?-C.tx*.07*d*ph:0,cy=C?-C.ty*.05*d*ph:0;const z=1+plxK*.05*d+ph*.07*Math.min(d,1.6);e.style.transform='translate('+(sx*d+cx+(i===1?cd*-1:0))+'px,'+(sy*d+cy+plxK*4*d)+'px) scale('+z+')'});
     if(plxOn())plxT=requestAnimationFrame(tick);else plxT=null};if(plxOn())plxT=requestAnimationFrame(tick)}
 // Kai's scarf tail: verlet rope in stage px, drawn on Kai's own pixel grid (sprite is 47px wide)
 const SCARF_A={idle:[15,48],atk:[13,37],hurt:[13,48],win:[15,50],rest:[15,48]};let scarfT=null;
@@ -455,13 +458,13 @@ function quakeFx(T){const k=$('sKai');if(!k)return;const kr=rectIn(k),fs=T&&T.el
   ringFx(x1,y1,fr.w*1.6,'#ffb060');shake(14,420);addFx('wflash','opacity:.6','',300)}
 function attackAnim(T,impact,done,ult){const k=$('sKai'),sh=$('sKaiSh');if(!k||!B){impact();done();return}
   const kr=rectIn(k);let tx,ty;if(T&&T.el&&!T.dead){const fr=rectIn(T.el.querySelector('.fs')||T.el);tx=fr.cx-kr.cx;ty=(fr.y+fr.h*1.04)-(kr.y+kr.h)}else{tx=kr.pw*.52-kr.cx;ty=kr.ph*.5-(kr.y+kr.h)}ty=Math.max(ty,kr.ph*.6-(kr.y+kr.h));
-  clearTimeout(kaiPose.t);SFX.sel();const D=ult?700:600,S1=.24;plxKick(.5);
+  clearTimeout(kaiPose.t);SFX.sel();const D=ult?700:600,S1=.24;plxCam(tx,ty,D,S1);
   const kf=[{transform:'none'},{transform:'translate('+tx*.08+'px,6px) scale(1.02)',offset:.05},{transform:'translate('+tx*.6+'px,'+ty*.6+'px) scale(.8)',offset:S1*.7},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:S1},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:.6},{transform:'translate('+tx*.25+'px,'+ty*.25+'px) scale(.92)',offset:.84},{transform:'none'}];
   k.animate(kf,{duration:D,easing:'ease-in-out'});if(sh)sh.animate(kf,{duration:D,easing:'ease-in-out'});
   for(let i=0;i<4;i++)setTimeout(()=>sparks(kr.cx+tx*i/5,kr.y+kr.h*.97+ty*i/5,'#e8dcc0',3,.4),i*35);
-  setTimeout(()=>{k.src=ASSET+'kb_atk.png'},D*S1-40);
+  setTimeout(()=>{k.src=ASSET+'kb_atk.png'+AV},D*S1-40);
   setTimeout(()=>{if(!B){done();return}impact();renderB()},D*S1);
-  setTimeout(()=>{if($('sKai'))k.src=ASSET+'kb_idle.png'},D*.66);setTimeout(()=>setTimeout(done,Math.max(0,((B&&B.hitN)||1)-1)*110+60),D)}
+  setTimeout(()=>{if($('sKai'))k.src=ASSET+'kb_idle.png'+AV},D*.66);setTimeout(()=>setTimeout(done,Math.max(0,((B&&B.hitN)||1)-1)*110+60),D)}
 function foeLunge(f,impact){const el=f.el,fs=el&&el.querySelector('.fs'),k=$('sKai');if(!fs||!k){impact();return}const fr=rectIn(fs),kr=rectIn(k);const dx=(kr.cx-fr.cx)*.75,dy=Math.max(10,(kr.y+kr.h*.6)-(fr.y+fr.h));
   el.animate([{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-10px)',offset:.18},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.42},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.55},{transform:'translateX(-50%)'}],{duration:560,easing:'ease-in-out'});
   setTimeout(impact,235)}
@@ -491,7 +494,7 @@ function renderFoes(){const host=$('foes');B.foes.forEach((f,i)=>{
   const it=intentOf(f),lab=it.t==='atk'?'공격 '+(it.n+(f.st.str||0))+(it.times?'×'+it.times:'')+'🎲'+(it.poison?' 독'+it.poison:'')+(it.weak?' 약화':''):it.t==='def'?'방어':it.t==='buff'?'강화':it.t==='summon'?'부하 호출':'';
   const ie=el.querySelector('.intent');ie.textContent=lab;ie.className='intent i-'+it.t;el.querySelector('.fhp i').style.width=(Math.max(0,f.hp)/f.max*100)+'%';el.querySelector('.fhp em').textContent=Math.max(0,f.hp)+'/'+f.max;const fb=el.querySelector('.blk');fb.textContent=f.block||'';fb.classList.toggle('on',f.block>0);el.querySelector('.fst').innerHTML=stTxt(f.st)})}
 function fx(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||450)}
-function kaiPose(p,ms){const k=$('sKai');if(!k)return;k.src=ASSET+'kb_'+p+'.png';k.dataset.pose=p;fx(k,'p-'+p,ms||420);clearTimeout(kaiPose.t);kaiPose.t=setTimeout(()=>{k.src=ASSET+'kb_idle.png';k.dataset.pose='idle'},ms||420)}
+function kaiPose(p,ms){const k=$('sKai');if(!k)return;k.src=ASSET+'kb_'+p+'.png'+AV;k.dataset.pose=p;fx(k,'p-'+p,ms||420);clearTimeout(kaiPose.t);kaiPose.t=setTimeout(()=>{k.src=ASSET+'kb_idle.png'+AV;k.dataset.pose='idle'},ms||420)}
 function mochiCheer(){const m=$('sMochi');if(!m)return;m.src=ASSET+'mb_cheer.png';fx(m,'cheer',700);clearTimeout(mochiCheer.t);mochiCheer.t=setTimeout(()=>{m.src=ASSET+'mb_fly.png'},800)}
 const STL={str:['💪','힘','공격 피해 +N'],weak:['💧','약화','주는 피해 25% 감소 (N턴)'],vuln:['💔','취약','받는 피해 50% 증가 (N턴)'],poison:['🔥','화상','턴 시작에 N 피해, 1씩 감소'],thorns:['🌵','가시','공격하면 N 피해를 되받음'],thornT:['🌵','반격','이번 턴 공격받으면 N 반사'],plate:['🛡️','결의','턴마다 방어 N'],poisonMe:['☠️','독','턴 시작에 N 피해, 1씩 감소'],enNext:['⚡','충전','다음 턴 에너지 +N'],jinx:['🌀','불운','주사위를 두 번 굴려 낮은 눈을 씀 (N턴)']};
 function stTxt(st){return Object.keys(STL).filter(k=>st[k]).map(k=>'<i class="s-'+k+'" data-k="'+k+'">'+STL[k][0]+'<b>'+st[k]+'</b></i>').join('')}
