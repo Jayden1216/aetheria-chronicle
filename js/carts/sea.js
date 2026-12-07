@@ -147,7 +147,7 @@ function drawWater(cx){if(MO())for(let k=0;k<4;k++){const x=150+k*68-cx*.85+Math
   lx.fillStyle='#ffffffcc';const f=Math.floor(T*3);for(let sx=0;sx<VW;sx++){const wx=sx+cx,h=((wx*73856093)^(f*19349663))>>>0;if(wx>PIER&&h%97<2)lx.fillRect(sx,SURF+(h%3),1,1)}}
 function drawFg(cx){const F=IM.l_fg;if(!F||!PLX)return;const w=F.width,h=F.height,y0=H-h+5,ox=-cx*1.3;let s=((ox%w)+w)%w-w;lx.globalAlpha=.92;
   for(let n=0;s<VW;s+=w,n++)for(let r=0;r<h;r+=2){const k=Math.pow(1-r/h,1.6),o=MO()?Math.round(k*2.4*Math.sin(T*1.5+n*1.9+r*.04)):0;lx.drawImage(F,0,r,w,2,Math.round(s)+o,y0+r,w,2)}lx.globalAlpha=1}
-function drawBg(){const S=IM.l_sky,Fr=IM.l_far,M=IM.l_main;if(PLX&&S&&Fr&&M){const cx=camX;tile(S,-cx*.12-(MO()?T*1.2:0),0,S.width,S.height);tile(Fr,-cx*.35,50-Fr.height,Fr.width,Fr.height);lx.drawImage(M,-Math.round(cx),0,WW,H);drawWater(Math.round(cx));return}
+function drawBg(){const S=IM.l_sky,Fr=IM.l_far,M=IM.l_main;if(PLX&&S&&Fr&&M){const cx=camX;tile(S,-cx*.12-(MO()?T*1.2:0),0,S.width,S.height);{const w=Math.round(Fr.width*.6),h=Math.round(Fr.height*.6);tile(Fr,-cx*.3,48-h,w,h)}lx.drawImage(M,-Math.round(cx),0,WW,H);drawWater(Math.round(cx));return}
   const bg=IM.bg;if(bg){lx.drawImage(bg,-Math.round(camX),0,WW,H);drawWater(Math.round(camX));return}
   const sky=lx.createLinearGradient(0,0,0,SURF);sky.addColorStop(0,'#5aa8e8');sky.addColorStop(1,'#bfe6ff');lx.fillStyle=sky;lx.fillRect(0,0,VW,SURF);
   const wa=lx.createLinearGradient(0,SURF,0,H);wa.addColorStop(0,'#3ac0d0');wa.addColorStop(.45,'#1a6aa0');wa.addColorStop(1,'#0a1f48');lx.fillStyle=wa;lx.fillRect(0,SURF,VW,H-SURF);

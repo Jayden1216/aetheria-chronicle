@@ -458,13 +458,20 @@ function quakeFx(T){const k=$('sKai');if(!k)return;const kr=rectIn(k),fs=T&&T.el
   ringFx(x1,y1,fr.w*1.6,'#ffb060');shake(14,420);addFx('wflash','opacity:.6','',300)}
 function attackAnim(T,impact,done,ult){const k=$('sKai'),sh=$('sKaiSh');if(!k||!B){impact();done();return}
   const kr=rectIn(k);let tx,ty;if(T&&T.el&&!T.dead){const fr=rectIn(T.el.querySelector('.fs')||T.el);tx=fr.cx-kr.cx;ty=(fr.y+fr.h*1.04)-(kr.y+kr.h)}else{tx=kr.pw*.52-kr.cx;ty=kr.ph*.5-(kr.y+kr.h)}ty=Math.max(ty,kr.ph*.6-(kr.y+kr.h));
-  clearTimeout(kaiPose.t);SFX.sel();const D=ult?700:600,S1=.24;plxCam(tx,ty,D,S1);
+  clearTimeout(kaiPose.t);SFX.sel();const D=ult?700:600,S1=.24;plxCam(tx,ty,D,S1);orbit3d(tx>=0?1:-1,D,S1,T,ult);
   const kf=[{transform:'none'},{transform:'translate('+tx*.08+'px,6px) scale(1.02)',offset:.05},{transform:'translate('+tx*.6+'px,'+ty*.6+'px) scale(.8)',offset:S1*.7},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:S1},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:.6},{transform:'translate('+tx*.25+'px,'+ty*.25+'px) scale(.92)',offset:.84},{transform:'none'}];
   k.animate(kf,{duration:D,easing:'ease-in-out'});if(sh)sh.animate(kf,{duration:D,easing:'ease-in-out'});
   for(let i=0;i<4;i++)setTimeout(()=>sparks(kr.cx+tx*i/5,kr.y+kr.h*.97+ty*i/5,'#e8dcc0',3,.4),i*35);
   setTimeout(()=>{k.src=ASSET+'kb_atk.png'+AV},D*S1-40);
   setTimeout(()=>{if(!B){done();return}impact();renderB()},D*S1);
   setTimeout(()=>{if($('sKai'))k.src=ASSET+'kb_idle.png'+AV},D*.66);setTimeout(()=>setTimeout(done,Math.max(0,((B&&B.hitN)||1)-1)*110+60),D)}
+// 공격 때 장면 전체를 살짝 비틀어(요·롤) 레이어 시차와 함께 입체감을 낸다. 카이는 몸을 틀고, 맞은 몹은 뒤로 젖혀진다
+function orbit3d(dir,D,S1,T,ult){if(!OPT.motion||/[?&]pl=0/.test(location.search))return;const v=$('vBattle');v.classList.add('orb3');clearTimeout(orbit3d.t);orbit3d.t=setTimeout(()=>v.classList.remove('orb3'),D+40);
+  const A=(ult?9:6.5)*dir,Rl=-1.6*dir,ax='0 '+A+' '+Rl+' ',ang=Math.hypot(A,Rl),o=[0,S1,.6,1];
+  const kf=o.map((t,i)=>({offset:t,rotate:ax+(i===1||i===2?ang:0)+'deg',scale:i===1||i===2?'1.07':'1'}));kf.splice(3,0,{offset:.8,rotate:ax+(ang*.3)+'deg',scale:'1.02'});
+  ['bBg','stage','foes','bFg','pops'].forEach(id=>{const e=$(id);if(e&&!e.hidden)e.animate(kf,{duration:D,easing:'ease-in-out'})});
+  const k=$('sKai');if(k)k.animate([{rotate:'0 1 0 0deg'},{rotate:'0 1 0 '+(-22*dir)+'deg',offset:S1},{rotate:'0 1 0 '+(-18*dir)+'deg',offset:.6},{rotate:'0 1 0 0deg'}],{duration:D,easing:'ease-in-out'});
+  const fs=T&&T.el&&T.el.querySelector('.fs');if(fs)setTimeout(()=>fs.animate([{rotate:'0 1 0 0deg'},{rotate:'0.3 1 0 '+(38*dir)+'deg',offset:.25},{rotate:'0 1 0 '+(-8*dir)+'deg',offset:.65},{rotate:'0 1 0 0deg'}],{duration:420,easing:'ease-out'}),D*S1)}
 function foeLunge(f,impact){const el=f.el,fs=el&&el.querySelector('.fs'),k=$('sKai');if(!fs||!k){impact();return}const fr=rectIn(fs),kr=rectIn(k);const dx=(kr.cx-fr.cx)*.75,dy=Math.max(10,(kr.y+kr.h*.6)-(fr.y+fr.h));
   el.animate([{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-10px)',offset:.18},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.42},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.55},{transform:'translateX(-50%)'}],{duration:560,easing:'ease-in-out'});
   setTimeout(impact,235)}
@@ -518,18 +525,27 @@ $('pSt').addEventListener('click',e=>{const i=e.target.closest('i');if(i&&STL[i.
 let drag=null,dragDone=false;
 const needsT=c=>{const d=CARDS[c.id];return d.t==='atk'&&!d.all||c.id==='expose'};
 const foeAt=(x,y)=>{const e=document.elementFromPoint(x,y),f=e&&e.closest&&e.closest('#foes .foe');return f&&B&&B.foes[+f.dataset.i]&&!B.foes[+f.dataset.i].dead?f:null};
-const dragHi=(f,on)=>document.querySelectorAll('#foes .foe').forEach(e=>{e.classList.toggle('dhov',e===f);if(on!=null)e.classList.toggle('tg',on)});
-$('hand').addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||!B||busy)return;drag={c,i:+c.dataset.i,x:e.clientX,y:e.clientY,on:false}});
+const dragHi=(f,on)=>{const was=document.querySelector('#foes .foe.dhov');document.querySelectorAll('#foes .foe').forEach(e=>{e.classList.toggle('dhov',e===f);if(on!=null)e.classList.toggle('tg',on)});aimAt(f);if(f&&f!==was){SFX.sel();buzz(8)}};
+// 조준 표시: 드래그한 카드가 몹 위에 오면 스프라이트를 모서리 괄호로 감싼다
+function aimAt(f){let r=$('aimR');const fs=f&&f.querySelector('.fs');if(!fs){if(r)r.classList.remove('on');return}if(!r){r=document.createElement('div');r.id='aimR';r.className='aim';r.innerHTML='<i></i><i></i><i></i><i></i><b>여기!</b>';$('pops').appendChild(r)}
+  const q=rectIn(fs),pad=Math.max(6,q.w*.12);r.style.cssText='left:'+(q.x-pad)+'px;top:'+(q.y-pad)+'px;width:'+(q.w+pad*2)+'px;height:'+(q.h+pad*2)+'px';r.classList.add('on')}
+// 카드가 작아지며 몹에게 빨려 들어간 뒤 cb 실행
+let flying=false;
+function flyCard(c,f,cb){const fs=f&&f.querySelector('.fs');if(!c||!fs||!OPT.motion){cb();return}flying=true;const a=c.getBoundingClientRect(),b=fs.getBoundingClientRect(),ex=b.left+b.width/2-(a.left+a.width/2),ey=b.top+b.height*.45-(a.top+a.height/2);
+  const cur=c.style.transform||'translateX(-50%)';c.classList.add('drag','fly');c.style.zIndex=70;c.style.transformOrigin='50% 50%';
+  const an=c.animate([{transform:cur,opacity:1},{transform:'translate('+ex*.45+'px,'+(ey*.45-26)+'px) '+cur+' scale(.72) rotate(-8deg)',opacity:1,offset:.45},{transform:'translate('+ex+'px,'+ey+'px) '+cur+' scale(.1) rotate(14deg)',opacity:.35}],{duration:280,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});
+  const end=()=>{flying=false;const q=rectIn(fs);ringFx(q.cx,q.cy,q.h*.9,'#ffd45e');fs.animate([{filter:'brightness(2.2)'},{filter:'none'}],{duration:220});cb()};an.onfinish=end}
+$('hand').addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||!B||busy||flying)return;drag={c,i:+c.dataset.i,x:e.clientX,y:e.clientY,on:false}});
 addEventListener('pointermove',e=>{if(!drag||!B)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.on){if(Math.hypot(dx,dy)<12)return;drag.on=true;clearTimeout(lp);if(lpFired){lpFired=false;hidePrev()}if(tgtCard!=null){tgtCard=null;renderB()}const c=$('hand').children[drag.i];if(!c){drag=null;return}drag.c=c;drag.t=needsT(B.hand[drag.i]);c.classList.add('drag');c.style.zIndex=60;if(drag.t)dragHi(null,true);SFX.sel()}
-  const c=drag.c;c.style.transform='translateX(-50%) translate('+dx+'px,'+dy+'px) scale(.9)';
-  if(drag.t){const f=foeAt(e.clientX,e.clientY);dragHi(f);c.classList.toggle('arm',!!f)}else c.classList.toggle('arm',dy<-80)});
+  const c=drag.c;let f=null;if(drag.t){c.style.pointerEvents='none';f=foeAt(e.clientX,e.clientY);dragHi(f);c.classList.toggle('arm',!!f)}else c.classList.toggle('arm',dy<-80);
+  c.style.transform='translateX(-50%) translate('+dx+'px,'+(dy-(f?c.offsetHeight*.5+26:0))+'px) scale('+(f?.48:.9)+')'});
 const dragEnd=(e,ok)=>{if(!drag)return;const d=drag;drag=null;if(!d.on||!B)return;dragDone=true;setTimeout(()=>dragDone=false,0);
-  const f=ok&&d.t?foeAt(e.clientX,e.clientY):null;d.c.classList.remove('drag','arm');dragHi(null,false);const up=ok&&e.clientY-d.y<-80;
-  if(d.t&&f)playCard(d.i,B.foes[+f.dataset.i]);else if(d.t&&up&&alive().length===1)playCard(d.i);else if(!d.t&&up)playCard(d.i);else{if(d.t&&up)toast('공격할 적 위에 놓으세요');renderB()}};
+  const f=ok&&d.t?foeAt(e.clientX,e.clientY):null;if(!f)d.c.classList.remove('drag','arm');dragHi(null,false);const up=ok&&e.clientY-d.y<-80;
+  if(d.t&&f){const T=B.foes[+f.dataset.i];flyCard(d.c,f,()=>{if(B&&!T.dead)playCard(d.i,T);else renderB()})}else if(d.t&&up&&alive().length===1)playCard(d.i);else if(!d.t&&up)playCard(d.i);else{if(d.t&&up)toast('공격할 적 위에 놓으세요');renderB()}};
 addEventListener('pointerup',e=>dragEnd(e,true));addEventListener('pointercancel',e=>dragEnd(e,false));
-$('hand').addEventListener('click',e=>{if(dragDone){dragDone=false;return}if(lpFired){lpFired=false;return}const c=e.target.closest('.card');if(!c||!B)return;const i=+c.dataset.i;if(tgtCard===i){tgtCard=null;renderB();return}SFX.sel();playCard(i)});
-$('foes').addEventListener('click',e=>{const f=e.target.closest('.foe');if(!f||tgtCard==null||!B)return;if(B.foes[+f.dataset.i].dead)return;const i=tgtCard;tgtCard=null;playCard(i,B.foes[+f.dataset.i])});
+$('hand').addEventListener('click',e=>{if(flying)return;if(dragDone){dragDone=false;return}if(lpFired){lpFired=false;return}const c=e.target.closest('.card');if(!c||!B)return;const i=+c.dataset.i;if(tgtCard===i){tgtCard=null;renderB();return}SFX.sel();playCard(i)});
+$('foes').addEventListener('click',e=>{const f=e.target.closest('.foe');if(!f||tgtCard==null||!B)return;if(B.foes[+f.dataset.i].dead||flying)return;const i=tgtCard,T=B.foes[+f.dataset.i];tgtCard=null;dragHi(null,false);flyCard($('hand').children[i],f,()=>{if(B&&!T.dead)playCard(i,T);else renderB()})});
 $('endT').addEventListener('click',()=>endTurn());
 
 // ---------- issen gauge
