@@ -206,7 +206,7 @@
 #scrAdv .intent{font:400 11px GB,G!important;padding:2px 6px!important}
 /* fan hand */
 #scrAdv .hand{position:relative;display:block!important;overflow:visible!important;flex:1;min-height:0}
-#scrAdv .hand .card{position:absolute!important;bottom:14px;width:34%;max-width:136px;transform-origin:50% 100%;transition:transform .18s ease,left .18s ease;box-shadow:0 4px 10px #0008;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#scrAdv .hand .card{position:absolute!important;bottom:14px;width:34%;max-width:136px;transform-origin:50% 100%;transition:transform .18s ease,left .18s ease;box-shadow:0 4px 10px #0008;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #scrAdv .hand .card .art{height:70px!important}#scrAdv .hand .card b,#scrAdv .hand .card small,#scrAdv .hand .card .ty{text-align:left!important;align-self:stretch;padding-left:6px}#scrAdv .hand .card:last-child b,#scrAdv .hand .card:last-child small,#scrAdv .hand .card:last-child .ty{text-align:center!important;padding-left:0}#scrAdv .hand .card.sel b,#scrAdv .hand .card.sel small,#scrAdv .hand .card.sel .ty{text-align:center!important;padding-left:0}#scrAdv .hand .card small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #scrAdv .hand .card.sel{box-shadow:0 0 0 3px #ffd45e,0 8px 18px #000a}
 #scrAdv .hand .card img{pointer-events:none;-webkit-user-drag:none}
@@ -343,3 +343,8 @@
 #scrAdv .btick{min-height:0!important;padding:3px 8px!important}
 #scrAdv .btick p.old{display:none}
 html.nomo #scrAdv .stage .kai.p-atk,html.nomo #scrAdv .stage .kai.p-hurt,html.nomo #scrAdv .foe.hit .fs,html.nomo #scrAdv .foe.lunge .fs,html.nomo #scrAdv .stage.red::after{animation:none!important}
+
+#scrAdv .hand .card.drag{transition:none;pointer-events:none;opacity:.92}
+#scrAdv .hand .card.drag.arm{box-shadow:0 0 0 3px #ffd45e,0 0 22px #ffd45ecc}
+#scrAdv .foe.dhov .fs{filter:drop-shadow(0 0 6px #ffd45e) brightness(1.18)}
+#scrAdv .dkh{margin:4px 0 0;font:400 13px GB,G;color:#ffd45e}

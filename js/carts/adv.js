@@ -235,7 +235,9 @@ $('pDraw').onclick=()=>{if(S&&cur==='vBattle')showDeck()};
 $('ultB').onclick=()=>{SFX.sel&&SFX.sel();useUlt()};
 $('mWorld').onclick=()=>{window.tryLeave&&window.tryLeave()};
 function tick(){const e=$('bTick');if(!e)return;const L=(B&&B.log)||[];e.innerHTML=L.slice(-3).map(([t,c],i,a)=>'<p class="lk-'+c+(i<a.length-1?' old':'')+'">'+esc(t)+'</p>').join('')||'<p class="lk-mute">전투 기록이 여기에 표시돼요</p>'}
-function showDeck(){const prev=$('panel').classList.contains('hide');panel('덱 '+S.deck.length+'장','<div class="cgrid">'+S.deck.map((c,i)=>cardHTML(c,i)).join('')+'</div><button class="btn2" id="pClose">닫기</button>',b=>b.querySelector('#pClose').onclick=()=>closePanel())}
+function showDeck(){const prev=$('panel').classList.contains('hide');const g=L=>'<div class="cgrid">'+L.map((c,i)=>cardHTML(c,i)).join('')+'</div>',so=L=>[...L].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
+  const body=B&&cur==='vBattle'?'<p class="dkh">뽑을 카드 '+B.draw.length+'장 · 무작위로 나와요</p>'+g(so(B.draw))+(B.disc.length?'<p class="dkh">버린 카드 '+B.disc.length+'장 · 다 뽑으면 이 카드들이 돌아와요</p>'+g(so(B.disc)):''):g(S.deck);
+  panel('덱 '+S.deck.length+'장',body+'<button class="btn2" id="pClose">닫기</button>',b=>b.querySelector('#pClose').onclick=()=>closePanel())}
 function rewardCards(n=3,rare=false){const owned=k=>S.deck.filter(c=>c.id===k).length;let pool=poolNow().filter(k=>owned(k)<MAXCOPY);const out=[];
   while(out.length<n&&pool.length){const w=pool.map(k=>CARDS[k].r===2?(rare?3:1):4);let s=w.reduce((a,b)=>a+b,0)*Math.random(),k=pool[0];for(let i=0;i<pool.length;i++){s-=w[i];if(s<=0){k=pool[i];break}}out.push(k);pool=pool.filter(x=>x!==k)}return out}
 function cardReward(cb,rare){const opts=rewardCards(3,rare);panel('카드를 1장 골라 덱에 넣어요','<div class="cgrid list">'+opts.map((k,i)=>cardHTML({id:k,u:0},i)+'').join('')+'</div><div class="tip2">같은 카드는 덱에 최대 '+MAXCOPY+'장</div><button class="btn2" id="pSkip">건너뛰기</button>',b=>{
@@ -288,7 +290,7 @@ function startBattle(keys,kind){
   $('dRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('dRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   $('bRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('bRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   if(S.relics.includes('charm')){B.p.block=6;setTimeout(()=>relicFx('charm','방어 6'),700)}
-  if(!M.tut){M.tut=1;saveM();talk([['mochi',0,'카이, 싸움은 카드로 해! 손에 든 카드를 누르면 바로 써.'],['mochi',0,'적 머리 위 글자가 다음 행동이야. "공격 6"이면 6만큼 때리니까 막기로 방어해!'],['kai',0,'에너지는 한 턴에 3. 다 쓰면 턴 종료를 누르면 되지?'],['mochi',1,'맞아! 공격할 땐 주사위를 직접 던져. 6이 나오면 두 배, 1이면 반만 들어가!']],startTurn)}
+  if(!M.tut){M.tut=1;saveM();talk([['mochi',0,'카이, 싸움은 카드로 해! 손에 든 카드를 누르면 바로 써.'],['mochi',0,'적 머리 위 글자가 다음 행동이야. "공격 6"이면 6만큼 때리니까 막기로 방어해!'],['kai',0,'에너지는 한 턴에 3. 다 쓰면 턴 종료를 누르면 되지?'],['mochi',1,'맞아! 공격할 땐 주사위를 직접 던져. 6이 나오면 두 배, 1이면 반만 들어가!'],['mochi',0,'안 쓴 카드는 다음 턴에도 손에 남아. 턴마다 5장이 되도록 채워 줄게!'],['mochi',1,'카드를 적에게 끌어다 놓아도 공격할 수 있어!']],startTurn)}
   else if(B.seaMsg)talk(B.seaMsg,startTurn);
   else startTurn();
 }
@@ -297,7 +299,7 @@ function intentOf(f){return f.ai[f.i%f.ai.length]}
 function startTurn(){B.turn++;const p=B.p;blog('━━ '+B.turn+'턴 ━━','turn');if(B.turn>1&&p.block>0)blog('남은 방어 '+p.block+'은(는) 턴이 바뀌어 사라짐','mute');if(B.turn>1)p.block=0;if(p.st.plate)gain(p.st.plate,true);
   p.energy=3+(p.st.enNext||0);p.st.enNext=0;p.st.thornT=0;if(p.st.poisonMe){blog('☠ 독 피해 '+p.st.poisonMe+' (방어 무시)','in');S.hp-=p.st.poisonMe;pop('me','-'+p.st.poisonMe,'#b070ff');p.st.poisonMe--;if(S.hp<=0){S.hp=0;setTimeout(checkEnd,200)}}
   if(S.relics.includes('scarf')&&S.hp<=S.max/2&&!p.st.scarf){p.st.scarf=1;addSt(p,'str',2);setTimeout(()=>relicFx('scarf','힘 +2'),300)}
-  B.dealAnim=true;draw(5+(B.turn===1&&S.relics.includes('feather')?1:0));if(B.turn===1&&S.relics.includes('feather'))setTimeout(()=>relicFx('feather','카드 +1'),500);renderB();busy=false;dieUI();if(!B.hand.length&&(B.draw.length+B.disc.length))draw(5);renderB()}
+  B.dealFrom=B.hand.length;B.dealAnim=true;draw(Math.max(0,5-B.hand.length)+(B.turn===1&&S.relics.includes('feather')?1:0));if(B.turn===1&&S.relics.includes('feather'))setTimeout(()=>relicFx('feather','카드 +1'),500);renderB();busy=false;dieUI();if(!B.hand.length&&(B.draw.length+B.disc.length))draw(5);renderB()}
 function draw(n){for(let i=0;i<n;i++){if(!B.draw.length){B.draw=shuffle(B.disc);B.disc=[]}if(!B.draw.length||B.hand.length>=10)break;B.hand.push(B.draw.pop())}renderB()}
 function blog(t,c){if(!B)return;(B.log=B.log||[]).push([t,c||'']);if(B.log.length>120)B.log.shift();tick()}
 function gUp(n){if(!B||!B.ultId||B.ug>=100)return;B.ug=Math.min(100,B.ug+n);if(B.ug>=100){blog('★ 필살 게이지 가득! 필살 버튼을 눌러요','turn');SFX.buff&&SFX.buff()}}
@@ -328,7 +330,7 @@ function playCard(i,T){const c=B.hand[i],d=CARDS[c.id];if(busy)return;if(d.c>B.p
   if(d.t==='pow'||c.id==='cheer'){mochiCheer();auraFx()}else if(c.id==='lunch')auraFx('#7af08a');else if(c.id==='expose'&&T){const r=rectIn(T.el.querySelector('.fs'));ringFx(r.cx,r.cy,r.h*1.1,'#ff6a3a')}else if(c.id==='breath')auraFx('#bfe6ff');else shieldFx();
   d.f(c.u,T);renderB();setTimeout(done,280)}
 function checkEnd(){if(!B)return;if(alive().length===0){winBattle();return true}if(S.hp<=0){lose();return true}return false}
-function endTurn(){if(busy||!B)return;busy=true;tgtCard=null;B.disc.push(...B.hand);B.hand=[];if(B.p.st.weak)B.p.st.weak--;renderB();
+function endTurn(){if(busy||!B)return;busy=true;tgtCard=null;if(B.p.st.weak)B.p.st.weak--;renderB();
   const foes=alive();let k=0;const step=()=>{if(checkEnd())return;if(k>=foes.length){foes.forEach(f=>{if(f.st.vuln)f.st.vuln--;if(f.st.weak)f.st.weak--;if(f.st.jinx)f.st.jinx--});setTimeout(startTurn,300);return}
     const f=foes[k++];if(f.dead){step();return}if(k===1)blog('── 적의 차례 ──','turn');f.block=0;if(f.st.poison){blog('🔥 '+f.n+' 화상 피해 '+f.st.poison,'out');f.hp-=f.st.poison;pop(f,String(f.st.poison),'#b070ff');f.st.poison--;if(f.hp<=0){f.hp=0;f.dead=true;renderB();setTimeout(step,350);return}}
     const bb=f.block;act(f);if(f.block>bb)blog('🛡 '+f.n+' 방어 +'+(f.block-bb),'blk');f.i++;renderB();setTimeout(step,780)};setTimeout(step,300)}
@@ -466,7 +468,7 @@ function pop(t,txt,col){const el=document.createElement('div');el.className='pop
   $('pops').appendChild(el);setTimeout(()=>el.remove(),800)}
 function fanHand(){const h=$('hand'),cs=[...h.children],n=cs.length;if(!n)return;if(!h.clientWidth){requestAnimationFrame(fanHand);return}const W=h.clientWidth,cw=cs[0].offsetWidth||110,step=n>1?Math.min(cw*.8,(W-cw-34)/(n-1)):0,sp=n>1?Math.min(5,20/(n-1)):0;
   cs.forEach((c,i)=>{const k=i-(n-1)/2,sel=c.classList.contains('sel');c.style.left='calc(50% + '+(k*step)+'px)';c.style.zIndex=sel?50:10+i;c.style.transform='translateX(-50%) translateY('+(sel?-34:k*k*4)+'px) rotate('+(sel?0:k*sp)+'deg)'});
-  if(B&&B.dealAnim){B.dealAnim=false;const pr=$('pDraw').getBoundingClientRect();cs.forEach((c,i)=>{const r=c.getBoundingClientRect();const dx=pr.left-r.left-r.width/2,dy=pr.top-r.top;c.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.3) rotate(-30deg)',opacity:0},{opacity:1,offset:.3},{transform:c.style.transform}],{duration:420,delay:i*90,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});setTimeout(()=>SFX.sel(),i*90)})}}
+  if(B&&B.dealAnim){B.dealAnim=false;const pr=$('pDraw').getBoundingClientRect(),f0=B.dealFrom||0;cs.forEach((c,i)=>{if(i<f0)return;i-=f0;const r=c.getBoundingClientRect();const dx=pr.left-r.left-r.width/2,dy=pr.top-r.top;c.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.3) rotate(-30deg)',opacity:0},{opacity:1,offset:.3},{transform:c.style.transform}],{duration:420,delay:i*90,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});setTimeout(()=>SFX.sel(),i*90)})}}
 window.addEventListener('resize',()=>{if(B)fanHand()});
 const KW={'취약':'받는 피해 50% 증가','약화':'주는 피해 25% 감소','화상':'턴마다 피해, 1씩 감소','독':'턴마다 피해, 1씩 감소','방어':'이번 턴 받는 피해를 막아줌','힘':'공격 피해 증가','소멸':'쓰면 이번 전투에서 사라짐','필살기':'에너지 3을 모두 쓰는 강력한 기술'};
 let lp=null,lpFired=false;
@@ -477,7 +479,21 @@ $('hand').addEventListener('pointerdown',e=>{const c=e.target.closest('.card');i
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('hand').addEventListener(t,()=>{clearTimeout(lp);if(lpFired)setTimeout(hidePrev,0)}));
 $('hand').addEventListener('contextmenu',e=>e.preventDefault());
 $('pSt').addEventListener('click',e=>{const i=e.target.closest('i');if(i&&STL[i.dataset.k])toast(STL[i.dataset.k][1]+': '+STL[i.dataset.k][2].replace('N',(B&&B.p.st[i.dataset.k])||''))});
-$('hand').addEventListener('click',e=>{if(lpFired){lpFired=false;return}const c=e.target.closest('.card');if(!c||!B)return;const i=+c.dataset.i;if(tgtCard===i){tgtCard=null;renderB();return}SFX.sel();playCard(i)});
+// drag a card: target cards drop on a foe, others drop anywhere above the hand
+let drag=null,dragDone=false;
+const needsT=c=>{const d=CARDS[c.id];return d.t==='atk'&&!d.all||c.id==='expose'};
+const foeAt=(x,y)=>{const e=document.elementFromPoint(x,y),f=e&&e.closest&&e.closest('#foes .foe');return f&&B&&B.foes[+f.dataset.i]&&!B.foes[+f.dataset.i].dead?f:null};
+const dragHi=(f,on)=>document.querySelectorAll('#foes .foe').forEach(e=>{e.classList.toggle('dhov',e===f);if(on!=null)e.classList.toggle('tg',on)});
+$('hand').addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||!B||busy)return;drag={c,i:+c.dataset.i,x:e.clientX,y:e.clientY,on:false}});
+addEventListener('pointermove',e=>{if(!drag||!B)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.hypot(dx,dy)<12)return;drag.on=true;clearTimeout(lp);if(lpFired){lpFired=false;hidePrev()}if(tgtCard!=null){tgtCard=null;renderB()}const c=$('hand').children[drag.i];if(!c){drag=null;return}drag.c=c;drag.t=needsT(B.hand[drag.i]);c.classList.add('drag');c.style.zIndex=60;if(drag.t)dragHi(null,true);SFX.sel()}
+  const c=drag.c;c.style.transform='translateX(-50%) translate('+dx+'px,'+dy+'px) scale(.9)';
+  if(drag.t){const f=foeAt(e.clientX,e.clientY);dragHi(f);c.classList.toggle('arm',!!f)}else c.classList.toggle('arm',dy<-80)});
+const dragEnd=(e,ok)=>{if(!drag)return;const d=drag;drag=null;if(!d.on||!B)return;dragDone=true;setTimeout(()=>dragDone=false,0);
+  const f=ok&&d.t?foeAt(e.clientX,e.clientY):null;d.c.classList.remove('drag','arm');dragHi(null,false);const up=ok&&e.clientY-d.y<-80;
+  if(d.t&&f)playCard(d.i,B.foes[+f.dataset.i]);else if(d.t&&up&&alive().length===1)playCard(d.i);else if(!d.t&&up)playCard(d.i);else{if(d.t&&up)toast('공격할 적 위에 놓으세요');renderB()}};
+addEventListener('pointerup',e=>dragEnd(e,true));addEventListener('pointercancel',e=>dragEnd(e,false));
+$('hand').addEventListener('click',e=>{if(dragDone){dragDone=false;return}if(lpFired){lpFired=false;return}const c=e.target.closest('.card');if(!c||!B)return;const i=+c.dataset.i;if(tgtCard===i){tgtCard=null;renderB();return}SFX.sel();playCard(i)});
 $('foes').addEventListener('click',e=>{const f=e.target.closest('.foe');if(!f||tgtCard==null||!B)return;if(B.foes[+f.dataset.i].dead)return;const i=tgtCard;tgtCard=null;playCard(i,B.foes[+f.dataset.i])});
 $('endT').addEventListener('click',()=>endTurn());
 
