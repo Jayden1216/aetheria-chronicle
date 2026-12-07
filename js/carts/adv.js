@@ -392,27 +392,11 @@ function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></
     const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
     L.forEach((e,i)=>{const d=D[i],cx=C?-C.tx*.07*d*ph:0,cy=C?-C.ty*.05*d*ph:0;const z=1+plxK*.05*d+ph*.07*Math.min(d,1.6);e.style.transform='translate('+(sx*d+cx+(i===1?cd*-1:0))+'px,'+(sy*d+cy+plxK*4*d)+'px) scale('+z+')'});
     if(plxOn())plxT=requestAnimationFrame(tick);else plxT=null};if(plxOn())plxT=requestAnimationFrame(tick)}
-// Kai's scarf tail: verlet rope in stage px, drawn on Kai's own pixel grid (sprite is 47px wide)
-const SCARF_A={idle:[15,48],atk:[13,37],hurt:[13,48],win:[15,50],rest:[15,48]};let scarfT=null;
-function scarfStart(){cancelAnimationFrame(scarfT);const st=$('stage');if(!st)return;let cv=st.querySelector('.scarf');if(!cv){cv=document.createElement('canvas');cv.className='scarf';st.appendChild(cv)}
-  const N=9,P=[],Q=[];let inited=false,t0=performance.now();const ctx=cv.getContext('2d');
-  const tick=t=>{const k=$('sKai');if(!k||!k.isConnected||cur!=='vBattle'){scarfT=null;return}scarfT=requestAnimationFrame(tick);
-    const sr=st.getBoundingClientRect(),kr=k.getBoundingClientRect();if(!kr.width)return;const sc=kr.width/47;
-    const W=Math.max(1,Math.round(sr.width/sc)),H=Math.max(1,Math.round(sr.height/sc));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    const pose=(k.src.match(/kb_(\w+)\.png/)||[])[1]||'idle',A=SCARF_A[pose]||SCARF_A.idle;
-    const ax=(kr.left-sr.left)/sc+A[0],ay=(kr.top-sr.top)/sc+A[1],L=2.1,s=(t-t0)/1000;
-    if(!inited){for(let i=0;i<N;i++){P.push([ax-i*L*.8,ay+i*L*.6]);Q.push([ax-i*L*.8,ay+i*L*.6])}inited=true}
-    const wind=OPT.motion===false?0:(.05+.03*Math.sin(s*1.7)+.018*Math.sin(s*4.3));
-    P[0][0]=ax;P[0][1]=ay;Q[0][0]=ax;Q[0][1]=ay;
-    for(let i=1;i<N;i++){const p=P[i],q=Q[i],vx=(p[0]-q[0])*.9,vy=(p[1]-q[1])*.9;q[0]=p[0];q[1]=p[1];p[0]+=vx-wind*(i/N+.5);p[1]+=vy+.048+.012*Math.sin(s*2.3+i)}
-    for(let it=0;it<4;it++)for(let i=1;i<N;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,f=(d-L)/d;if(i===1){b[0]-=dx*f;b[1]-=dy*f}else{a[0]+=dx*f*.5;a[1]+=dy*f*.5;b[0]-=dx*f*.5;b[1]-=dy*f*.5}}
-    for(let i=1;i<N;i++){if(P[i][0]>ax+1)P[i][0]=ax+1}
-    const img=ctx.createImageData(W,H),D=img.data,put=(x,y,c)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const o=(y*W+x)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255};
-    const disc=(cx,cy,r,c)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){if((x+.5-cx)**2+(y+.5-cy)**2<=r*r)put(x,y,c)}};
-    const pass=(fn)=>{for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1];for(let u=0;u<1;u+=.34){const tt=(i+u)/(N-1);fn(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,1.55-tt*.85,tt)}}};
-    pass((x,y,r)=>disc(x,y,r+1,[38,24,28]));pass((x,y,r)=>disc(x,y,r,[194,65,53]));pass((x,y,r)=>disc(x+.6,y+.7,Math.max(0,r-.9),[145,46,37]));pass((x,y,r,tt)=>{if(tt<.7)disc(x-.5,y-.5,Math.max(0,r-1.3),[224,104,80])});
-    ctx.putImageData(img,0,0)};
-  scarfT=requestAnimationFrame(tick)}
+// Kai's scarf tail: 꼬리 끝만 위아래로 밀어 둔 4프레임(kb_<pose>_f0~3)을 돌려 펄럭이게 한다. 몸 픽셀은 건드리지 않는다
+let scarfT=null;
+function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','hurt','win'].forEach(p=>{for(let i=0;i<4;i++){const im=new Image();im.src=ASSET+'kb_'+p+'_f'+i+'.png'+AV;pre[p+i]=im}});
+  scarfT=setInterval(()=>{const e=$('sKai');if(!e||!e.isConnected||cur!=='vBattle'){clearInterval(scarfT);scarfT=null;return}if(OPT.motion===false)return;
+    const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%4;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},150)}
 function plxKick(n){plxK=Math.min(1.6,plxK+(n||1))}
 function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx');const fg=$('bFg');if(fg)fg.hidden=true;if(k!=='boss'&&k!=='mid'&&!/[?&]pl=0/.test(location.search)){plxBuild(el);return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
 const ROLL={1:[.5,'빗나감…','#9aa8c8'],2:[1,'보통','#fff'],3:[1,'보통','#fff'],4:[1.25,'좋아!','#bfe6ff'],5:[1.5,'강타!','#ffe27a'],6:[2,'치명타!!','#ffd45e']};
