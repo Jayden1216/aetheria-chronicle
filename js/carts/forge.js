@@ -44,30 +44,67 @@ function update(dt){T+=dt;
   if(pose==='wind'){poseT+=dt;if(poseT>.13){pose='atk';poseT=0;impact()}}
   else if(pose==='atk'){if(poseT===0&&!ok(IMG['bron_wind.png'])&&!impacted){impact()}poseT+=dt;if(poseT>.26){pose='idle';impacted=false}}
   glow=lerp(glow,G&&G.on?.75:.35,Math.min(1,dt*3));shake=Math.max(0,shake-dt*4);ingotHeat=Math.max(G&&G.on?.55:0,ingotHeat-dt*.25);
-  sparks.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1100*dt});sparks=sparks.filter(p=>p.t>0);
+  sparks.forEach(p=>{p.t-=dt;p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1100*dt;if(p.b!==0&&p.vy>0&&p.y>AV.y-6&&p.py<=AV.y-6&&Math.abs(p.x-AV.x)<95){p.y=AV.y-6;p.vy*=-.38;p.vx*=.7;p.b=0}});sparks=sparks.filter(p=>p.t>0);
   steam.forEach(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt});steam=steam.filter(p=>p.t>0);
   if(Math.random()<dt*(2+glow*8))sparks.push({x:FI.x+rnd(-30,40),y:FI.y-rnd(40,120),vx:rnd(-30,50),vy:rnd(-200,-80),t:rnd(.5,1.1),c:'#ff9a3a',z:rnd(4,7)});
+  fireAcc+=dt;if(fireAcc>.05){fireAcc=0;fireStep()}flare=Math.max(0,flare-dt*.9);punch=Math.max(0,punch-dt*3.2);
+  rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.45);
+  if(motes.length<7&&Math.random()<dt*1.6)motes.push({x:rnd(-40,BW+40),y:BH*.82,vx:rnd(-12,16),vy:rnd(-55,-30),z:rnd(9,16),t:0,ph:Math.random()*6});
+  motes.forEach(m=>{m.t+=dt;m.x+=(m.vx+Math.sin(m.ph+m.t*1.3)*14)*dt;m.y+=m.vy*dt});motes=motes.filter(m=>m.y>BH*.38);
+  chain.v+=(-9*Math.sin(chain.a)-chain.v*.9)*dt;chain.a+=chain.v*dt;if(MO()&&Math.random()<dt*.3)chain.v+=rnd(-.06,.06);
   if(G&&G.on){G.left-=dt;if(G.left<=0){G.left=0;endGame(false)}timerUI()}}
 let impacted=false;
-function impact(){impacted=true;shake=.5+strikeP*.5;ingotHeat=1;for(let i=0;i<10+strikeP*10;i++)sparks.push({x:AV.x+rnd(-20,40),y:AV.y-8,vx:rnd(-280,280),vy:rnd(-380,-110),t:rnd(.3,.7),c:Math.random()<.5?'#ffd45e':'#ff8a2a',z:rnd(5,9)});(strikeP>1?SFX.big:SFX.hit)();buzz(strikeP>1?30:15)}
+function impact(){impacted=true;shake=.5+strikeP*.5;ingotHeat=1;flare=Math.min(.6,flare+.18*strikeP);punch=strikeP>1?1:.6;rings.push({t:0,big:strikeP>1});if(MO())chain.v+=(strikeP>1?.9:.45)*(Math.random()<.5?-1:1);for(let i=0;i<10+strikeP*10;i++)sparks.push({x:AV.x+rnd(-20,40),y:AV.y-8,vx:rnd(-280,280),vy:rnd(-380,-110),t:rnd(.3,.7),c:Math.random()<.5?'#ffd45e':'#ff8a2a',z:rnd(5,9)});(strikeP>1?SFX.big:SFX.hit)();buzz(strikeP>1?30:15)}
 const HC=[[0,'#4a4e5c'],[.3,'#6a2a20'],[.5,'#b8321a'],[.68,'#ff7a22'],[.84,'#ffd45e'],[1,'#fff8d8']];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function heatCol(t){t=clamp(t,0,1);for(let i=1;i<HC.length;i++)if(t<=HC[i][0]){const a=HC[i-1],b=HC[i],k=(t-a[0])/(b[0]-a[0]),A=hx(a[1]),B=hx(b[1]);return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'}return HC[HC.length-1][1]}
+// ---------- 화로 불꽃: 원래 그림의 불꽃을 지운 패치 + 4px 격자 불꽃 셀 시뮬레이션
+const MO=()=>OPT.motion!==false,FX0=16,FY0=586,FCW=112,FCH=236,CELL=4,FW=FCW/CELL,FH=FCH/CELL;
+const FPAL=[null,[70,14,12,.55],[110,24,14,.75],[160,38,16,.9],[200,58,20,1],[228,82,24,1],[244,108,30,1],[255,138,40,1],[255,166,52,1],[255,196,76,1],[255,220,118,1],[255,238,168,1],[255,250,220,1]];
+const fireCv=document.createElement('canvas');fireCv.width=FW;fireCv.height=FH;const fcx=fireCv.getContext('2d'),fimg=fcx.createImageData(FW,FH);
+let patch=null,fireAcc=0,flick=.8,flare=0,cam=0,punch=0,rings=[],motes=[],chain={a:.05,v:0};
+function mkPatch(){const im=IMG['bg_forge.webp'];if(patch||!ok(im))return;const c=document.createElement('canvas');c.width=FCW;c.height=FCH;const x=c.getContext('2d');x.drawImage(im,FX0,FY0,FCW,FCH,0,0,FCW,FCH);
+  const d=x.getImageData(0,0,FCW,FCH),D=d.data;for(let i=0;i<D.length;i+=4){const r=D[i],g=D[i+1],b=D[i+2];if(r>195&&g>105&&g>b+30){const k=.72+.12*((i>>2)%7)/7;D[i]=Math.round(150*k);D[i+1]=Math.round(52*k);D[i+2]=Math.round(26*k)}}x.putImageData(d,0,0);patch=c}
+function archPath(c){c.beginPath();c.moveTo(18,FY0+FCH);c.lineTo(18,640);c.arc(72,640,54,Math.PI,0);c.lineTo(126,FY0+FCH);c.closePath()}
+const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967295},sm=t=>t*t*(3-2*t);
+function vnoise(x,y){const X=Math.floor(x),Y=Math.floor(y),fx=sm(x-X),fy=sm(y-Y),a=hsh(X,Y),b=hsh(X+1,Y),c=hsh(X,Y+1),d=hsh(X+1,Y+1);return lerp(lerp(a,b,fx),lerp(c,d,fx),fy)}
+// 위로 흐르는 노이즈로 불꽃 혀를 만들고 팔레트 단계로 끊는다
+function fireStep(){const heat=clamp(glow+flare,0,1.4),top=FPAL.length-1,hg=.5+heat*.32,t=T,D=fimg.data;
+  for(let y=0;y<FH;y++){const yr=(FH-1-y)/FH,v=1-yr/hg;for(let x=0;x<FW;x++){const xn=(x+.5)/FW,e=clamp(1-Math.abs(xn-.5)*1.7,0,1),n=vnoise(x*.34,y*.2+t*3.2)*.65+vnoise(x*.8+7,y*.5+t*5.5)*.35;
+    const I=v*1.2*e+(n-.5)*1.15*(.4+.6*e),k=Math.round(clamp(I,0,1)*top),c=FPAL[k],o=(y*FW+x)*4;if(!c){D[o+3]=0;continue}D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=c[3]*255}}
+  fcx.putImageData(fimg,0,0);flick+=((.72+Math.random()*.36+flare*.3)-flick)*.35}
 function draw(){if(!cv.width)return;const r=cv.getBoundingClientRect(),dpr=cv.width/r.width,cw=r.width,ch=r.height;
   // focus on the anvil area: scale so that the scene band shows furnace, anvil and Bron
-  const s=Math.max(cw/BW,ch/(BH*.42)),ox=(cw-BW*s)/2,oy=ch*.62-AV.y*s;
-  const sh=shake?rnd(-1,1)*shake*4:0;
+  const z=1+(MO()?punch*.035:0),s=Math.max(cw/BW,ch/(BH*.42))*z,ox=cw/2-(BW/2+(AV.x-BW/2)*(z-1)/z)*s,oy=ch*.62-AV.y*s;
+  const sh=shake?rnd(-1,1)*shake*4:0;cam=MO()?Math.sin(T*.37)*5+Math.sin(T*.13)*3:0;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#140a10';ctx.fillRect(0,0,cw,ch);
-  ctx.save();ctx.translate(ox+sh,oy);ctx.scale(s,s);
-  if(ok(IMG['bg_forge.webp']))ctx.drawImage(IMG['bg_forge.webp'],0,0,BW,BH);
-  const g=ctx.createRadialGradient(FI.x,FI.y,20,FI.x,FI.y,260+glow*140);g.addColorStop(0,'rgba(255,150,50,'+(.12+.38*glow)+')');g.addColorStop(1,'rgba(255,90,20,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,BW,BH);ctx.globalCompositeOperation='source-over';
+  ctx.save();ctx.translate(ox+sh-cam*.5*s,oy);ctx.scale(s*1.012,s*1.012);ctx.translate(-BW*.006,0);
+  const bg=IMG['bg_forge.webp'];if(ok(bg)){ctx.drawImage(bg,0,0,BW,BH);mkPatch();
+    // 열기 아지랑이: 화로 위 줄무늬를 좌우로 흔든다
+    if(MO())for(let y=548;y<640;y+=4){const o=Math.sin(T*7+y*.19)*(1.2+glow*1.4)*(1-(y-548)/110);ctx.drawImage(bg,0,y,170,4,o,y,170,4)}}
+  if(patch){ctx.save();archPath(ctx);ctx.clip();ctx.drawImage(patch,FX0,FY0);ctx.imageSmoothingEnabled=false;ctx.drawImage(fireCv,FX0,FY0,FCW,FCH);ctx.imageSmoothingEnabled=true;ctx.restore()}
+  // 바닥 충격파: 모루 윗면에 납작한 고리
+  rings.forEach(r=>{const u=r.t/.45,rx=(r.big?40:30)+u*(r.big?150:110);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-u)*.8;ctx.strokeStyle='#ffd45e';ctx.lineWidth=(1-u)*8+2;ctx.beginPath();ctx.ellipse(AV.x+6,AV.y-4,rx,rx*.22,0,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'});
   if(showIngot){const w=70+shape*80,h=20-shape*8,x=AV.x,y=AV.y;ctx.fillStyle='#1a1220';ctx.fillRect(x-w/2-3,y-h-3,w+6,h+6);ctx.fillStyle=heatCol(ingotHeat);ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle='#fff8';ctx.fillRect(x-w/2,y-h,w,Math.max(3,h*.25))}
   ctx.imageSmoothingEnabled=false;const key=pose==='wind'?'bron_wind.png':pose==='atk'?'bron_atk.png':'bron_idle.png',im=IMG[key];
   if(ok(im)){const h=BRH*(pose==='atk'?.88:1),w=im.naturalWidth*h/im.naturalHeight,foot=AV.y+.2*BRH+(pose==='idle'?Math.sin(T*2.2)*2:0);
-    const x=pose==='atk'?AV.x+30-.11*w:pose==='wind'?AV.x+30:AV.x+46;ctx.drawImage(im,x,foot-h,w,h)}
-  sparks.forEach(p=>{ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.z,p.z)});
+    const x=pose==='atk'?AV.x+30-.11*w:pose==='wind'?AV.x+30:AV.x+46;
+    // 브론 그림자: 화로 반대쪽 바닥으로 길게, 불빛에 따라 길이가 흔들린다
+    ctx.save();ctx.translate(x+w*.5,foot);ctx.transform(1,0,-(1.1+flick*.5),-.22,0,0);ctx.globalAlpha=.32;ctx.filter='brightness(0)';ctx.drawImage(im,-w*.5,-h,w,h);ctx.filter='none';ctx.restore();ctx.globalAlpha=1;
+    const sq=pose==='atk'&&poseT<.09&&MO()?1:0;ctx.save();ctx.translate(x+w/2,foot);ctx.scale(1+.05*sq,1-.06*sq);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+  sparks.forEach(p=>{const tl=p.px!=null;if(tl){ctx.strokeStyle=p.c;ctx.lineWidth=p.z*.55;ctx.beginPath();ctx.moveTo(p.px,p.py);ctx.lineTo(p.x,p.y);ctx.stroke()}ctx.fillStyle=p.c;ctx.fillRect(p.x-p.z/2,p.y-p.z/2,p.z,p.z)});
   steam.forEach(p=>{const z=14+(1.6-p.t)*22;ctx.globalAlpha=clamp(p.t/1.6,0,.6);ctx.fillStyle='#e8f0ff';ctx.fillRect(AV.x+p.x-z/2,AV.y-20+p.y-z/2,z,z)});ctx.globalAlpha=1;
+  // 명암: 화로에서 멀수록 어둡고, 불빛 깜빡임에 따라 같이 숨 쉰다
+  const dk=ctx.createRadialGradient(FI.x,FI.y,60,FI.x,FI.y,760);dk.addColorStop(0,'rgba(12,3,8,0)');dk.addColorStop(.45,'rgba(12,3,8,'+(.1+(1-flick)*.25)+')');dk.addColorStop(1,'rgba(12,3,8,'+(.38+(1-flick)*.3)+')');ctx.fillStyle=dk;ctx.fillRect(0,0,BW,BH);
+  const g=ctx.createRadialGradient(FI.x,FI.y,20,FI.x,FI.y,(260+glow*140)*(.9+flick*.15));g.addColorStop(0,'rgba(255,150,50,'+(.1+.36*glow)*flick+')');g.addColorStop(1,'rgba(255,90,20,0)');
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,BW,BH);
+  if(showIngot&&ingotHeat>.4){const hg=ctx.createRadialGradient(AV.x,AV.y-10,4,AV.x,AV.y-10,90+ingotHeat*60);hg.addColorStop(0,'rgba(255,140,40,'+(ingotHeat-.35)*.6+')');hg.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,BW,BH)}
+  ctx.globalCompositeOperation='source-over';ctx.restore();
+  // 앞 레이어: 카메라보다 빨리 움직이는 큰 불티와 흔들리는 쇠사슬
+  ctx.save();ctx.translate(ox+sh-cam*1.7*s,oy);ctx.scale(s,s);
+  motes.forEach(m=>{const a=Math.min(1,m.t*2)*.55*(.7+.3*Math.sin(m.t*9+m.ph));ctx.globalAlpha=a;ctx.fillStyle='#ffb048';ctx.fillRect(m.x-m.z/2,m.y-m.z/2,m.z,m.z);ctx.globalAlpha=a*.35;ctx.fillRect(m.x-m.z,m.y-m.z,m.z*2,m.z*2)});ctx.globalAlpha=1;
+  {const px=BW*.975,py=BH*.42,L=215;ctx.translate(px,py);ctx.rotate(chain.a);for(let i=0;i<L;i+=13){const o=i%26?1:0;ctx.fillStyle='#1c0e12';ctx.fillRect(-5+o*2,i,10-o*4,12);ctx.fillStyle='#5a2a20';ctx.fillRect(-5+o*2,i+2,2,7)}
+    ctx.fillStyle='#1c0e12';ctx.fillRect(-4,L,8,26);ctx.fillRect(-4,L+20,22,8);ctx.fillRect(12,L+6,8,20);ctx.fillStyle='#6a3024';ctx.fillRect(-4,L+2,2,20)}
   ctx.restore()}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-(last||t))/1000);last=t;update(dt);draw()}
 // ---------- Shisen-sho puzzle
