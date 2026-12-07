@@ -74,9 +74,7 @@ function block(x,y,w,i,glow,active,top){x=Math.round(x);y=Math.round(y);w=Math.r
     const wx=x+Math.round(w*.42)-5;if(w>24){ctx.fillStyle='#1a1220';ctx.fillRect(wx-1,y+5,12,BH-9);ctx.fillStyle='#ffd45e';ctx.fillRect(wx,y+6,10,BH-11);ctx.fillStyle='#fff6c0';ctx.fillRect(wx+1,y+7,3,3)}}
   if(base){ctx.fillStyle='#5a5448';for(let k=8;k<w-4;k+=22)ctx.fillRect(x+k,y+4,3,3)}
   if(active){ctx.globalAlpha=.5+.3*Math.sin(T*8);ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.strokeRect(x-3,y-3,w+6,BH+5);ctx.globalAlpha=1}
-  if(glow){ctx.fillStyle='rgba(255,240,170,'+glow*.75+')';ctx.fillRect(x,y,w,BH-1)}
-  // 맨 위 블록은 윗면(타원)을 그려 원통으로 보이게
-  if(top&&w>6){const cx=x+w/2,ry=Math.max(2,Math.round(w*.06));ctx.fillStyle='#1a1220';ctx.beginPath();ctx.ellipse(cx,y,w/2+2,ry+2,0,0,7);ctx.fill();ctx.fillStyle=shd(c,1.2);ctx.beginPath();ctx.ellipse(cx,y,w/2,ry,0,0,7);ctx.fill();ctx.fillStyle=shd(c,.85);ctx.beginPath();ctx.ellipse(cx+w*.06,y+ry*.25,w*.36,ry*.55,0,0,7);ctx.fill()}}
+  if(glow){ctx.fillStyle='rgba(255,240,170,'+glow*.75+')';ctx.fillRect(x,y,w,BH-1)}}
 // ---------- 높이별 연출: 조각(청크) 단위로 끝없이 생성되는 구름 3겹, 등대 불빛, 갈매기, 바람, 달·오로라, 탑 흔들림
 const MO=()=>OPT.motion!==false;let sway=0,swv=0,rings=[],landT=9;
 const srnd=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967295};
@@ -111,7 +109,7 @@ function draw(){if(!cv.width)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageS
   const by=baseY()+BH;if(!ok(IMG.bg)){ctx.fillStyle='#1a1220';ctx.fillRect(W*.18-2,by-2,W*.64+4,22);ctx.fillStyle='#7a6a5a';ctx.fillRect(W*.18,by,W*.64,18);ctx.fillStyle='#9a8a78';ctx.fillRect(W*.18,by,W*.64,5)}
   if(!G){const w=Math.round(W*(ok(IMG.bg)?.42:.52));block((W-w)/2,yOf(0),w,0,0)}
   if(G){const nb=G.blocks.length;G.blocks.forEach((b,i)=>{const dx=i?sway*Math.pow(i/nb,2):0,top=i===nb-1;block(b.x+dx,yOf(i)+(top&&landT<.12?Math.round((1-landT/.12)*2):0),b.w,i,i&&top?flash:0,0,top)});
-    rings.forEach(r=>{const u=r.t/.5,top=G.blocks[nb-1],cx=top.x+top.w/2+sway,cy=yOf(nb-1)+1,rx=top.w/2+u*70;ctx.globalAlpha=(1-u)*.9;ctx.strokeStyle='#ffe27a';ctx.lineWidth=3*(1-u)+1;ctx.beginPath();ctx.ellipse(cx,cy,rx,rx*.18,0,0,7);ctx.stroke();ctx.globalAlpha=1});
+    rings.forEach(r=>{const u=r.t/.5,top=G.blocks[nb-1],cx=top.x+top.w/2+sway,cy=yOf(nb-1)+1,e=u*14;ctx.globalAlpha=(1-u)*.9;ctx.strokeStyle='#ffe27a';ctx.lineWidth=3*(1-u)+1;ctx.strokeRect(Math.round(cx-top.w/2-e),Math.round(cy-e),Math.round(top.w+e*2),Math.round(BH+e*2));ctx.globalAlpha=1});
     
     if(G.cur){block(G.cur.x,yOf(G.blocks.length),G.cur.w,G.blocks.length,0,1,1);ctx.globalAlpha=.35;ctx.fillStyle='#fff';ctx.fillRect(G.cur.x,yOf(G.blocks.length)+BH-2,G.cur.w,2);ctx.globalAlpha=1}
     G.fall.forEach(f=>{ctx.save();ctx.translate(f.x+f.w/2,f.y+BH/2);ctx.rotate(f.rot*(f.x<W/2?-1:1));block(-f.w/2,-BH/2,f.w,f.i||3,0);ctx.restore()})}
