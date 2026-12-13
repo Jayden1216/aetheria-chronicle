@@ -392,11 +392,11 @@ function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></
     const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
     L.forEach((e,i)=>{const d=D[i],cx=C?-C.tx*.07*d*ph:0,cy=C?-C.ty*.05*d*ph:0;const z=1+plxK*.05*d+ph*.07*Math.min(d,1.6);e.style.transform='translate('+(sx*d+cx+(i===1?cd*-1:0))+'px,'+(sy*d+cy+plxK*4*d)+'px) scale('+z+')'});
     if(plxOn())plxT=requestAnimationFrame(tick);else plxT=null};if(plxOn())plxT=requestAnimationFrame(tick)}
-// Kai's scarf tail: 꼬리 끝만 위아래로 밀어 둔 4프레임(kb_<pose>_f0~3)을 돌려 펄럭이게 한다. 몸 픽셀은 건드리지 않는다
+// Kai's scarf tail: 꼬리를 지운 몸통 위에 따로 그린 꼬리를 얹은 6프레임(kb_<pose>_f0~5, tools/scarf/build.py로 생성)을 돌려 펄럭이게 한다
 let scarfT=null;
-function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','hurt','win'].forEach(p=>{for(let i=0;i<4;i++){const im=new Image();im.src=ASSET+'kb_'+p+'_f'+i+'.png'+AV;pre[p+i]=im}});
+function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','hurt','win'].forEach(p=>{for(let i=0;i<6;i++){const im=new Image();im.src=ASSET+'kb_'+p+'_f'+i+'.png'+AV;pre[p+i]=im}});
   scarfT=setInterval(()=>{const e=$('sKai');if(!e||!e.isConnected||cur!=='vBattle'){clearInterval(scarfT);scarfT=null;return}if(OPT.motion===false)return;
-    const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%4;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},150)}
+    const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%6;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},110)}
 function plxKick(n){plxK=Math.min(1.6,plxK+(n||1))}
 function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx');const fg=$('bFg');if(fg)fg.hidden=true;if(k!=='boss'&&k!=='mid'&&!/[?&]pl=0/.test(location.search)){plxBuild(el);return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
 const ROLL={1:[.5,'빗나감…','#9aa8c8'],2:[1,'보통','#fff'],3:[1,'보통','#fff'],4:[1.25,'좋아!','#bfe6ff'],5:[1.5,'강타!','#ffe27a'],6:[2,'치명타!!','#ffd45e']};
