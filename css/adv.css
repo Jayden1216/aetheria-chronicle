@@ -396,3 +396,9 @@ html.nomo #scrAdv .pl.ray,html.nomo #scrAdv .bfg .mote{animation:none}html.nomo 
 .evfx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}
 .evfx span{font:400 13px GB,G;padding:3px 10px;border-radius:8px;background:#0b1638;border:1px solid #ffffff30}
 .evfx .pos{color:#9ff0a6}.evfx .neg{color:#ff9a8a}
+/* 동료(세라): 카이 오른쪽 뒤에 선다 */
+#scrAdv .stage .ally{position:absolute;left:47%;bottom:9.5%;height:37%;z-index:2;transform-origin:50% 100%;animation:idle 1.75s ease-in-out infinite;will-change:transform}
+#scrAdv .stage .ally.cheer{animation:katk .5s ease-out}
+#scrAdv .stage .ksh.ash{left:50%!important;bottom:8.6%!important;width:14%!important}
+#scrAdv .card.ally .ty{color:#ffb070}
+#scrAdv .card.ally{box-shadow:0 0 0 2px #ff8a3a88 inset}
