@@ -78,3 +78,5 @@ html.nomo #scrMenu .pin .pi{animation:none!important}
 #scrMenu .wmInfo{background:none!important;border:0!important;padding:0!important;left:10px!important;right:10px!important;bottom:10px!important}
 #scrMenu .wmGo{animation:none}
 #scrMenu .wmBtn.fb{width:auto;padding:0 9px;font-size:13px;border-color:#ffd45e;color:#ffe9a0}
+
+#scrMenu .opid,.optP .opid{margin-top:10px;text-align:center;font:400 11px G;color:#a9a6c8}.optP .opid a{color:#8ad0ff}

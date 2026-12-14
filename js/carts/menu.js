@@ -56,7 +56,7 @@ $('wmap').addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b)re
   if(b.dataset.fut){flashMsg(b.dataset.fut+'은(는) 메인 스토리를 진행하면 열려요.');tone(330,.08);return}
   const i=+b.dataset.i,id=CARTS_LIST[i].id;if(!READY[id]){flashMsg(CARTS_LIST[i].name+'은(는) 메인 스토리를 진행하면 열려요.');tone(330,.08);return}sel=i;start(i)});
 // settings
-(()=>{const P=$('optP');const sync=()=>{P.querySelectorAll('input[data-k]').forEach(c=>c.checked=!!OPT[c.dataset.k]);$('optVol').value=Math.round(OPT.vol*100);$('optVol').disabled=!OPT.bgm};
+(()=>{const P=$('optP');const sync=()=>{P.querySelectorAll('input[data-k]').forEach(c=>c.checked=!!OPT[c.dataset.k]);$('optVol').value=Math.round(OPT.vol*100);$('optVol').disabled=!OPT.bgm;let id='-';try{id=(localStorage.getItem('aeth_pid')||'-').slice(0,8)}catch(e){}$('optPid').textContent='테스터 ID '+id};
   $('wmSet').onclick=()=>{sync();P.classList.remove('hide');tone(880,.04)};
   $('optClose').onclick=()=>{P.classList.add('hide');tone(660,.04)};
   P.addEventListener('click',e=>{if(e.target===P)P.classList.add('hide')});

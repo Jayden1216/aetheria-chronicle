@@ -1,0 +1,15 @@
+{
+  "name": "aetheria-chronicle-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "에테리아 연대기 안드로이드 앱 (Capacitor). 웹 파일은 sync-www.sh가 저장소 루트에서 복사한다.",
+  "scripts": {
+    "www": "sh sync-www.sh",
+    "sync": "sh sync-www.sh && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}
