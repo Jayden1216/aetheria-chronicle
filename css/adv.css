@@ -418,6 +418,22 @@ html.nomo #scrAdv .pl.ray,html.nomo #scrAdv .bfg .mote{animation:none}html.nomo 
 #scrAdv .plx.mine .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 20%,#ffb46014 24%,#fff0 32% 50%,#ffb4600c 54%,#fff0 60%)}
 #scrAdv .plx.mine.dark .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 18%,#c07bff22 22%,#fff0 30% 46%,#c07bff16 50%,#fff0 56%)}
 #scrAdv .plx.mine.dark .pl.fl,#scrAdv .plx.mine.dark .pl.ar,#scrAdv .plx.mine.dark .pl.pr{filter:brightness(.78) saturate(.85) hue-rotate(-14deg)}
+/* 3장 보랏빛 숲, 최종장 하늘 성 */
+#scrAdv .bbg.plx.forest{background:#1e1032}
+#scrAdv .plx.forest .pl.sky{background:linear-gradient(#120820,#3a1f5a)}
+#scrAdv .plx.forest .pl.cl{display:none}
+#scrAdv .plx.forest .pl.fl{top:calc(40*var(--u))}
+#scrAdv .plx.forest .pl.ar{left:calc(-22*var(--u));top:calc(-50*var(--u));width:calc(200*var(--u))}
+#scrAdv .plx.forest .pl.pr{top:calc(-6*var(--u))}
+#scrAdv .plx.forest .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 18%,#c07bff1a 22%,#fff0 30% 46%,#c07bff10 50%,#fff0 56%)}
+#scrAdv .plx.forest.dark .pl.fl,#scrAdv .plx.forest.dark .pl.ar,#scrAdv .plx.forest.dark .pl.pr{filter:brightness(.72) saturate(1.1) hue-rotate(10deg)}
+#scrAdv .bbg.plx.sky{background:#a88cd2}
+#scrAdv .plx.sky .pl.sky{background:linear-gradient(#6a58b8,#b49ae0 60%,#f0d8f0)}
+#scrAdv .plx.sky .pl.fl{top:calc(52*var(--u))}
+#scrAdv .plx.sky .pl.ar{left:calc(-22*var(--u));top:calc(-34*var(--u));width:calc(200*var(--u))}
+#scrAdv .plx.sky .pl.pr{top:calc(-2*var(--u))}
+#scrAdv .plx.sky.dark .pl.sky{background:linear-gradient(#1c0c3a,#4a2478 60%,#8a4aa0)}
+#scrAdv .plx.sky.dark .pl.fl,#scrAdv .plx.sky.dark .pl.ar,#scrAdv .plx.sky.dark .pl.pr,#scrAdv .plx.sky.dark .pl.cl{filter:brightness(.7) saturate(1.2) hue-rotate(12deg)}
 #scrAdv .bfg.boss .mote{background:#e3b0ff;box-shadow:0 0 calc(2*var(--u)) #b46cff}
 /* 필살기 컷인 영상: 그림 위에 겹쳐 재생, 흰 섬광은 영상 끝에 맞춘다 */
 #scrAdv .ultArt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
