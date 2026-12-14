@@ -1,0 +1,43 @@
+# 안드로이드 앱 빌드: 테스트용 APK(서명 없음, 디버그)와 스토어용 AAB(업로드 키 서명)를 만든다.
+# 업로드 키는 저장소 Secrets: ANDROID_KEYSTORE_B64(keystore를 base64로), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# 결과는 Actions 실행 화면의 Artifacts에서 받는다.
+name: android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', '.github/workflows/android.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: 웹 파일 복사, Capacitor 동기화
+        working-directory: app
+        run: npm ci && npm run sync
+      - name: 업로드 키 풀기
+        env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
+        if: env.KS != ''
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: 빌드
+        working-directory: app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export VERSION_NAME=$(node -p "require('../package.json').version")
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aetheria-apk-debug
+          path: app/android/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aetheria-aab-release
+          path: app/android/app/build/outputs/bundle/release/*.aab

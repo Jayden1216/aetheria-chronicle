@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.jayden1216.aetheria",
+  "appName": "에테리아 연대기",
+  "webDir": "www",
+  "backgroundColor": "#14122a",
+  "android": {
+    "backgroundColor": "#14122a",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

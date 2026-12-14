@@ -26,6 +26,9 @@ assets/forge      브론의 대장간
 assets/tower      등대 수련장
 assets/ui         월드맵(world.webp), 핀 아이콘, 보스 연출
 supabase/         플레이테스트 DB 마이그레이션과 분석 쿼리
+app/              안드로이드 앱(Capacitor). 빌드·스토어 출시 절차는 app/README.md
+privacy.html      개인정보처리방침(스토어 등록용, 설정 화면 맨 아래에서 연결)
+.github/workflows/android.yml  앱 APK·AAB 빌드
 ```
 
 각 카트는 IIFE로 닫혀 있고 `window.CARTS.<id>`에 입력 핸들러를 등록한다. 화면 전환 `go(id)`는 menu.js IIFE 안에 있다(전역 아님). 밖에서 쓸 수 있는 건 `window.tryLeave()`(월드맵으로), `window.openFeedback()`, `window.menuCoach(true)` 정도.
