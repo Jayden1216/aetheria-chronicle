@@ -402,3 +402,14 @@ html.nomo #scrAdv .pl.ray,html.nomo #scrAdv .bfg .mote{animation:none}html.nomo 
 #scrAdv .stage .ksh.ash{left:50%!important;bottom:8.6%!important;width:14%!important}
 #scrAdv .card.ally .ty{color:#ffb070}
 #scrAdv .card.ally{box-shadow:0 0 0 2px #ff8a3a88 inset}
+/* 보스·중보스: 탑 꼭대기 관문 레이어(pl_boss/) */
+#scrAdv .bbg.plx.boss{background:#1c0c2a}
+#scrAdv .plx.boss .pl.sky{background:linear-gradient(#180a28,#3a1c52 60%,#5c3070)}
+#scrAdv .plx.boss .pl.fl{top:calc(52*var(--u))}
+#scrAdv .plx.boss .pl.ar{left:calc(-12*var(--u));top:calc(-36*var(--u));width:calc(180*var(--u))}
+#scrAdv .plx.boss .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 18%,#c07bff1c 22%,#fff0 30% 46%,#c07bff12 50%,#fff0 56%)}
+#scrAdv .bfg.boss .mote{background:#e3b0ff;box-shadow:0 0 calc(2*var(--u)) #b46cff}
+/* 필살기 컷인 영상: 그림 위에 겹쳐 재생, 흰 섬광은 영상 끝에 맞춘다 */
+#scrAdv .ultArt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#scrAdv .ult.vid.go::after{animation-delay:2.35s}
+#scrAdv .ult.vid .ultArt img{animation:none}

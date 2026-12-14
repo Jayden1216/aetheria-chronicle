@@ -301,6 +301,7 @@ function startBattle(keys,kind){
   B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0,ultId:(()=>{const t=load('aeth_tower')||{};return t.ult&&(t.unl||{})[t.ult]?t.ult:null})(),ug:S.ug||0};
   {const g=kind==='mid'&&!S.ally&&!(M.allies||{}).sera;B.ally=S.ally||(g?'sera':null);B.guest=g;
    if(B.ally){const A=ALLY[B.ally];B.ultId=A.ult;if(g){A.guest.forEach(id=>B.draw.push({id,u:0}));B.draw=shuffle(B.draw);B.ug=Math.max(B.ug,50)}}}
+  if(B.ultId)ultVid(CARDS[B.ultId]);
   view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);scarfStart();if(B.ally){const ash=document.createElement('div');ash.className='ksh ash';ash.id='sAllySh';st.appendChild(ash);const a=sprImg(ALLY[B.ally].idle,null,'ally');a.id='sAlly';st.appendChild(a)}else{const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m)}
   $('dRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('dRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   $('bRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('bRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
@@ -418,8 +419,8 @@ let plxT=null,plxK=0,plxC=null;
 function plxCam(tx,ty,D,S1){plxC={t0:performance.now(),tx,ty,D,S1}}
 const easeO=u=>1-(1-u)*(1-u);
 function plxOn(){return OPT.motion!==false&&!/[?&]pl=0/.test(location.search)}
-function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+ASSET+'pl/clouds.png'+AV+'" alt=""><img class="pl fl" src="'+ASSET+'pl/floor.png'+AV+'" alt=""><img class="pl ar" src="'+ASSET+'pl/arch.png'+AV+'" alt=""><img class="pl pr" src="'+ASSET+'pl/props.png'+AV+'" alt=""><i class="pl ray"></i>';
-  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.innerHTML='<img class="pl fg" src="'+ASSET+'pl/fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
+function plxBuild(el,boss){const d=ASSET+(boss?'pl_boss/':'pl/');el.classList.add('plx');el.classList.toggle('boss',!!boss);el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+d+'clouds.png'+AV+'" alt=""><img class="pl fl" src="'+d+'floor.png'+AV+'" alt=""><img class="pl ar" src="'+d+'arch.png'+AV+'" alt=""><img class="pl pr" src="'+d+'props.png'+AV+'" alt=""><i class="pl ray"></i>';
+  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.classList.toggle('boss',!!boss);f.innerHTML='<img class="pl fg" src="'+d+'fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
   cancelAnimationFrame(plxT);const L=[...el.querySelectorAll('.pl'),f.querySelector('.fg')],D=[.15,.25,1,.45,1.15,.6,2.2];const t0=performance.now();
   const tick=t=>{if(!el.isConnected||!el.classList.contains('plx')||cur!=='vBattle'){plxT=null;return}const s=(t-t0)/1000;plxK*=.9;let ph=0,C=plxC;if(C){const u=(t-C.t0)/C.D;if(u>=1)plxC=C=null;else ph=u<C.S1?easeO(u/C.S1):u<.6?1:1-easeO((u-.6)/.4)}
     const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
@@ -431,7 +432,7 @@ function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','
   scarfT=setInterval(()=>{const e=$('sKai');if(!e||!e.isConnected||cur!=='vBattle'){clearInterval(scarfT);scarfT=null;return}if(OPT.motion===false)return;
     const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%6;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},110)}
 function plxKick(n){plxK=Math.min(1.6,plxK+(n||1))}
-function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx');const fg=$('bFg');if(fg)fg.hidden=true;if(k!=='boss'&&k!=='mid'&&!/[?&]pl=0/.test(location.search)){plxBuild(el);return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
+function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx','boss');const fg=$('bFg');if(fg)fg.hidden=true;if(!/[?&]pl=0/.test(location.search)){plxBuild(el,k==='boss'||k==='mid');return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
 const ROLL={1:[.5,'빗나감…','#9aa8c8'],2:[1,'보통','#fff'],3:[1,'보통','#fff'],4:[1.25,'좋아!','#bfe6ff'],5:[1.5,'강타!','#ffe27a'],6:[2,'치명타!!','#ffd45e']};
 function dieUI(){if(!B)return;const e=$('dieBox'),m=B.dieMod||0;e.querySelector('b').innerHTML=B.adv?'🍀':m?'+'+m:face(5);e.className='die'+(B.adv||m?' d5 pulse':'');
   $('dieTxt').innerHTML=B.adv||m?'<b>다음 주사위</b><br>'+(B.adv?'두 번 던져 높은 눈':'')+(B.adv&&m?', ':'')+(m?'눈 +'+m:''):'<b>🎲 공격 주사위</b><br>1 ×0.5 · 4 ×1.25 · 5 ×1.5 · 6 ×2'}
@@ -492,13 +493,17 @@ function orbit3d(dir,D,S1,T,ult){if(!OPT.motion||/[?&]pl=0/.test(location.search
 function foeLunge(f,impact){const el=f.el,fs=el&&el.querySelector('.fs'),k=$('sKai');if(!fs||!k){impact();return}const fr=rectIn(fs),kr=rectIn(k);const dx=(kr.cx-fr.cx)*.75,dy=Math.max(10,(kr.y+kr.h*.6)-(fr.y+fr.h));
   el.animate([{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-10px)',offset:.18},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.42},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.55},{transform:'translateX(-50%)'}],{duration:560,easing:'ease-in-out'});
   setTimeout(impact,235)}
+// 필살기 컷인 영상(u_<id>.mp4). 전투 시작 때 미리 받아 두고, 재생이 안 되면 같은 자리의 정지 그림이 보인다
+const ULT_VID={u_tempest:1,u_fang:1,u_forge:1},ultV={};
+function ultVid(d){if(!d||!ULT_VID[d.img]||OPT.motion===false)return null;let v=ultV[d.img];if(!v){v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.poster=ASSET+d.img+'.webp'+AV;v.src=ASSET+d.img+'.mp4'+AV;v.load();ultV[d.img]=v}return v}
 function ultimate(c,d,T,done){const u=$('ult');SFX.boss();buzz([40,30,90]);$('ultArt').innerHTML='';const im=new Image();im.alt='';im.src=ASSET+(d.imgf||d.img+'.webp');im.onerror=()=>{im.onerror=null;im.src=ASSET+(d.all?'p_scarf.webp':'p_kai.webp')};$('ultArt').appendChild(im);
+  const v=ultVid(d);u.classList.toggle('vid',!!v);if(v){try{v.currentTime=0}catch(e){}v.playbackRate=1.25;$('ultArt').appendChild(v);const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}const UT=v?2650:1450;
   $('ultName').textContent=d.n;const sx=$('ultSfx');sx.textContent=d.sfx;u.classList.remove('hide','go');void u.offsetWidth;u.classList.add('go');sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show');
   setTimeout(()=>{u.classList.add('hide');if(!B){done();return}B.hitN=0;B.ultFx=d.quake?'quake':d.all?'tempest':'fang';
     const fin=()=>{if(B)B.ultFx=null;done()};
     if(d.quake){attackAnim(T,()=>{quakeFx(T);d.f(c.u,T)},fin,true)}
     else if(d.all){attackAnim(null,()=>{const r=rectIn(null);addFx('whirl','left:'+(r.pw*.68)+'px;top:'+(r.ph*.62)+'px;width:'+r.pw*.8+'px;height:'+r.pw*.8+'px','',900);d.f(c.u,T)},fin,true)}
-    else attackAnim(T,()=>{const r=rectIn(null);addFx('beam','top:'+(T&&T.el?rectIn(T.el.querySelector('.fs')).cy:r.ph*.6)+'px','',700);addFx('wflash','','',400);d.f(c.u,T)},fin,true)},1450)}
+    else attackAnim(T,()=>{const r=rectIn(null);addFx('beam','top:'+(T&&T.el?rectIn(T.el.querySelector('.fs')).cy:r.ph*.6)+'px','',700);addFx('wflash','','',400);d.f(c.u,T)},fin,true)},UT)}
 
 // ---------- battle render
 let tt=0;
