@@ -31,7 +31,7 @@ function fbURL(sp){if(!sp)return '';const k=sp.spr.join('');if(fbCache[k])return
 function sprImg(name,fb,cls){const im=new Image();im.className='spr '+(cls||'');im.alt='';im.draggable=false;im.src=ASSET+name+'.png'+AV;im.onerror=()=>{im.onerror=null;im.src=fbURL(fb)};return im}
 
 // ---------- dialog
-const NAMES={kai:'카이',rina:'리나',mochi:'모찌',narr:''};
+const NAMES={kai:'카이',rina:'리나',mochi:'모찌',sera:'세라',narr:''};
 const PORT={};['kai','mochi','rina'].forEach(w=>{PORT[w]=Object.assign(new Image(),{src:ASSET+'portrait_'+w+'.png',className:'sheet',alt:''})});
 let dq=[],dcb=null,dtyping=null,dfull='';
 function talk(lines,cb){dq=lines.slice();dcb=cb;$('dlg').classList.remove('hide');nextLine()}
@@ -132,14 +132,21 @@ const CARDS={
  cleave:{n:'대지 가르기',c:3,t:'atk',r:2,quake:1,d:u=>`피해 ${26+u*8}`,f:(u,T)=>hit(T,26+u*8)},
  tempest:{n:'천풍난무',c:3,t:'atk',r:3,ult:1,all:1,img:'u_tempest',sfx:'천풍난무!!',d:u=>`필살기. 모든 적에게 피해 ${12+u*4} ×2`,f:u=>{for(let k=0;k<2;k++)alive().forEach(e=>hit(e,12+u*4))}},
  fang:{n:'용아일섬',c:3,t:'atk',r:3,ult:1,img:'u_fang',sfx:'용아일섬!!',d:u=>`필살기. 적 하나에게 피해 ${40+u*12}`,f:(u,T)=>hit(T,40+u*12)},
+ shammer:{n:'세라의 망치',c:1,t:'atk',r:4,ally:'sera',d:u=>`피해 ${9+u*3}`,f:(u,T)=>hit(T,9+u*3)},
+ splate:{n:'쇠 덧대기',c:1,t:'skl',r:4,ally:'sera',d:u=>`방어 ${8+u*3}`,f:u=>gain(8+u*3)},
+ sspark:{n:'불티 튀기기',c:1,t:'atk',r:4,ally:'sera',all:1,d:u=>`모든 적에게 피해 ${4+u*2}, 화상 2`,f:u=>alive().forEach(e=>{hit(e,4+u*2);addSt(e,'poison',2)})},
+ stemper:{n:'담금질',c:1,t:'pow',r:4,ally:'sera',ex:1,d:u=>`힘 +${1+u}, 방어 6. 소멸`,f:u=>{addSt(B.p,'str',1+u);gain(6);SFX.buff()}},
+ forgeburst:{n:'불꽃 단조',c:3,t:'atk',r:4,ult:1,ally:'sera',img:'u_forge',sfx:'불꽃 단조!!',d:u=>`합동 필살기. 적 하나에게 피해 ${20+u*5} ×2, 화상 5`,f:(u,T)=>{hit(T,20+u*5);hit(T,20+u*5);addSt(T,'poison',5)}},
  poisonblade:{n:'독칼 찌르기',c:1,t:'atk',r:1,d:u=>`피해 4, 화상 ${4+u*2}`,f:(u,T)=>{hit(T,4);addSt(T,'poison',4+u*2)}}
 };
 const POOL_ALL=Object.keys(CARDS).filter(k=>CARDS[k].r>0&&CARDS[k].r<3);const LOCKED=['jinx','gale','flame','resolve','cleave'];
 const poolNow=()=>{const u=(load('aeth_tower')||{}).unl||{};return POOL_ALL.filter(k=>!LOCKED.includes(k)||u[k])};
 const RARE=['','일반','희귀'];
+// 동료: 출정 때 고르면 카드 4장이 덱에 섞이고, 필살 게이지가 차면 합동 필살기를 쓴다. 손님(guest)은 1장 중간 보스 한 판만 함께 싸운다
+const ALLY={sera:{n:'세라',cards:['shammer','splate','sspark','stemper'],guest:['shammer','splate'],ult:'forgeburst',idle:'sb_idle',atk:'sb_atk'}};
 const MAXCOPY=3;
 const relIco=r=>'<img class="rico" src="'+ASSET+'r_'+r+'.png" alt="" onerror="this.remove()">';
-function relicFx(r,txt){const k=$('sKai');if(!k||!B)return;const kr=rectIn(k);addFx('relfx','left:'+kr.cx+'px;top:'+(kr.y-6)+'px',relIco(r)+'<span>'+esc(RELICS[r].n)+(txt?' · '+esc(txt):'')+'</span>',1500);SFX.coin&&SFX.coin()}
+function relicFx(r,txt){const k=$('sKai');if(!k||!B)return;const kr=rectIn(k);const cx=kr.x+kr.w*.47,top=kr.y+kr.h*.36,bot=kr.y+kr.h*.97,bh=bot-top;addFx('relaura','left:'+cx+'px;top:'+bot+'px;width:'+(kr.w*1.1)+'px',null,1100);if(/방어/.test(txt||''))addFx('relshield','left:'+cx+'px;top:'+(top+bh*.52)+'px;width:'+(kr.w*.95)+'px;height:'+(bh*1.08)+'px',null,1100);addFx('relfx','left:'+cx+'px;top:'+(top+bh*.18)+'px',relIco(r)+'<span>'+esc(RELICS[r].n)+(txt?' · '+esc(txt):'')+'</span>',1500);fx(k,'p-buff',700);SFX.coin&&SFX.coin()}
 const RELICS={
  charm:{n:'낡은 부적',d:'전투 시작 시 방어 6'},feather:{n:'모찌의 깃털',d:'첫 턴 카드 1장 추가'},scarf:{n:'붉은 스카프',d:'HP 절반 이하일 때 힘 +2'},
  shell:{n:'리나의 조개',d:'전투 승리 후 HP 4 회복'},whet:{n:'숫돌',d:'매 전투 첫 공격 피해 +5'},firefly:{n:'반딧불 병',d:'주사위가 1이 나오면 한 번 다시 굴린다'},
@@ -173,13 +180,17 @@ function applyForge(){if(!S)return '';const fg=load('aeth_forge')||{},own=fg.own
   const AR={hook:'hook',whet:'whet',boot:'boot'}[fg.acc];
   if(AR&&own[fg.acc]){const q=own[fg.acc],had=A.acc[fg.acc]||0,gv=x=>x===3?30:x===2?15:0;if(q>had){if(!S.relics.includes(AR)){S.relics.push(AR);fm.push(RELICS[AR].n)}const g=gv(q)-gv(had);if(g>0){S.gold+=g;fm.push('골드 +'+g)}A.acc[fg.acc]=q}}
   saveS();return fm.length?'🔨 브론의 장비: '+fm.join(', '):''}
-function newRun(heat){
-  heat=heat||0;S={heat,hp:64-(heat>=4?6:0),max:64-(heat>=4?6:0),gold:99,deck:[...Array(5).fill(0).map(()=>({id:'slash',u:0})),...Array(4).fill(0).map(()=>({id:'guard',u:0})),{id:'issen',u:0}],relics:['charm'],floor:0,pos:null,map:genMap(),seen:{}};
+function newRun(heat,ally){
+  heat=heat||0;S={heat,ally:ally||null,hp:64-(heat>=4?6:0),max:64-(heat>=4?6:0),gold:99,deck:[...Array(5).fill(0).map(()=>({id:'slash',u:0})),...Array(4).fill(0).map(()=>({id:'guard',u:0})),{id:'issen',u:0}],relics:['charm'],floor:0,pos:null,map:genMap(),seen:{}};
   const sea=load('aeth_sea')||{},dexN=Object.keys(sea.dex||{}).filter(k=>k!=='bottle').length;if(dexN){S.max+=dexN;S.hp+=dexN}
   S.forgeMsg=applyForge();
+  if(S.ally)ALLY[S.ally].cards.forEach(id=>S.deck.push({id,u:0}));
   M.runs++;saveM();saveS();
 }
 const HEAT=['기본','위험도 1: 적 체력 +12%','위험도 2: 적 체력 +24%, 적 힘 +1','위험도 3: 강적 등장 증가','위험도 4: 시작 최대 HP -6','위험도 5: 모든 효과 최대'];
+function pickAlly(cb){const own=Object.keys(M.allies||{}).filter(a=>ALLY[a]);if(!own.length){cb(null);return}
+  panel('누구와 함께 갈까?','<button class="btn2" data-a="">카이 혼자<small>모찌가 곁에서 응원해요</small></button>'+own.map(a=>'<button class="btn2" data-a="'+a+'">'+ALLY[a].n+'와 함께<small>'+ALLY[a].n+' 카드 '+ALLY[a].cards.length+'장이 덱에 섞이고, 합동 필살기 '+CARDS[ALLY[a].ult].n+'를 쓸 수 있어요</small></button>').join(''),b=>b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{closePanel();cb(el.dataset.a||null)}))}
+function pickRun(cb){pickHeat(h=>pickAlly(a=>cb(h,a)))}
 function pickHeat(cb){const mx=M.maxHeat||0;if(!mx){cb(0);return}panel('위험도 선택',HEAT.slice(0,mx+1).map((h,i)=>'<button class="btn2" data-h="'+i+'">'+esc(h)+'</button>').join('')+'<div class="tip2">클리어할 때마다 한 단계씩 열려요</div>',b=>b.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.h)}))}
 function genMap(){
   const F=[];let id=0;
@@ -228,7 +239,7 @@ function enter(n){S.pos=n.id;S.path=(S.path||[]).concat(n.id);saveS();
 // ---------- panels
 function panel(title,html,bind){$('pTitle').textContent=title;$('pBody').innerHTML=html;$('panel').classList.remove('hide');bind&&bind($('pBody'))}
 const closePanel=()=>$('panel').classList.add('hide');
-function cardHTML(c,i,extra='',cls=''){const d=CARDS[c.id];return '<button class="card t-'+(d.ult?'ult':d.t)+(c.u?' up':'')+cls+'" data-i="'+i+'"'+extra+'><span class="art"><img src="'+ASSET+'c_'+c.id+'.png'+AV+'" alt="" onerror="this.remove()"></span><span class="cost">'+d.c+'</span><b>'+esc(d.n)+(c.u?'+':'')+'</b><small>'+esc(d.d(c.u))+'</small><i class="ty">'+(d.ult?'필살기':({atk:'공격',skl:'기술',pow:'파워'})[d.t])+'</i></button>'}
+function cardHTML(c,i,extra='',cls=''){const d=CARDS[c.id];return '<button class="card t-'+(d.ult?'ult':d.t)+(c.u?' up':'')+(d.ally?' ally':'')+cls+'" data-i="'+i+'"'+extra+'><span class="art"><img src="'+ASSET+'c_'+c.id+'.png'+AV+'" alt="" onerror="this.remove()"></span><span class="cost">'+d.c+'</span><b>'+esc(d.n)+(c.u?'+':'')+'</b><small>'+esc(d.d(c.u))+'</small><i class="ty">'+(d.ally?ALLY[d.ally].n+' · ':'')+(d.ult?'필살기':({atk:'공격',skl:'기술',pow:'파워'})[d.t])+'</i></button>'}
 function showLog(){if(!B)return;const L=B.log||[];panel('전투 기록','<div class="blogw" id="blogW">'+(L.length?L.map(([t,c])=>'<p class="lk-'+c+'">'+esc(t)+'</p>').join(''):'<p class="lk-mute">아직 기록이 없어요</p>')+'</div><p class="bloghint">🎲 주사위 1이면 피해가 절반, 방어는 매 턴 사라져요</p><button class="btn2" id="pClose">닫기</button>',b=>{b.querySelector('#pClose').onclick=()=>closePanel();const w=b.querySelector('#blogW');w.scrollTop=w.scrollHeight})}
 $('bTick').onclick=()=>{SFX.sel&&SFX.sel();showLog()};
 $('pDraw').onclick=()=>{if(S&&cur==='vBattle')showDeck()};
@@ -259,18 +270,20 @@ function shop(){const items=rewardCards(3,true).map(k=>({k,p:CARDS[k].r===2?75:5
    b.querySelector('#sOut').onclick=()=>{closePanel();afterNode()}});
   draw_();}
 function chest(){const g=ri(40,70);S.gold+=g;SFX.coin();panel('보물 상자','<p class="ptext">낡은 상자 안에서 '+g+'G를 찾았다!</p><button class="btn2" id="cOk">유물도 살펴보기</button>',b=>b.querySelector('#cOk').onclick=()=>{closePanel();relicReward(afterNode)})}
+// 사건 결과: 무슨 일이 있었는지 한두 문장 + 적용된 효과를 보여 준 뒤 다음으로
+function evRes(title,txt,fx,cb){panel(title,'<p class="ptext evtxt">'+esc(txt)+'</p><div class="evfx">'+fx.map(f=>'<span class="'+(f[0]==='-'?'neg':'pos')+'">'+esc(f)+'</span>').join('')+'</div><button class="btn2" id="evOk">계속</button>',b=>b.querySelector('#evOk').onclick=()=>{closePanel();cb()})}
 const EVENTS=[
- {id:'hurt',run:()=>talk([['narr',0,'풀숲에 다친 모험가가 쓰러져 있다.'],['mochi',3,'카이, 피가 나고 있어…!']],()=>panel('쓰러진 모험가','<button class="btn2" id="e1">상처를 감싸 준다</button><button class="btn2" id="e2">물만 건네고 지나간다</button>',b=>{
-   b.querySelector('#e1').onclick=()=>{S.hp=Math.max(1,S.hp-6);closePanel();talk([['narr',0,'"고맙네, 젊은이. 이걸 가져가게."']],()=>relicReward(afterNode))};
-   b.querySelector('#e2').onclick=()=>{closePanel();S.gold+=10;talk([['narr',0,'모험가가 동전 몇 닢을 쥐여 주었다. (+10G)']],afterNode)}}))},
- {id:'spring',run:()=>talk([['narr',0,'반짝이는 샘물이 솟아오른다.'],['kai',0,'마셔 봐도 될까?'],['mochi',0,'으음… 냄새는 달콤한데.']],()=>panel('수상한 샘','<button class="btn2" id="e1">마신다</button><button class="btn2" id="e2">병에 담아 판다</button>',b=>{
-   b.querySelector('#e1').onclick=()=>{closePanel();if(Math.random()<.55){S.max+=6;S.hp+=6;SFX.heal();talk([['kai',1,'몸이 가벼워졌어! (최대 HP +6)']],afterNode)}else{S.hp=Math.max(1,S.hp-8);SFX.hurt();talk([['kai',3,'으윽, 배가…! (HP -8)']],afterNode)}};
-   b.querySelector('#e2').onclick=()=>{S.gold+=25;SFX.coin();closePanel();afterNode()}}))},
- {id:'feather',run:()=>talk([['mochi',1,'카이! 저기 반짝이는 깃털이 떨어져 있어!'],['kai',2,'바람의 힘이 느껴지는데?']],()=>cardReward(afterNode,true))},
- {id:'letter',run:()=>talk([['narr',0,'바람에 날린 편지지가 발밑에 떨어졌다. 리나의 글씨다.'],['rina',1,'"오빠, 밥 잘 챙겨 먹어! 도시락 레시피 적어 보낼게."'],['kai',1,'…리나 녀석.']],()=>{S.deck.push({id:'lunch',u:0});saveS();toast('리나의 도시락 카드 획득');afterNode()})},
- {id:'statue',run:()=>talk([['narr',0,'이끼 낀 기사 석상이 길을 지키고 있다.'],['mochi',0,'이 석상… 옛날에 탑을 지키던 수호자래.']],()=>panel('수호자의 석상','<button class="btn2" id="e1">기도한다</button><button class="btn2" id="e2">발밑을 뒤진다</button>',b=>{
-   b.querySelector('#e1').onclick=()=>upgradePick(()=>{closePanel();afterNode()});
-   b.querySelector('#e2').onclick=()=>{S.gold+=35;S.hp=Math.max(1,S.hp-5);SFX.coin();closePanel();afterNode()}}))}
+ {id:'hurt',run:()=>talk([['narr',0,'풀숲에 다친 모험가가 쓰러져 있다. 갑옷에 보랏빛 얼룩이 번져 있다.'],['mochi',3,'카이, 피가 나고 있어…!']],()=>panel('쓰러진 모험가','<button class="btn2" id="e1">상처를 감싸 준다</button><button class="btn2" id="e2">물만 건네고 지나간다</button>',b=>{
+   b.querySelector('#e1').onclick=()=>{S.hp=Math.max(1,S.hp-6);SFX.hurt();closePanel();talk([['narr',0,'"…고맙네, 젊은이. 탑 꼭대기 불빛을 오래 보지 말게. 그 보랏빛은 사람을 홀려."'],['narr',0,'모험가는 품에서 낡은 물건 하나를 꺼내 카이 손에 쥐여 주었다.']],()=>evRes('쓰러진 모험가','가시덩굴을 헤치고 상처를 싸매느라 카이도 팔을 긁혔다. 대신 모험가가 아끼던 물건을 받았다.',['-HP 6','+유물 1개'],()=>relicReward(afterNode)))};
+   b.querySelector('#e2').onclick=()=>{S.gold+=10;SFX.coin();closePanel();evRes('쓰러진 모험가','물병을 건네자 모험가가 겨우 몸을 일으켜 동전 몇 닢을 쥐여 주었다. "길 조심하게."',['+10G'],afterNode)}}))},
+ {id:'spring',run:()=>talk([['narr',0,'바위 틈에서 반짝이는 샘물이 솟아오른다.'],['kai',0,'마셔 봐도 될까?'],['mochi',0,'으음… 냄새는 달콤한데.']],()=>panel('수상한 샘','<button class="btn2" id="e1">마신다</button><button class="btn2" id="e2">병에 담아 판다</button>',b=>{
+   b.querySelector('#e1').onclick=()=>{closePanel();if(Math.random()<.55){S.max+=6;S.hp+=6;SFX.heal();evRes('수상한 샘','물이 혀끝에서 은은하게 빛났다. 오래 걸어 무겁던 다리에 힘이 차오른다.',['+최대 HP 6'],afterNode)}else{S.hp=Math.max(1,S.hp-8);SFX.hurt();evRes('수상한 샘','달콤한 맛 뒤로 쓴맛이 올라왔다. 샘 바닥에 보랏빛 이끼가 깔려 있었다.',['-HP 8'],afterNode)}};
+   b.querySelector('#e2').onclick=()=>{S.gold+=25;SFX.coin();closePanel();evRes('수상한 샘','빈 병에 샘물을 담았다. 지나가던 상인이 반짝이는 물을 보고 값을 후하게 쳐 주었다.',['+25G'],afterNode)}}))},
+ {id:'feather',run:()=>talk([['mochi',1,'카이! 저기 반짝이는 깃털이 떨어져 있어!'],['kai',2,'바람의 힘이 느껴지는데?']],()=>evRes('빛나는 깃털','깃털을 쥐자 바람이 손바닥을 감쌌다. 바람이 지나간 자리에 새 기술의 감각이 남았다.',['+카드 1장 선택'],()=>cardReward(afterNode,true)))},
+ {id:'letter',run:()=>talk([['narr',0,'바람에 날린 편지지가 발밑에 떨어졌다. 리나의 글씨다.'],['rina',1,'"오빠, 밥 잘 챙겨 먹어! 도시락 레시피 적어 보낼게."'],['kai',1,'…리나 녀석.']],()=>{S.deck.push({id:'lunch',u:0});saveS();evRes('리나의 편지','편지 뒷면에 도시락 레시피가 빼곡하다. 모서리에 "등대 불이 요즘 자꾸 깜빡여"라고 적혀 있다.',['+카드 리나의 도시락'],afterNode)})},
+ {id:'statue',run:()=>talk([['narr',0,'이끼 낀 기사 석상이 길을 지키고 있다.'],['mochi',0,'이 석상… 옛날에 탑의 불을 지키던 수호자래.'],['kai',0,'등에 날개가 달렸네. 모찌, 너랑 닮았는데?'],['mochi',2,'에, 에이. 우연이겠지!']],()=>panel('수호자의 석상','<button class="btn2" id="e1">기도한다</button><button class="btn2" id="e2">발밑을 뒤진다</button>',b=>{
+   b.querySelector('#e1').onclick=()=>{closePanel();evRes('수호자의 석상','석상 앞에 무릎을 꿇자 이끼 사이로 희미한 빛이 새어 나와 카드 한 장을 감쌌다.',['+카드 1장 강화'],()=>upgradePick(()=>{closePanel();afterNode()}))};
+   b.querySelector('#e2').onclick=()=>{S.gold+=35;S.hp=Math.max(1,S.hp-5);SFX.coin();closePanel();evRes('수호자의 석상','석상 발밑에서 녹슨 동전 주머니를 찾았다. 손을 넣다가 가시덩굴에 긁혔다.',['+35G','-HP 5'],afterNode)}}))}
 ];
 function event(){const pool=EVENTS.filter(e=>!S.seen[e.id]);const e=pick(pool.length?pool:EVENTS);S.seen[e.id]=1;saveS();e.run()}
 function afterNode(){saveS();showMap()}
@@ -285,8 +298,11 @@ function seaItems(keys,kind){const sea=load('aeth_sea')||{};const it=sea.items||
   if((kind==='boss'||kind==='mid')&&it.bream>0){it.bream--;S.hp=Math.min(S.max,S.hp+15);msg.push(['rina',1,'도미구이 싸 왔어! 든든하게 먹고 힘내! (HP +15)'])}
   if(msg.length){sea.items=it;store('aeth_sea',sea);B.seaMsg=msg}}
 function startBattle(keys,kind){
-  B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0,ultId:(()=>{const t=load('aeth_tower')||{};return t.ult&&(t.unl||{})[t.ult]?t.ult:null})(),ug:0};
-  view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);scarfStart();const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m);
+  B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0,ultId:(()=>{const t=load('aeth_tower')||{};return t.ult&&(t.unl||{})[t.ult]?t.ult:null})(),ug:S.ug||0};
+  {const g=kind==='mid'&&!S.ally&&!(M.allies||{}).sera;B.ally=S.ally||(g?'sera':null);B.guest=g;
+   if(B.ally){const A=ALLY[B.ally];B.ultId=A.ult;if(g){A.guest.forEach(id=>B.draw.push({id,u:0}));B.draw=shuffle(B.draw);B.ug=Math.max(B.ug,50)}}}
+  if(B.ultId)ultVid(CARDS[B.ultId]);
+  view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);scarfStart();if(B.ally){const ash=document.createElement('div');ash.className='ksh ash';ash.id='sAllySh';st.appendChild(ash);const a=sprImg(ALLY[B.ally].idle,null,'ally');a.id='sAlly';st.appendChild(a)}else{const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m)}
   $('dRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('dRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   $('bRel').innerHTML=S.relics.map(r=>'<img src="'+ASSET+'r_'+r+'.png" data-r="'+r+'" alt="'+esc(RELICS[r].n)+'" onerror="this.remove()">').join('');$('bRel').querySelectorAll('img').forEach(e=>e.onclick=()=>toast(RELICS[e.dataset.r].n+': '+RELICS[e.dataset.r].d));
   if(S.relics.includes('charm')){B.p.block=6;setTimeout(()=>relicFx('charm','방어 6'),700)}
@@ -302,9 +318,10 @@ function startTurn(){B.turn++;const p=B.p;blog('━━ '+B.turn+'턴 ━━','tu
   B.dealFrom=B.hand.length;B.dealAnim=true;draw(Math.max(0,5-B.hand.length)+(B.turn===1&&S.relics.includes('feather')?1:0));if(B.turn===1&&S.relics.includes('feather'))setTimeout(()=>relicFx('feather','카드 +1'),500);renderB();busy=false;dieUI();if(!B.hand.length&&(B.draw.length+B.disc.length))draw(5);renderB()}
 function draw(n){for(let i=0;i<n;i++){if(!B.draw.length){B.draw=shuffle(B.disc);B.disc=[]}if(!B.draw.length||B.hand.length>=10)break;B.hand.push(B.draw.pop())}renderB()}
 function blog(t,c){if(!B)return;(B.log=B.log||[]).push([t,c||'']);if(B.log.length>120)B.log.shift();tick()}
-function gUp(n){if(!B||!B.ultId||B.ug>=100)return;B.ug=Math.min(100,B.ug+n);if(B.ug>=100){blog('★ 필살 게이지 가득! 필살 버튼을 눌러요','turn');SFX.buff&&SFX.buff()}}
-function useUlt(){if(!B||!B.ultId||busy)return;if(B.ug<100){toast('필살 게이지 '+B.ug+'% · 주사위 5 이상, 공격, 피격으로 차요');return}const id=B.ultId,d=CARDS[id],fs=alive();if(!fs.length)return;
-  const T=d.all?null:fs.reduce((a,b)=>b.hp>a.hp?b:a);B.ug=0;busy=true;B.mult=null;blog('★ 필살기 '+d.n+(T?' → '+T.n:''),'card');renderB();
+// 필살 게이지: 체력으로 받은 피해만큼 찬다(방어로 막은 피해는 안 참). 런 안에서 다음 전투로 이어진다
+function gUp(n){if(!B||B.ug>=100||n<=0)return;B.ug=Math.min(100,B.ug+n);S.ug=B.ug;if(B.ug>=100&&B.ultId){blog('★ 필살 게이지 가득! 필살 버튼을 눌러요','turn');SFX.buff&&SFX.buff()}}
+function useUlt(){if(!B||!B.ultId||busy)return;if(B.ug<100){toast('필살 게이지 '+B.ug+'% · 체력 피해를 받을수록 차고 다음 전투로 이어져요');return}const id=B.ultId,d=CARDS[id],fs=alive();if(!fs.length)return;
+  const T=d.all?null:fs.reduce((a,b)=>b.hp>a.hp?b:a);B.ug=0;S.ug=0;saveS();busy=true;B.mult=null;blog('★ 필살기 '+d.n+(T?' → '+T.n:''),'card');renderB();
   const done=()=>{if(B){B.mult=null;B.fxCol=null}busy=false;renderB();setTimeout(()=>{if(!checkEnd())autoEnd()},150)};ultimate({id,u:0},d,T,done)}
 function gain(n,silent){B.p.block+=n;blog('🛡 카이 방어 +'+n+' (현재 '+B.p.block+')','blk');if(!silent)SFX.block();pop('me','+'+n+' 방어','#8ad0ff')}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);SFX.heal();pop('me','+'+n,'#7af08a')}
@@ -315,19 +332,20 @@ function dealTo(T,d,why,src){const d0=d,b=Math.min(T.block,d);T.block-=b;d-=b;T.
   if(T.hp<=0){T.hp=0;T.dead=true;if(S.relics.includes('hook'))S.gold+=8}
   if(T.k==='king'&&!T.split&&!T.dead&&T.hp<=T.max/2){T.split=true;setTimeout(()=>{talk([['narr',0,'슬라임 킹의 몸이 부르르 떨리더니 작은 슬라임들이 튀어나왔다!'],['mochi',2,'분열했어! 전체 공격으로 한꺼번에 처리해!']],()=>{if(B.antidote)B.foes.push(mkFoe('slime'),mkFoe('slimeb'));else B.foes.push(mkFoe('slime'),mkFoe('slimeb'),mkFoe('slime'));renderB()})},300)}
   renderB()}
-function hurtMe(d,raw,why,src){const p=B.p;const d0=d;const b=Math.min(p.block,d);p.block-=b;d-=b;if(d>0)gUp(10);blog((src||'적')+' → 카이: '+(why||d0)+(b?' · 방어 '+b+' 막음':'')+' ⇒ '+(d>0?'피해 '+d:'막힘')+' (HP '+Math.max(0,S.hp-d)+'/'+S.max+')',d>0?'in':'mute');if(b>0&&d>0)setTimeout(()=>pop('me','🛡 '+b+' 막음','#8ad0ff'),180);if(d>0){S.hp=Math.max(0,S.hp-d);SFX.hurt();buzz(30);kaiPose('hurt',450);fx($('stage'),'red',400);clawFx(d)}else{shieldHit()}pop('me',d>0?'-'+d:'막힘',d>0?'#ff6a7a':'#8ad0ff');renderB();if(S.hp<=0){const tryEnd=()=>{if(!B)return;if(busy){setTimeout(tryEnd,300);return}checkEnd()};setTimeout(tryEnd,600)}}
+function hurtMe(d,raw,why,src){const p=B.p;const d0=d;const b=Math.min(p.block,d);p.block-=b;d-=b;if(d>0)gUp(d*4);blog((src||'적')+' → 카이: '+(why||d0)+(b?' · 방어 '+b+' 막음':'')+' ⇒ '+(d>0?'피해 '+d:'막힘')+' (HP '+Math.max(0,S.hp-d)+'/'+S.max+')',d>0?'in':'mute');if(b>0&&d>0)setTimeout(()=>pop('me','🛡 '+b+' 막음','#8ad0ff'),180);if(d>0){S.hp=Math.max(0,S.hp-d);SFX.hurt();buzz(30);kaiPose('hurt',450);fx($('stage'),'red',400);clawFx(d)}else{shieldHit()}pop('me',d>0?'-'+d:'막힘',d>0?'#ff6a7a':'#8ad0ff');renderB();if(S.hp<=0){const tryEnd=()=>{if(!B)return;if(busy){setTimeout(tryEnd,300);return}checkEnd()};setTimeout(tryEnd,600)}}
 let tgtCard=null;
 function playCard(i,T){const c=B.hand[i],d=CARDS[c.id];if(busy)return;if(d.c>B.p.energy){toast('에너지가 부족해요');return}
   const needT=d.t==='atk'&&!d.all||c.id==='expose';const foes=alive();
   if(needT&&!T){if(foes.length===1)T=foes[0];else{tgtCard=i;renderB();toast('공격할 적을 누르세요');return}}
-  tgtCard=null;B.p.energy-=d.c;B.hand.splice(i,1);blog('▶ '+d.n+(c.u?'+':'')+' 사용'+(T&&needT?' → '+T.n:''),'card');if(d.t==='atk'&&!d.ult)gUp(8);(d.ex?B.ex:B.disc).push(c);B.hitN=0;renderB();
+  tgtCard=null;B.p.energy-=d.c;B.hand.splice(i,1);blog('▶ '+d.n+(c.u?'+':'')+' 사용'+(T&&needT?' → '+T.n:''),'card');(d.ex?B.ex:B.disc).push(c);B.hitN=0;renderB();
   if(c.id==='issen'){d.f(c.u,T);return}
   busy=true;const done=()=>{if(B){B.mult=null;B.fxCol=null}busy=false;renderB();setTimeout(()=>{if(!checkEnd())autoEnd()},150)};
-  if(d.t==='atk'){throwDie(d.n,n=>{const R=ROLL[n];B.mult=R[0];blog('🎲 주사위 '+n+' ('+R[1]+') ⇒ 피해 ×'+R[0],'die');if(n>=5){B.fxCol=R[2];gUp(n===6?30:20)}if(T&&!T.dead)pop(T,R[1],R[2]);else pop('me',R[1],R[2]);
+  if(d.ally&&!d.ult)B.actor=d.ally;else B.actor=null;
+  if(d.t==='atk'){throwDie(d.n,n=>{const R=ROLL[n];B.mult=R[0];blog('🎲 주사위 '+n+' ('+R[1]+') ⇒ 피해 ×'+R[0],'die');if(n>=5){B.fxCol=R[2]}if(T&&!T.dead)pop(T,R[1],R[2]);else pop('me',R[1],R[2]);
     if(d.ult){ultimate(c,d,T,done);return}
     if(d.quake){B.fxCol='#ffb060';attackAnim(T,()=>{quakeFx(T);d.f(c.u,T)},done);return}
     attackAnim(d.all?null:T,()=>d.f(c.u,T),done)});return}
-  if(d.t==='pow'||c.id==='cheer'){mochiCheer();auraFx()}else if(c.id==='lunch')auraFx('#7af08a');else if(c.id==='expose'&&T){const r=rectIn(T.el.querySelector('.fs'));ringFx(r.cx,r.cy,r.h*1.1,'#ff6a3a')}else if(c.id==='breath')auraFx('#bfe6ff');else shieldFx();
+  if(d.ally){allyPose(520);B.actor=null}if(d.t==='pow'||c.id==='cheer'){mochiCheer();auraFx()}else if(c.id==='lunch')auraFx('#7af08a');else if(c.id==='expose'&&T){const r=rectIn(T.el.querySelector('.fs'));ringFx(r.cx,r.cy,r.h*1.1,'#ff6a3a')}else if(c.id==='breath')auraFx('#bfe6ff');else shieldFx();
   d.f(c.u,T);renderB();setTimeout(done,280)}
 function checkEnd(){if(!B)return;if(alive().length===0){winBattle();return true}if(S.hp<=0){lose();return true}return false}
 function endTurn(){if(busy||!B)return;busy=true;tgtCard=null;if(B.p.st.weak)B.p.st.weak--;renderB();
@@ -342,13 +360,13 @@ function act(f){const it=intentOf(f);
   else if(it.t==='buff'){addSt(f,'str',it.str);SFX.buff()}
   else if(it.t==='summon'){if(alive().length<4){B.foes.push(mkFoe(it.what));SFX.buff()}}
 }
-function winBattle(){const kind=B.kind;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.play('world');BGM.jingle();B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'+AV}mochiCheer();
+function winBattle(){const kind=B.kind,guest=B.guest,ally=B.ally;try{PT.mile('win',{kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}BGM.play('world');BGM.jingle();B=null;$('hand').innerHTML='';tgtCard=null;SFX.win();const kk=$('sKai');if(kk){clearTimeout(kaiPose.t);kk.src=ASSET+'kb_win.png'+AV}mochiCheer();
   if(S.relics.includes('shell'))S.hp=Math.min(S.max,S.hp+4);
   if((kind==='elite'||kind==='mid')&&S.relics.includes('boot')){S.max+=5;S.hp+=5}
   const g=kind==='fight'?ri(12,20):kind==='elite'?ri(28,40):ri(50,70);S.gold+=g;saveS();
   if(kind==='boss'){clearChapter();return}
   const then=()=>afterNode();
-  if(kind==='mid'){heal0(Math.round(S.max*.3));talk([['kai',1,'후우… 해냈다!'],['mochi',1,'대단해 카이! 가시돌이 대장의 가시는 이제 기념품이야!'],['mochi',2,'잠깐, 카이 검이 빛나고 있어! 필살기를 깨우칠 때가 됐나 봐!']],()=>relicReward(()=>ultReward(then)));return}
+  if(kind==='mid'){heal0(Math.round(S.max*.3));talk(storyMid(guest,ally),()=>relicReward(()=>ultReward(then)));return}
   if(kind==='elite'){relicReward(()=>cardReward(then));return}
   toast('승리! +'+g+'G');setTimeout(()=>cardReward(then),400);
 }
@@ -357,11 +375,27 @@ function lose(){try{PT.mile('lose',{kind:B&&B.kind,floor:S.map.findIndex(r=>r.so
    hedge:['mochi',3,'가시돌이 대장은 때릴 때마다 가시에 찔려. 한 방이 센 강타나 대지 가르기로 횟수를 줄이자!'],
    any:['mochi',3,'괜찮아, 카이. 모닥불에서 카드를 강화하고, 상점에서 약한 카드를 빼는 것도 방법이야.']};
   localStorage.removeItem(KR);S=null;
-  talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',3,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickHeat(h=>{newRun(h);chapterTitle(()=>showMap())})})}
+  talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',3,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickRun((h,a)=>{newRun(h,a);chapterTitle(()=>showMap())})})}
 function clearChapter(){try{PT.mile('clear1',{floor:15})}catch(e){}const h=S?S.heat||0:0;M.clear1=true;M.maxHeat=Math.min(5,Math.max(M.maxHeat||0,h+1));saveM();localStorage.removeItem(KR);
-  talk([['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다.'],['mochi',1,'해냈어! 1장 돌파야!'],['kai',1,'리나에게 편지를 써야겠다. 첫 번째 층을 넘었다고.'],['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어!"'],['mochi',1,'저기 봐! 탑 밖으로 마을이랑 화산까지 보여. 리나랑 브론 아저씨한테도 들러 보자!'],['narr',0,'제1장 클리어! 2장 \'바위 광산\'은 다음 업데이트에서 이어집니다.']],()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
+  const L=storyClear();M.allies=Object.assign(M.allies||{},{sera:1});saveM();
+  talk(L,()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
 function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':'쿠구궁!!';const si=$('cutinSfxImg');si.classList.remove('show','on');si.onload=()=>{si.classList.add('on');sx.style.display='none';void si.offsetWidth;si.classList.add('show')};si.onerror=()=>{sx.style.display='';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show')};si.src='assets/ui/sfx_'+(k==='king'?'puyo':'kugung')+'.png?v=1';art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
-  setTimeout(()=>{c.classList.add('hide');talk([['narr',0,d.line],['mochi',2,k==='king'?'층의 주인이야! 분열하기 전에 최대한 몰아붙여!':'가시에 조심해! 막기를 아끼지 마!']],cb)},2200)}
+  setTimeout(()=>{c.classList.add('hide');talk([['narr',0,d.line],...storyPre(k)],cb)},2200)}
+// ---------- 1장 이야기: 중간 보스 전후, 장 보스 후. 복선(보랏빛 결정, 망치 문양, 모찌의 기억)을 깔아 둔다
+function storyPre(k){const joined=(M.allies||{}).sera,withS=S&&S.ally==='sera';
+  if(k==='king')return withS?[['sera',2,'저 왕관, 보랏빛으로 번들거리는 거 보여? 저게 녀석을 미치게 만든 거야.'],['mochi',2,'층의 주인이야! 분열하기 전에 최대한 몰아붙여!']]:[['mochi',2,'층의 주인이야! 분열하기 전에 최대한 몰아붙여!'],['mochi',3,'…저 왕관, 이상한 빛이 나. 가까이 가면 머리가 지끈거려.']];
+  if(withS)return [['sera',2,'가시돌이 대장… 우리 아빠 망치 훔쳐 갔던 녀석이랑 똑같이 생겼네.'],['sera',0,'카이, 맞으면서 힘 모아. 내가 맞춰 줄 테니까.']];
+  if(joined)return [['mochi',2,'가시에 조심해! 막기를 아끼지 마!']];
+  return [['narr',0,'가시돌이 대장이 반짝이는 쇠망치를 끌어안고 으르렁거린다.'],['sera',2,'거기 서, 이 가시 뭉치야! 우리 아빠 망치 내놔!'],['kai',2,'누, 누구야?'],['sera',0,'세라. 대장간 브론의 딸. 비켜, 저건 내 사냥감이야.'],['mochi',3,'혼자선 무리야! 저 녀석 눈이 보랏빛으로 번들거려. 평소보다 훨씬 사나워.'],['sera',3,'…쳇. 이번만이야. 발목 잡으면 두고 간다.'],['narr',0,'세라가 망치로 카이의 검을 한 번 두드렸다. 검이 붉게 달아오른다. (필살 게이지 50% 이상, 세라 카드 2장이 이번 전투 덱에 섞임)'],['mochi',1,'게이지가 가득 차면 세라랑 합동 필살기를 쓸 수 있어!']]}
+function storyMid(guest,ally){const full=S.ug>=100?[['mochi',1,'버티면서 모은 힘, 아직 검에 남아 있어. 아껴 뒀다가 보스한테 터뜨리자!']]:[];
+  if(guest)return [['narr',0,'가시돌이 대장이 쓰러지며 쇠망치를 떨어뜨렸다. 등에 박혀 있던 보랏빛 가시 하나가 바스러졌다.'],['sera',1,'찾았다…! 아빠가 제일 아끼는 망치.'],['sera',0,'근데 이 손잡이 문양… 탑 문에 새겨진 거랑 똑같잖아? 아빠는 이걸 어디서 난 거지.'],['kai',0,'같이 가지 않을래? 위로 갈수록 더 강한 놈이 나온대.'],['sera',3,'흥, 따라오지 마. 망치 찾았으니 됐어. …뭐, 다치지는 말고.'],['narr',0,'세라는 망치를 둘러메고 아래층으로 내려갔다.'],['mochi',0,'…저 망치, 따뜻한 냄새가 났어. 아주 오래전에 맡아 본 것 같은.'],...full];
+  if(ally==='sera')return [['kai',1,'후우… 해냈다!'],['sera',1,'봤지? 망치는 이렇게 쓰는 거야.'],['sera',0,'…이 녀석 등에도 보랏빛 가시가 박혀 있었어. 광산에서 나오는 결정이랑 같은 색이야.'],...full];
+  return [['kai',1,'후우… 해냈다!'],['mochi',1,'대단해 카이! 가시돌이 대장의 가시는 이제 기념품이야!'],...full]}
+function storyClear(){const first=!(M.allies||{}).sera,withS=S&&S.ally==='sera';const L=[['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다. 왕관 안쪽에 보랏빛 결정이 박혀 있다.'],['mochi',3,'이 빛… 탑 꼭대기 불이랑 같은 색이야. 머리가 지끈거려…'],['kai',2,'모찌? 괜찮아?']];
+  if(first)L.push(['sera',0,'그 결정, 이리 줘 봐.'],['kai',2,'세라! 따라온 거야?'],['sera',3,'따, 따라온 거 아니거든! …광산에서 요즘 이런 게 쏟아져 나와. 이걸 캔 광부들이 하나둘 이상해졌어.'],['sera',0,'아빠는 이걸 보자마자 대장간 문을 걸어 잠갔고. 뭔가 알고 있는 게 분명해.'],['kai',0,'탑 위로 가려면 어차피 광산을 지나야 해. 같이 가자.'],['sera',1,'…좋아. 대신 앞장은 내가 선다.'],['narr',0,'세라가 정식 동료가 되었다! 다음 출정부터 함께 싸울 수 있다.']);
+  else if(withS)L.push(['sera',0,'또 이 결정이야. 이번엔 아빠한테 꼭 물어볼 거야.']);
+  L.push(['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어! 근데 등대 불이 요즘 자꾸 보랏빛으로 깜빡여…"'],['mochi',0,'…탑의 불, 예전엔 따뜻했는데.'],['kai',2,'예전? 모찌, 너 그걸 어떻게…'],['mochi',3,'…몰라. 그냥 그런 느낌이 들었어.'],['narr',0,"제1장 클리어! 2장 '바위 광산'은 다음 업데이트에서 이어집니다."]);
+  return L}
 
 
 // ---------- battle fx
@@ -385,8 +419,8 @@ let plxT=null,plxK=0,plxC=null;
 function plxCam(tx,ty,D,S1){plxC={t0:performance.now(),tx,ty,D,S1}}
 const easeO=u=>1-(1-u)*(1-u);
 function plxOn(){return OPT.motion!==false&&!/[?&]pl=0/.test(location.search)}
-function plxBuild(el){el.classList.add('plx');el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+ASSET+'pl/clouds.png'+AV+'" alt=""><img class="pl fl" src="'+ASSET+'pl/floor.png'+AV+'" alt=""><img class="pl ar" src="'+ASSET+'pl/arch.png'+AV+'" alt=""><img class="pl pr" src="'+ASSET+'pl/props.png'+AV+'" alt=""><i class="pl ray"></i>';
-  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.innerHTML='<img class="pl fg" src="'+ASSET+'pl/fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
+function plxBuild(el,boss){const d=ASSET+(boss?'pl_boss/':'pl/');el.classList.add('plx');el.classList.toggle('boss',!!boss);el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+d+'clouds.png'+AV+'" alt=""><img class="pl fl" src="'+d+'floor.png'+AV+'" alt=""><img class="pl ar" src="'+d+'arch.png'+AV+'" alt=""><img class="pl pr" src="'+d+'props.png'+AV+'" alt=""><i class="pl ray"></i>';
+  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.classList.toggle('boss',!!boss);f.innerHTML='<img class="pl fg" src="'+d+'fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
   cancelAnimationFrame(plxT);const L=[...el.querySelectorAll('.pl'),f.querySelector('.fg')],D=[.15,.25,1,.45,1.15,.6,2.2];const t0=performance.now();
   const tick=t=>{if(!el.isConnected||!el.classList.contains('plx')||cur!=='vBattle'){plxT=null;return}const s=(t-t0)/1000;plxK*=.9;let ph=0,C=plxC;if(C){const u=(t-C.t0)/C.D;if(u>=1)plxC=C=null;else ph=u<C.S1?easeO(u/C.S1):u<.6?1:1-easeO((u-.6)/.4)}
     const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
@@ -398,7 +432,7 @@ function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','
   scarfT=setInterval(()=>{const e=$('sKai');if(!e||!e.isConnected||cur!=='vBattle'){clearInterval(scarfT);scarfT=null;return}if(OPT.motion===false)return;
     const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%6;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},110)}
 function plxKick(n){plxK=Math.min(1.6,plxK+(n||1))}
-function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx');const fg=$('bFg');if(fg)fg.hidden=true;if(k!=='boss'&&k!=='mid'&&!/[?&]pl=0/.test(location.search)){plxBuild(el);return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
+function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx','boss');const fg=$('bFg');if(fg)fg.hidden=true;if(!/[?&]pl=0/.test(location.search)){plxBuild(el,k==='boss'||k==='mid');return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
 const ROLL={1:[.5,'빗나감…','#9aa8c8'],2:[1,'보통','#fff'],3:[1,'보통','#fff'],4:[1.25,'좋아!','#bfe6ff'],5:[1.5,'강타!','#ffe27a'],6:[2,'치명타!!','#ffd45e']};
 function dieUI(){if(!B)return;const e=$('dieBox'),m=B.dieMod||0;e.querySelector('b').innerHTML=B.adv?'🍀':m?'+'+m:face(5);e.className='die'+(B.adv||m?' d5 pulse':'');
   $('dieTxt').innerHTML=B.adv||m?'<b>다음 주사위</b><br>'+(B.adv?'두 번 던져 높은 눈':'')+(B.adv&&m?', ':'')+(m?'눈 +'+m:''):'<b>🎲 공격 주사위</b><br>1 ×0.5 · 4 ×1.25 · 5 ×1.5 · 6 ×2'}
@@ -440,15 +474,15 @@ function quakeFx(T){const k=$('sKai');if(!k)return;const kr=rectIn(k),fs=T&&T.el
   addFx('crack','left:0;top:0;width:100%;height:100%','<svg width="100%" height="100%"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#ffb060" stroke-width="7" stroke-linejoin="bevel"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#fff6d0" stroke-width="2.5" stroke-linejoin="bevel"/></svg>',900);
   for(let i=0;i<10;i++)setTimeout(()=>{const t=Math.random(),x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;sparks(x,y,'#8a6a4a',3,.9);sparks(x,y,'#ffb060',2,.6)},i*30);
   ringFx(x1,y1,fr.w*1.6,'#ffb060');shake(14,420);addFx('wflash','opacity:.6','',300)}
-function attackAnim(T,impact,done,ult){const k=$('sKai'),sh=$('sKaiSh');if(!k||!B){impact();done();return}
+function attackAnim(T,impact,done,ult){const al=B&&B.actor&&$('sAlly'),A=al&&ALLY[B.ally],k=al||$('sKai'),sh=al?$('sAllySh'):$('sKaiSh');if(B)B.actor=null;if(ult&&B&&B.ally)allyPose(500);if(!k||!B){impact();done();return}
   const kr=rectIn(k);let tx,ty;if(T&&T.el&&!T.dead){const fr=rectIn(T.el.querySelector('.fs')||T.el);tx=fr.cx-kr.cx;ty=(fr.y+fr.h*1.04)-(kr.y+kr.h)}else{tx=kr.pw*.52-kr.cx;ty=kr.ph*.5-(kr.y+kr.h)}ty=Math.max(ty,kr.ph*.6-(kr.y+kr.h));
   clearTimeout(kaiPose.t);SFX.sel();const D=ult?700:600,S1=.24;plxCam(tx,ty,D,S1);orbit3d(tx>=0?1:-1,D,S1,T,ult);
   const kf=[{transform:'none'},{transform:'translate('+tx*.08+'px,6px) scale(1.02)',offset:.05},{transform:'translate('+tx*.6+'px,'+ty*.6+'px) scale(.8)',offset:S1*.7},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:S1},{transform:'translate('+tx+'px,'+ty+'px) scale(.68)',offset:.6},{transform:'translate('+tx*.25+'px,'+ty*.25+'px) scale(.92)',offset:.84},{transform:'none'}];
   k.animate(kf,{duration:D,easing:'ease-in-out'});if(sh)sh.animate(kf,{duration:D,easing:'ease-in-out'});
   for(let i=0;i<4;i++)setTimeout(()=>sparks(kr.cx+tx*i/5,kr.y+kr.h*.97+ty*i/5,'#e8dcc0',3,.4),i*35);
-  setTimeout(()=>{k.src=ASSET+'kb_atk.png'+AV},D*S1-40);
+  setTimeout(()=>{k.src=ASSET+(A?A.atk:'kb_atk')+'.png'+AV},D*S1-40);
   setTimeout(()=>{if(!B){done();return}impact();renderB()},D*S1);
-  setTimeout(()=>{if($('sKai'))k.src=ASSET+'kb_idle.png'+AV},D*.66);setTimeout(()=>setTimeout(done,Math.max(0,((B&&B.hitN)||1)-1)*110+60),D)}
+  setTimeout(()=>{if(k.isConnected)k.src=ASSET+(A?A.idle:'kb_idle')+'.png'+AV},D*.66);setTimeout(()=>setTimeout(done,Math.max(0,((B&&B.hitN)||1)-1)*110+60),D)}
 // 공격 때 장면 전체를 살짝 비틀어(요·롤) 레이어 시차와 함께 입체감을 낸다. 카이는 몸을 틀고, 맞은 몹은 뒤로 젖혀진다
 function orbit3d(dir,D,S1,T,ult){if(!OPT.motion||/[?&]pl=0/.test(location.search))return;const v=$('vBattle');v.classList.add('orb3');clearTimeout(orbit3d.t);orbit3d.t=setTimeout(()=>v.classList.remove('orb3'),D+40);
   const A=(ult?9:6.5)*dir,Rl=-1.6*dir,ax='0 '+A+' '+Rl+' ',ang=Math.hypot(A,Rl),o=[0,S1,.6,1];
@@ -459,13 +493,17 @@ function orbit3d(dir,D,S1,T,ult){if(!OPT.motion||/[?&]pl=0/.test(location.search
 function foeLunge(f,impact){const el=f.el,fs=el&&el.querySelector('.fs'),k=$('sKai');if(!fs||!k){impact();return}const fr=rectIn(fs),kr=rectIn(k);const dx=(kr.cx-fr.cx)*.75,dy=Math.max(10,(kr.y+kr.h*.6)-(fr.y+fr.h));
   el.animate([{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-10px)',offset:.18},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.42},{transform:'translateX(calc(-50% + '+dx+'px)) translateY('+dy+'px) scale(1.3)',offset:.55},{transform:'translateX(-50%)'}],{duration:560,easing:'ease-in-out'});
   setTimeout(impact,235)}
+// 필살기 컷인 영상(u_<id>.mp4). 전투 시작 때 미리 받아 두고, 재생이 안 되면 같은 자리의 정지 그림이 보인다
+const ULT_VID={u_tempest:1,u_fang:1,u_forge:1},ultV={};
+function ultVid(d){if(!d||!ULT_VID[d.img]||OPT.motion===false)return null;let v=ultV[d.img];if(!v){v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.poster=ASSET+d.img+'.webp'+AV;v.src=ASSET+d.img+'.mp4'+AV;v.load();ultV[d.img]=v}return v}
 function ultimate(c,d,T,done){const u=$('ult');SFX.boss();buzz([40,30,90]);$('ultArt').innerHTML='';const im=new Image();im.alt='';im.src=ASSET+(d.imgf||d.img+'.webp');im.onerror=()=>{im.onerror=null;im.src=ASSET+(d.all?'p_scarf.webp':'p_kai.webp')};$('ultArt').appendChild(im);
+  const v=ultVid(d);u.classList.toggle('vid',!!v);if(v){try{v.currentTime=0}catch(e){}v.playbackRate=1.25;$('ultArt').appendChild(v);const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}const UT=v?2650:1450;
   $('ultName').textContent=d.n;const sx=$('ultSfx');sx.textContent=d.sfx;u.classList.remove('hide','go');void u.offsetWidth;u.classList.add('go');sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show');
   setTimeout(()=>{u.classList.add('hide');if(!B){done();return}B.hitN=0;B.ultFx=d.quake?'quake':d.all?'tempest':'fang';
     const fin=()=>{if(B)B.ultFx=null;done()};
     if(d.quake){attackAnim(T,()=>{quakeFx(T);d.f(c.u,T)},fin,true)}
     else if(d.all){attackAnim(null,()=>{const r=rectIn(null);addFx('whirl','left:'+(r.pw*.68)+'px;top:'+(r.ph*.62)+'px;width:'+r.pw*.8+'px;height:'+r.pw*.8+'px','',900);d.f(c.u,T)},fin,true)}
-    else attackAnim(T,()=>{const r=rectIn(null);addFx('beam','top:'+(T&&T.el?rectIn(T.el.querySelector('.fs')).cy:r.ph*.6)+'px','',700);addFx('wflash','','',400);d.f(c.u,T)},fin,true)},1450)}
+    else attackAnim(T,()=>{const r=rectIn(null);addFx('beam','top:'+(T&&T.el?rectIn(T.el.querySelector('.fs')).cy:r.ph*.6)+'px','',700);addFx('wflash','','',400);d.f(c.u,T)},fin,true)},UT)}
 
 // ---------- battle render
 let tt=0;
@@ -486,6 +524,7 @@ function renderFoes(){const host=$('foes');B.foes.forEach((f,i)=>{
   const ie=el.querySelector('.intent');ie.textContent=lab;ie.className='intent i-'+it.t;el.querySelector('.fhp i').style.width=(Math.max(0,f.hp)/f.max*100)+'%';el.querySelector('.fhp em').textContent=Math.max(0,f.hp)+'/'+f.max;const fb=el.querySelector('.blk');fb.textContent=f.block||'';fb.classList.toggle('on',f.block>0);el.querySelector('.fst').innerHTML=stTxt(f.st)})}
 function fx(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms||450)}
 function kaiPose(p,ms){const k=$('sKai');if(!k)return;k.src=ASSET+'kb_'+p+'.png'+AV;k.dataset.pose=p;fx(k,'p-'+p,ms||420);clearTimeout(kaiPose.t);kaiPose.t=setTimeout(()=>{k.src=ASSET+'kb_idle.png'+AV;k.dataset.pose='idle'},ms||420)}
+function allyPose(ms){const a=$('sAlly');if(!a||!B||!B.ally)return;const A=ALLY[B.ally];a.src=ASSET+A.atk+'.png'+AV;fx(a,'cheer',ms);clearTimeout(allyPose.t);allyPose.t=setTimeout(()=>{if(a.isConnected)a.src=ASSET+A.idle+'.png'+AV},ms)}
 function mochiCheer(){const m=$('sMochi');if(!m)return;m.src=ASSET+'mb_cheer.png';fx(m,'cheer',700);clearTimeout(mochiCheer.t);mochiCheer.t=setTimeout(()=>{m.src=ASSET+'mb_fly.png'},800)}
 const STL={str:['💪','힘','공격 피해 +N'],weak:['💧','약화','주는 피해 25% 감소 (N턴)'],vuln:['💔','취약','받는 피해 50% 증가 (N턴)'],poison:['🔥','화상','턴 시작에 N 피해, 1씩 감소'],thorns:['🌵','가시','공격하면 N 피해를 되받음'],thornT:['🌵','반격','이번 턴 공격받으면 N 반사'],plate:['🛡️','결의','턴마다 방어 N'],poisonMe:['☠️','독','턴 시작에 N 피해, 1씩 감소'],enNext:['⚡','충전','다음 턴 에너지 +N'],jinx:['🌀','불운','주사위를 두 번 굴려 낮은 눈을 씀 (N턴)']};
 function stTxt(st){return Object.keys(STL).filter(k=>st[k]).map(k=>'<i class="s-'+k+'" data-k="'+k+'">'+STL[k][0]+'<b>'+st[k]+'</b></i>').join('')}
@@ -549,7 +588,7 @@ requestAnimationFrame(loop);
 // ---------- entry
 function start(){
   const r=load(KR);if(r&&r.map){S=r;showMap();return}
-  const go=()=>pickHeat(h=>{newRun(h);chapterTitle(()=>{showMap();if(S.forgeMsg)setTimeout(()=>toast(S.forgeMsg),300);if(!M.mapTut){M.mapTut=1;saveM();talk([['mochi',1,'여기가 탑의 1층! 위로 갈수록 강한 적이 나와.'],['mochi',0,'갈림길은 직접 골라. 🔥는 모닥불, 💰는 상점, ❓는 무슨 일이 생길지 몰라!'],['kai',3,'15층의 주인을 쓰러뜨리면 다음 장으로 간다. 가자, 모찌!']])}})});
+  const go=()=>pickRun((h,a)=>{newRun(h,a);chapterTitle(()=>{showMap();if(S.forgeMsg)setTimeout(()=>toast(S.forgeMsg),300);if(!M.mapTut){M.mapTut=1;saveM();talk([['mochi',1,'여기가 탑의 1층! 위로 갈수록 강한 적이 나와.'],['mochi',0,'갈림길은 직접 골라. 🔥는 모닥불, 💰는 상점, ❓는 무슨 일이 생길지 몰라!'],['kai',3,'15층의 주인을 쓰러뜨리면 다음 장으로 간다. 가자, 모찌!']])}})});
   if(!M.intro){M.intro=true;saveM();playCut(PAGES,go)}else go();
 }
 window.__adv={get B(){return B},get S(){return S},fight:(k,t)=>startBattle(k,t)};
