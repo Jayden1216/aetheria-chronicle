@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const M=$('scrMenu');
-const FUTURE=[{n:'바위 광산',s:'2장에서 개방',x:22.5,y:27.5},{n:'보랏빛 숲',s:'3장에서 개방',x:81,y:52},{n:'하늘 성',s:'최종장',x:58.5,y:10.5}];
+const FUTURE=[{n:'바위 광산',s:'2장에서 개방',x:22.5,y:27.5,ch:2},{n:'보랏빛 숲',s:'3장에서 개방',x:81,y:52},{n:'하늘 성',s:'최종장',x:58.5,y:10.5}];
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
 const LTH=[10,21,30,50,70];
 const CARTS_LIST=[
@@ -22,12 +22,13 @@ function info(){
 }
 function render(){
   const I=info();
-  const sub={sea:'리나의 낚시터 · 도감 '+(()=>{const d=(rd('aeth_sea').dex)||{};return Object.keys(d).filter(k=>k!=='bottle').length})()+'/8',adv:(rd('aeth_adv_meta').clear1?'제1장 클리어':'제1장 초원의 층'),tower:(()=>{const t=rd('aeth_tower');return t.intro?'최고 '+(t.best||0)+'층':'기술 수련'})(),fish:'도감 '+I.dex+'/12 · 편지 '+I.got+'/5',forge:(()=>{const f=rd('aeth_forge'),n=Object.keys(f.own||{}).length;return f.intro?'장비 '+n+'/5 · 💰 '+(rd('aeth_sea').coins||0):'첫 제작 무료'})()};
+  const sub={sea:'리나의 낚시터 · 도감 '+(()=>{const d=(rd('aeth_sea').dex)||{};return Object.keys(d).filter(k=>k!=='bottle').length})()+'/8',adv:(()=>{const m=rd('aeth_adv_meta');return m.clear2?'제2장 클리어':m.clear1?'제1장 클리어 · 2장 개방':'제1장 초원의 층'})(),tower:(()=>{const t=rd('aeth_tower');return t.intro?'최고 '+(t.best||0)+'층':'기술 수련'})(),fish:'도감 '+I.dex+'/12 · 편지 '+I.got+'/5',forge:(()=>{const f=rd('aeth_forge'),n=Object.keys(f.own||{}).length;return f.intro?'장비 '+n+'/5 · 💰 '+(rd('aeth_sea').coins||0):'첫 제작 무료'})()};
   const PIN={adv:[50.5,45,'','시련의 탑'],tower:[18,44.5,'','서쪽 등대'],sea:[25,68,'','물빛 마을'],forge:[79,31.5,'','화산 기슭']};
   $('carts').innerHTML=CARTS_LIST.map((c,i)=>{const p=PIN[c.id];if(!p)return '';return '<button class="opt pin'+(c.id==='adv'?' main':'')+(!(window.READY||{})[c.id]?' lock':rd('aeth_seen_'+c.id).v?'':' new')+'" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+c.c+'"><span class="pi"><img class="pimg" src="assets/ui/pin_'+c.id+'.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()">'+p[2]+'</span><span class="pn">'+(c.id==='adv'?'<span class="mq">★ 메인 퀘스트</span>':'')+esc(c.name)+'<small>'+esc(sub[c.id])+'</small></span></button>'}).join('');
-  $('carts').insertAdjacentHTML('beforeend',FUTURE.map(f=>'<button class="pin lock fut" type="button" data-fut="'+f.n+'" style="left:'+f.x+'%;top:'+f.y+'%;--c:#888"><span class="pi"></span><span class="pn">'+esc(f.n)+'<small>'+esc(f.s)+'</small></span></button>').join(''));
+  const AM=rd('aeth_adv_meta');
+  $('carts').insertAdjacentHTML('beforeend',FUTURE.map(f=>f.ch&&AM['clear'+(f.ch-1)]?'<button class="pin ch" type="button" data-ch="'+f.ch+'" style="left:'+f.x+'%;top:'+f.y+'%;--c:#c99a5e"><span class="pi"><img class="pimg" src="assets/ui/pin_mine.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"></span><span class="pn">'+esc(f.n)+'<small>'+(AM['clear'+f.ch]?'제'+f.ch+'장 클리어':'용사의 모험 제'+f.ch+'장')+'</small></span></button>':'<button class="pin lock fut" type="button" data-fut="'+f.n+'" style="left:'+f.x+'%;top:'+f.y+'%;--c:#888"><span class="pi"></span><span class="pn">'+esc(f.n)+'<small>'+esc(f.s)+'</small></span></button>').join(''));
   $('wmCoin').textContent='💰 '+(rd('aeth_sea').coins||0);
-  $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(rd('aeth_adv_meta').clear1?'제1장 클리어 · 2장 준비 중':'제1장 초원의 층')+'</small></button>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
+  $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(()=>{const m=rd('aeth_adv_meta');return m.clear2?'제2장 클리어 · 3장 준비 중':m.clear1?'제2장 바위 광산':'제1장 초원의 층'})()+'</small></button>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
 }
 let msgT=null;
 function flashMsg(t){$('links').innerHTML='<b>알림</b><br>'+esc(t);clearTimeout(msgT);msgT=setTimeout(render,1800)}
@@ -51,6 +52,7 @@ const MENU={a:()=>start(sel),b:()=>{},up:()=>{sel=(sel+CARTS_LIST.length-1)%CART
 window.CARTS.menu=MENU;
 window.READY={adv:1,sea:1,forge:1,tower:1};const READY=window.READY;
 $('wmap').addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b)return;
+  if(b.dataset.ch){window.ADV_CH=+b.dataset.ch;sel=CARTS_LIST.findIndex(c=>c.id==='adv');start(sel);return}
   if(b.dataset.fut){flashMsg(b.dataset.fut+'은(는) 메인 스토리를 진행하면 열려요.');tone(330,.08);return}
   const i=+b.dataset.i,id=CARTS_LIST[i].id;if(!READY[id]){flashMsg(CARTS_LIST[i].name+'은(는) 메인 스토리를 진행하면 열려요.');tone(330,.08);return}sel=i;start(i)});
 // settings

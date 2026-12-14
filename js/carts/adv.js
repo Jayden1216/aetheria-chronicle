@@ -31,7 +31,7 @@ function fbURL(sp){if(!sp)return '';const k=sp.spr.join('');if(fbCache[k])return
 function sprImg(name,fb,cls){const im=new Image();im.className='spr '+(cls||'');im.alt='';im.draggable=false;im.src=ASSET+name+'.png'+AV;im.onerror=()=>{im.onerror=null;im.src=fbURL(fb)};return im}
 
 // ---------- dialog
-const NAMES={kai:'카이',rina:'리나',mochi:'모찌',sera:'세라',narr:''};
+const NAMES={kai:'카이',rina:'리나',mochi:'모찌',sera:'세라',bron:'브론',narr:''};
 const PORT={};['kai','mochi','rina'].forEach(w=>{PORT[w]=Object.assign(new Image(),{src:ASSET+'portrait_'+w+'.png',className:'sheet',alt:''})});
 let dq=[],dcb=null,dtyping=null,dfull='';
 function talk(lines,cb){dq=lines.slice();dcb=cb;$('dlg').classList.remove('hide');nextLine()}
@@ -104,7 +104,7 @@ function reveal(){const els=[...$('page').children];if(itI>=els.length){pgI++;if
 $('vCut').addEventListener('click',e=>{if(e.target.id==='cutSkip')return;reveal()});
 $('cutSkip').addEventListener('click',e=>{e.stopPropagation();const c=cutCb;cutCb=null;c&&c()});
 const cutNext=()=>reveal();
-function chapterTitle(cb){view('vTitle');art($('titleArt'),'title1.webp','제1장 일러스트');SFX.win();setTimeout(()=>{$('vTitle').onclick=null;cb()},2600);$('vTitle').onclick=()=>{$('vTitle').onclick=null;cb()}}
+function chapterTitle(cb){const c=chOf();view('vTitle');art($('titleArt'),c.title,c.no+' 일러스트');$('titleNo').textContent=c.no;$('titleName').textContent=c.n;SFX.win();setTimeout(()=>{$('vTitle').onclick=null;cb()},2600);$('vTitle').onclick=()=>{$('vTitle').onclick=null;cb()}}
 
 // ---------- cards
 const CARDS={
@@ -154,8 +154,8 @@ const RELICS={
 };
 
 // ---------- enemies
-const FIMG={rat:'e_rat',slime:'e_slime',shroom:'e_shroom',goblin:'e_goblin',bee:'e_bee',golem:'e_golem',queen:'e_queen',slimeb:'e_slimeb',hedge:'b_hedge',king:'b_king'};
-const FSZ={rat:13,slime:14.5,slimeb:12.5,bee:16,shroom:17,goblin:18,golem:25.5,queen:23,hedge:33,king:33};
+const FIMG={rat:'e_rat',slime:'e_slime',shroom:'e_shroom',goblin:'e_goblin',bee:'e_bee',golem:'e_golem',queen:'e_queen',slimeb:'e_slimeb',hedge:'b_hedge',king:'b_king',bat:'e_bat',mole:'e_mole',pebble:'e_pebble',spider:'e_spider',kobold:'e_kobold',amgolem:'e_amgolem',scorp:'e_scorp',foreman:'b_foreman',giant:'b_giant'};
+const FSZ={rat:13,slime:14.5,slimeb:12.5,bee:16,shroom:17,goblin:18,golem:25.5,queen:23,hedge:33,king:33,bat:13,mole:17,pebble:15,spider:14,kobold:18,amgolem:26.5,scorp:23,foreman:34,giant:35.5};
 const FOES={
  rat:{n:'들쥐',hp:[11,14],spr:'rat',ai:[{t:'atk',n:6},{t:'atk',n:4,weak:1}]},
  slime:{n:'초원 슬라임',hp:[14,17],spr:'slime',ai:[{t:'atk',n:5},{t:'def',n:6},{t:'atk',n:7}]},
@@ -166,10 +166,24 @@ const FOES={
  queen:{n:'벌 여왕',hp:[44,48],spr:'queen',elite:1,ai:[{t:'atk',n:6,poison:3},{t:'summon',what:'bee'},{t:'atk',n:12}]},
  hedge:{n:'가시돌이 대장',hp:[68,68],spr:'hedgehog',boss:1,thorns:3,cut:'boss_hedge.webp',line:'"내 가시를 맨손으로 만질 셈이냐!"',ai:[{t:'atk',n:11},{t:'def',n:14,thorns:2},{t:'atk',n:16}]},
  king:{n:'슬라임 킹',hp:[105,105],spr:'king',boss:1,cut:'boss_king.webp',line:'"짐의 왕국에 무단으로 들어오다니! 녹여 주마!"',ai:[{t:'atk',n:13},{t:'atk',n:8,weak:2},{t:'def',n:12},{t:'buff',str:3},{t:'atk',n:6,times:3}]},
- slimeb:{n:'푸른 슬라임',hp:[12,14],spr:'slimeb',ai:[{t:'atk',n:5},{t:'atk',n:3,weak:1}]}
+ slimeb:{n:'푸른 슬라임',hp:[12,14],spr:'slimeb',ai:[{t:'atk',n:5},{t:'atk',n:3,weak:1}]},
+ // 2장 바위 광산
+ bat:{n:'동굴 박쥐',hp:[12,15],ai:[{t:'atk',n:4,times:2},{t:'atk',n:6,weak:1}]},
+ mole:{n:'두더지 광부',hp:[20,24],ai:[{t:'def',n:8},{t:'atk',n:9},{t:'atk',n:7}]},
+ pebble:{n:'돌멩이 정령',hp:[22,26],thorns:2,ai:[{t:'atk',n:8},{t:'def',n:10},{t:'atk',n:10}]},
+ spider:{n:'결정 거미',hp:[15,18],ai:[{t:'atk',n:5,poison:2},{t:'atk',n:6,weak:1},{t:'atk',n:8}]},
+ kobold:{n:'곡괭이 코볼트',hp:[22,26],ai:[{t:'atk',n:10},{t:'buff',str:2},{t:'atk',n:7,times:2}]},
+ amgolem:{n:'자수정 골렘',hp:[64,70],elite:1,thorns:2,ai:[{t:'def',n:14},{t:'atk',n:17},{t:'atk',n:7,times:2}]},
+ scorp:{n:'결정 전갈',hp:[52,58],elite:1,ai:[{t:'atk',n:7,poison:3},{t:'atk',n:6,times:2,weak:1},{t:'atk',n:15}]},
+ foreman:{n:'두더지 반장 모그',hp:[92,92],boss:1,cut:'boss_foreman.webp',line:'"내 광산에서 나가! 이 빛은 전부 내 거다!"',ai:[{t:'atk',n:12},{t:'def',n:18},{t:'atk',n:6,times:3},{t:'buff',str:2}]},
+ giant:{n:'자수정 거인',hp:[150,150],boss:1,cut:'boss_giant.webp',line:'"…쿠우웅… 불을… 돌려받는다…"',ai:[{t:'atk',n:15},{t:'def',n:16},{t:'atk',n:9,weak:2},{t:'buff',str:3},{t:'atk',n:7,times:3}]}
 };
 const sprOf=k=>k==='king'?KING:EN[k];
 const ENC={easy:[['rat'],['slime'],['bee','bee'],['rat','slime']],mid:[['rat','slime','bee'],['shroom','slime'],['goblin','rat'],['slime','slimeb','slime'],['bee','bee','shroom']],hard:[['goblin','shroom','bee'],['goblin','goblin'],['shroom','shroom','slimeb'],['rat','goblin','bee','bee']],elite:[['golem'],['queen'],['golem','bee']]};
+const ENC2={easy:[['bat'],['mole'],['bat','bat'],['spider']],mid:[['mole','bat'],['pebble','spider'],['kobold','bat'],['spider','spider','bat'],['pebble','mole']],hard:[['kobold','kobold'],['pebble','pebble','spider'],['kobold','spider','bat'],['mole','kobold','bat','bat']],elite:[['amgolem'],['scorp'],['amgolem','bat']]};
+// 장마다 몹 구성, 중간 보스, 층의 주인, 표지, 전투 배경 레이어
+const CH={1:{no:'제1장',n:'초원의 층',title:'title1.webp',enc:ENC,mid:'hedge',boss:'king',bg:'field'},2:{no:'제2장',n:'바위 광산',title:'title2.webp',enc:ENC2,mid:'foreman',boss:'giant',bg:'mine'}};
+const chN=()=>(S&&S.ch)||1,chOf=()=>CH[chN()];
 
 // ---------- run
 function applyForge(){if(!S)return '';const fg=load('aeth_forge')||{},own=fg.own||{},fm=[];
@@ -180,8 +194,8 @@ function applyForge(){if(!S)return '';const fg=load('aeth_forge')||{},own=fg.own
   const AR={hook:'hook',whet:'whet',boot:'boot'}[fg.acc];
   if(AR&&own[fg.acc]){const q=own[fg.acc],had=A.acc[fg.acc]||0,gv=x=>x===3?30:x===2?15:0;if(q>had){if(!S.relics.includes(AR)){S.relics.push(AR);fm.push(RELICS[AR].n)}const g=gv(q)-gv(had);if(g>0){S.gold+=g;fm.push('골드 +'+g)}A.acc[fg.acc]=q}}
   saveS();return fm.length?'🔨 브론의 장비: '+fm.join(', '):''}
-function newRun(heat,ally){
-  heat=heat||0;S={heat,ally:ally||null,hp:64-(heat>=4?6:0),max:64-(heat>=4?6:0),gold:99,deck:[...Array(5).fill(0).map(()=>({id:'slash',u:0})),...Array(4).fill(0).map(()=>({id:'guard',u:0})),{id:'issen',u:0}],relics:['charm'],floor:0,pos:null,map:genMap(),seen:{}};
+function newRun(heat,ally,ch){
+  heat=heat||0;S={heat,ch:ch||1,ally:ally||null,hp:64-(heat>=4?6:0),max:64-(heat>=4?6:0),gold:99,deck:[...Array(5).fill(0).map(()=>({id:'slash',u:0})),...Array(4).fill(0).map(()=>({id:'guard',u:0})),{id:'issen',u:0}],relics:['charm'],floor:0,pos:null,map:genMap(),seen:{}};
   const sea=load('aeth_sea')||{},dexN=Object.keys(sea.dex||{}).filter(k=>k!=='bottle').length;if(dexN){S.max+=dexN;S.hp+=dexN}
   S.forgeMsg=applyForge();
   if(S.ally)ALLY[S.ally].cards.forEach(id=>S.deck.push({id,u:0}));
@@ -190,7 +204,14 @@ function newRun(heat,ally){
 const HEAT=['기본','위험도 1: 적 체력 +12%','위험도 2: 적 체력 +24%, 적 힘 +1','위험도 3: 강적 등장 증가','위험도 4: 시작 최대 HP -6','위험도 5: 모든 효과 최대'];
 function pickAlly(cb){const own=Object.keys(M.allies||{}).filter(a=>ALLY[a]);if(!own.length){cb(null);return}
   panel('누구와 함께 갈까?','<button class="btn2" data-a="">카이 혼자<small>모찌가 곁에서 응원해요</small></button>'+own.map(a=>'<button class="btn2" data-a="'+a+'">'+ALLY[a].n+'와 함께<small>'+ALLY[a].n+' 카드 '+ALLY[a].cards.length+'장이 덱에 섞이고, 합동 필살기 '+CARDS[ALLY[a].ult].n+'를 쓸 수 있어요</small></button>').join(''),b=>b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{closePanel();cb(el.dataset.a||null)}))}
-function pickRun(cb){pickHeat(h=>pickAlly(a=>cb(h,a)))}
+function pickRun(cb){pickCh(c=>pickHeat(h=>pickAlly(a=>cb(h,a,c))))}
+function pickCh(cb){const pre=window.ADV_CH;window.ADV_CH=0;if(!M.clear1){cb(1);return}if(pre&&CH[pre]&&M['clear'+(pre-1)]){cb(pre);return}panel('어디로 출정할까?',[1,2].map(c=>'<button class="btn2" data-c="'+c+'">'+CH[c].no+' '+CH[c].n+(M['clear'+c]?' ✓':'')+'<small>'+(c===1?'시련의 탑 1층. 슬라임 킹이 기다려요':'브론의 옛 광산. 몹이 더 단단하고 출발할 때 보급 유물을 받아요')+'</small></button>').join(''),b=>b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.c)}))}
+// 런 시작: 장 표지 → 지도. 2장은 첫 출정 안내와 브론의 보급 유물
+function beginRun(h,a,c){newRun(h,a,c);chapterTitle(()=>{showMap();if(S.forgeMsg)setTimeout(()=>toast(S.forgeMsg),300);
+  if(chN()===1){if(!M.mapTut){M.mapTut=1;saveM();talk([['mochi',1,'여기가 탑의 1층! 위로 갈수록 강한 적이 나와.'],['mochi',0,'갈림길은 직접 골라. 🔥는 모닥불, 💰는 상점, ❓는 무슨 일이 생길지 몰라!'],['kai',3,'15층의 주인을 쓰러뜨리면 다음 장으로 간다. 가자, 모찌!']])}return}
+  const L=S.ally==='sera'?[['sera',0,'여기가 바위 광산. 내가 자란 곳이야. 갱도는 내가 잘 알아.'],['sera',3,'…예전엔 광부들 노랫소리로 시끄러웠는데. 너무 조용해.']]:[['mochi',0,'바위 광산이야. 1장보다 적들이 훨씬 단단해!'],['kai',0,'세라가 말한 결정이 여기서 나온다고 했지.']];
+  if(!M.mine2)L.push(['narr',0,'갱도 입구에 낡은 상자가 놓여 있다. 망치 문양이 찍힌 쪽지가 붙어 있다. "쓸 만한 거 챙겨 가라. — 브론"']);
+  M.mine2=1;saveM();talk(L,()=>relicReward(()=>{}))})}
 function pickHeat(cb){const mx=M.maxHeat||0;if(!mx){cb(0);return}panel('위험도 선택',HEAT.slice(0,mx+1).map((h,i)=>'<button class="btn2" data-h="'+i+'">'+esc(h)+'</button>').join('')+'<div class="tip2">클리어할 때마다 한 단계씩 열려요</div>',b=>b.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.h)}))}
 function genMap(){
   const F=[];let id=0;
@@ -229,10 +250,11 @@ function hudMap(){$('mHp').textContent=S.hp+'/'+S.max;$('mGold').textContent=S.g
 $('mapIn').addEventListener('click',e=>{const b=e.target.closest('.node.can');if(!b)return;SFX.sel();enter(nodeById(+b.dataset.id))});
 $('mDeck').addEventListener('click',()=>showDeck());
 function enter(n){S.pos=n.id;S.path=(S.path||[]).concat(n.id);saveS();
-  if(n.t==='fight')startBattle(pick(n.f<=3?ENC.easy:n.f<=8?ENC.mid:ENC.hard));
-  else if(n.t==='elite')startBattle(pick(ENC.elite),'elite');
-  else if(n.t==='mid')bossIntro('hedge',()=>startBattle(['hedge'],'mid'));
-  else if(n.t==='boss')bossIntro('king',()=>startBattle(['king'],'boss'));
+  const C=chOf(),E=C.enc;
+  if(n.t==='fight')startBattle(pick(n.f<=3?E.easy:n.f<=8?E.mid:E.hard));
+  else if(n.t==='elite')startBattle(pick(E.elite),'elite');
+  else if(n.t==='mid')bossIntro(C.mid,()=>startBattle([C.mid],'mid'));
+  else if(n.t==='boss')bossIntro(C.boss,()=>startBattle([C.boss],'boss'));
   else if(n.t==='rest')rest();else if(n.t==='shop')shop();else if(n.t==='chest')chest();else event();
 }
 
@@ -273,19 +295,27 @@ function chest(){const g=ri(40,70);S.gold+=g;SFX.coin();panel('보물 상자','<
 // 사건 결과: 무슨 일이 있었는지 한두 문장 + 적용된 효과를 보여 준 뒤 다음으로
 function evRes(title,txt,fx,cb){panel(title,'<p class="ptext evtxt">'+esc(txt)+'</p><div class="evfx">'+fx.map(f=>'<span class="'+(f[0]==='-'?'neg':'pos')+'">'+esc(f)+'</span>').join('')+'</div><button class="btn2" id="evOk">계속</button>',b=>b.querySelector('#evOk').onclick=()=>{closePanel();cb()})}
 const EVENTS=[
- {id:'hurt',run:()=>talk([['narr',0,'풀숲에 다친 모험가가 쓰러져 있다. 갑옷에 보랏빛 얼룩이 번져 있다.'],['mochi',3,'카이, 피가 나고 있어…!']],()=>panel('쓰러진 모험가','<button class="btn2" id="e1">상처를 감싸 준다</button><button class="btn2" id="e2">물만 건네고 지나간다</button>',b=>{
+ {id:'hurt',ch:1,run:()=>talk([['narr',0,'풀숲에 다친 모험가가 쓰러져 있다. 갑옷에 보랏빛 얼룩이 번져 있다.'],['mochi',3,'카이, 피가 나고 있어…!']],()=>panel('쓰러진 모험가','<button class="btn2" id="e1">상처를 감싸 준다</button><button class="btn2" id="e2">물만 건네고 지나간다</button>',b=>{
    b.querySelector('#e1').onclick=()=>{S.hp=Math.max(1,S.hp-6);SFX.hurt();closePanel();talk([['narr',0,'"…고맙네, 젊은이. 탑 꼭대기 불빛을 오래 보지 말게. 그 보랏빛은 사람을 홀려."'],['narr',0,'모험가는 품에서 낡은 물건 하나를 꺼내 카이 손에 쥐여 주었다.']],()=>evRes('쓰러진 모험가','가시덩굴을 헤치고 상처를 싸매느라 카이도 팔을 긁혔다. 대신 모험가가 아끼던 물건을 받았다.',['-HP 6','+유물 1개'],()=>relicReward(afterNode)))};
    b.querySelector('#e2').onclick=()=>{S.gold+=10;SFX.coin();closePanel();evRes('쓰러진 모험가','물병을 건네자 모험가가 겨우 몸을 일으켜 동전 몇 닢을 쥐여 주었다. "길 조심하게."',['+10G'],afterNode)}}))},
- {id:'spring',run:()=>talk([['narr',0,'바위 틈에서 반짝이는 샘물이 솟아오른다.'],['kai',0,'마셔 봐도 될까?'],['mochi',0,'으음… 냄새는 달콤한데.']],()=>panel('수상한 샘','<button class="btn2" id="e1">마신다</button><button class="btn2" id="e2">병에 담아 판다</button>',b=>{
+ {id:'spring',ch:1,run:()=>talk([['narr',0,'바위 틈에서 반짝이는 샘물이 솟아오른다.'],['kai',0,'마셔 봐도 될까?'],['mochi',0,'으음… 냄새는 달콤한데.']],()=>panel('수상한 샘','<button class="btn2" id="e1">마신다</button><button class="btn2" id="e2">병에 담아 판다</button>',b=>{
    b.querySelector('#e1').onclick=()=>{closePanel();if(Math.random()<.55){S.max+=6;S.hp+=6;SFX.heal();evRes('수상한 샘','물이 혀끝에서 은은하게 빛났다. 오래 걸어 무겁던 다리에 힘이 차오른다.',['+최대 HP 6'],afterNode)}else{S.hp=Math.max(1,S.hp-8);SFX.hurt();evRes('수상한 샘','달콤한 맛 뒤로 쓴맛이 올라왔다. 샘 바닥에 보랏빛 이끼가 깔려 있었다.',['-HP 8'],afterNode)}};
    b.querySelector('#e2').onclick=()=>{S.gold+=25;SFX.coin();closePanel();evRes('수상한 샘','빈 병에 샘물을 담았다. 지나가던 상인이 반짝이는 물을 보고 값을 후하게 쳐 주었다.',['+25G'],afterNode)}}))},
  {id:'feather',run:()=>talk([['mochi',1,'카이! 저기 반짝이는 깃털이 떨어져 있어!'],['kai',2,'바람의 힘이 느껴지는데?']],()=>evRes('빛나는 깃털','깃털을 쥐자 바람이 손바닥을 감쌌다. 바람이 지나간 자리에 새 기술의 감각이 남았다.',['+카드 1장 선택'],()=>cardReward(afterNode,true)))},
  {id:'letter',run:()=>talk([['narr',0,'바람에 날린 편지지가 발밑에 떨어졌다. 리나의 글씨다.'],['rina',1,'"오빠, 밥 잘 챙겨 먹어! 도시락 레시피 적어 보낼게."'],['kai',1,'…리나 녀석.']],()=>{S.deck.push({id:'lunch',u:0});saveS();evRes('리나의 편지','편지 뒷면에 도시락 레시피가 빼곡하다. 모서리에 "등대 불이 요즘 자꾸 깜빡여"라고 적혀 있다.',['+카드 리나의 도시락'],afterNode)})},
- {id:'statue',run:()=>talk([['narr',0,'이끼 낀 기사 석상이 길을 지키고 있다.'],['mochi',0,'이 석상… 옛날에 탑의 불을 지키던 수호자래.'],['kai',0,'등에 날개가 달렸네. 모찌, 너랑 닮았는데?'],['mochi',2,'에, 에이. 우연이겠지!']],()=>panel('수호자의 석상','<button class="btn2" id="e1">기도한다</button><button class="btn2" id="e2">발밑을 뒤진다</button>',b=>{
+ {id:'statue',ch:1,run:()=>talk([['narr',0,'이끼 낀 기사 석상이 길을 지키고 있다.'],['mochi',0,'이 석상… 옛날에 탑의 불을 지키던 수호자래.'],['kai',0,'등에 날개가 달렸네. 모찌, 너랑 닮았는데?'],['mochi',2,'에, 에이. 우연이겠지!']],()=>panel('수호자의 석상','<button class="btn2" id="e1">기도한다</button><button class="btn2" id="e2">발밑을 뒤진다</button>',b=>{
    b.querySelector('#e1').onclick=()=>{closePanel();evRes('수호자의 석상','석상 앞에 무릎을 꿇자 이끼 사이로 희미한 빛이 새어 나와 카드 한 장을 감쌌다.',['+카드 1장 강화'],()=>upgradePick(()=>{closePanel();afterNode()}))};
-   b.querySelector('#e2').onclick=()=>{S.gold+=35;S.hp=Math.max(1,S.hp-5);SFX.coin();closePanel();evRes('수호자의 석상','석상 발밑에서 녹슨 동전 주머니를 찾았다. 손을 넣다가 가시덩굴에 긁혔다.',['+35G','-HP 5'],afterNode)}}))}
+   b.querySelector('#e2').onclick=()=>{S.gold+=35;S.hp=Math.max(1,S.hp-5);SFX.coin();closePanel();evRes('수호자의 석상','석상 발밑에서 녹슨 동전 주머니를 찾았다. 손을 넣다가 가시덩굴에 긁혔다.',['+35G','-HP 5'],afterNode)}}))},
+ // 2장 바위 광산
+ {id:'cart',ch:2,run:()=>talk([['narr',0,'버려진 광차가 레일 위에 서 있다. 안에 반짝이는 광석이 반쯤 차 있다.'],['mochi',0,'광석 사이에 보랏빛 결정도 섞여 있어. 조심해!']],()=>panel('버려진 광차','<button class="btn2" id="e1">광석을 챙긴다</button><button class="btn2" id="e2">레일 옆 벽을 살핀다</button>',b=>{
+   b.querySelector('#e1').onclick=()=>{S.gold+=45;S.hp=Math.max(1,S.hp-5);SFX.coin();closePanel();evRes('버려진 광차','광석을 한 아름 꺼냈다. 결정 모서리에 손등을 베였는데, 상처가 이상하게 차갑다.',['+45G','-HP 5'],afterNode)};
+   b.querySelector('#e2').onclick=()=>{closePanel();evRes('버려진 광차','벽에 옛 광부가 새겨 둔 글귀가 있다. "단단한 놈은 쪼개기 전에 흔들어라." 싸움 요령이 머리에 들어온다.',['+카드 1장 선택'],()=>cardReward(afterNode))}}))},
+ {id:'miner',ch:2,run:()=>talk([['narr',0,'곡괭이를 쥔 광부가 벽만 보며 중얼거린다. 손에 보랏빛 결정이 들려 있다.'],['narr',0,'"…노래가 들려… 더 깊이… 더 깊이 파야 해…"'],['kai',2,'아저씨, 정신 차려요!']],()=>panel('홀린 광부','<button class="btn2" id="e1">결정을 쳐서 떨어뜨린다</button><button class="btn2" id="e2">곁에 앉아 말을 건다</button>',b=>{
+   b.querySelector('#e1').onclick=()=>{S.hp=Math.max(1,S.hp-6);SFX.hurt();closePanel();talk([['narr',0,'결정이 바닥에 떨어져 깨지자 광부가 털썩 주저앉았다. "…내가 뭘 하고 있었지?"'],['narr',0,'"고맙네. 이건 브론 녀석이 젊을 때 두고 간 물건이야. 자네가 쓰게."']],()=>evRes('홀린 광부','휘두른 곡괭이에 어깨를 스쳤지만 광부를 깨웠다. 광부는 브론이 광산에 남긴 물건을 건넸다.',['-HP 6','+유물 1개'],()=>relicReward(afterNode)))};
+   b.querySelector('#e2').onclick=()=>{heal0(10);closePanel();evRes('홀린 광부','한참 이야기를 들어 주자 광부의 눈에 초점이 돌아왔다. "…스무 해 전에도 이런 노래가 들렸지." 광부가 물통을 나눠 주었다.',['+HP 10'],afterNode)}}))},
+ {id:'mural',ch:2,run:()=>talk([['narr',0,'갱도 벽에 오래된 벽화가 있다. 날개 달린 사람들이 대장장이에게 불씨를 건네는 그림이다.'],['kai',0,'대장장이가 든 망치… 손잡이 문양이 세라 망치랑 똑같아.'],['mochi',3,'…이 그림, 보고 있으면 가슴이 따뜻해져. 왜 그럴까.']],()=>evRes('갱도의 벽화','벽화 속 불씨에 손을 대자 손끝이 따뜻해졌다. 그 온기가 카드 한 장에 스며든다.',['+카드 1장 강화'],()=>upgradePick(()=>{closePanel();afterNode()})))}
 ];
-function event(){const pool=EVENTS.filter(e=>!S.seen[e.id]);const e=pick(pool.length?pool:EVENTS);S.seen[e.id]=1;saveS();e.run()}
+function event(){const all=EVENTS.filter(e=>!e.ch||e.ch===chN()),pool=all.filter(e=>!S.seen[e.id]);const e=pick(pool.length?pool:all);S.seen[e.id]=1;saveS();e.run()}
 function afterNode(){saveS();showMap()}
 function heal0(n){S.hp=Math.min(S.max,S.hp+n);SFX.heal();toast('HP +'+n)}
 
@@ -299,7 +329,7 @@ function seaItems(keys,kind){const sea=load('aeth_sea')||{};const it=sea.items||
   if(msg.length){sea.items=it;store('aeth_sea',sea);B.seaMsg=msg}}
 function startBattle(keys,kind){
   B={kind:kind||'fight',foes:keys.map(mkFoe),p:{block:0,st:{},energy:3},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],ex:[],turn:0,firstAtk:S.relics.includes('whet'),dieRe:((load('aeth_forge')||{}).own||{}).die||0,ultId:(()=>{const t=load('aeth_tower')||{};return t.ult&&(t.unl||{})[t.ult]?t.ult:null})(),ug:S.ug||0};
-  {const g=kind==='mid'&&!S.ally&&!(M.allies||{}).sera;B.ally=S.ally||(g?'sera':null);B.guest=g;
+  {const g=kind==='mid'&&chN()===1&&!S.ally&&!(M.allies||{}).sera;B.ally=S.ally||(g?'sera':null);B.guest=g;
    if(B.ally){const A=ALLY[B.ally];B.ultId=A.ult;if(g){A.guest.forEach(id=>B.draw.push({id,u:0}));B.draw=shuffle(B.draw);B.ug=Math.max(B.ug,50)}}}
   if(B.ultId)ultVid(CARDS[B.ultId]);
   view('vBattle');bgArt(B.kind);seaItems(keys,B.kind);$('foes').innerHTML='';const st=$('stage');st.innerHTML='';const sh=document.createElement('div');sh.className='ksh';sh.id='sKaiSh';st.appendChild(sh);const k=sprImg('kb_idle',KAI,'kai');k.id='sKai';st.appendChild(k);scarfStart();if(B.ally){const ash=document.createElement('div');ash.className='ksh ash';ash.id='sAllySh';st.appendChild(ash);const a=sprImg(ALLY[B.ally].idle,null,'ally');a.id='sAlly';st.appendChild(a)}else{const m=sprImg('mb_fly',MOCHI,'mochi');m.id='sMochi';st.appendChild(m)}
@@ -331,6 +361,7 @@ function hit(T,base){if(!T||T.dead)return;const W=[B.baseTxt||String(base)];let 
 function dealTo(T,d,why,src){const d0=d,b=Math.min(T.block,d);T.block-=b;d-=b;T.hp-=d;blog((src||'카이')+' → '+T.n+': '+(why||d0)+(b?' · 방어 '+b+' 막음':'')+' ⇒ '+(d>0?'피해 '+d:'막힘')+' (HP '+Math.max(0,T.hp)+'/'+T.max+')',d>0?'out':'mute');const n=B.hitN||0;B.hitN=n+1;const dd=d,el=T.el;setTimeout(()=>{impactFx(T,el,dd,n);pop(T,dd>0?String(dd):'막힘',dd>=15?'#ffd45e':'#fff');(dd>=15?SFX.crit:SFX.hit)();buzz(dd>=15?25:10)},n*110);
   if(T.hp<=0){T.hp=0;T.dead=true;if(S.relics.includes('hook'))S.gold+=8}
   if(T.k==='king'&&!T.split&&!T.dead&&T.hp<=T.max/2){T.split=true;setTimeout(()=>{talk([['narr',0,'슬라임 킹의 몸이 부르르 떨리더니 작은 슬라임들이 튀어나왔다!'],['mochi',2,'분열했어! 전체 공격으로 한꺼번에 처리해!']],()=>{if(B.antidote)B.foes.push(mkFoe('slime'),mkFoe('slimeb'));else B.foes.push(mkFoe('slime'),mkFoe('slimeb'),mkFoe('slime'));renderB()})},300)}
+  if(T.k==='giant'&&!T.split&&!T.dead&&T.hp<=T.max/2){T.split=true;setTimeout(()=>{talk([['narr',0,'자수정 거인의 몸이 쩍 갈라지더니 틈새에서 결정 거미들이 쏟아져 나왔다!'],['mochi',2,'거미가 독을 뿜기 전에 전체 공격으로 쓸어버려!']],()=>{if(!B)return;B.foes.push(mkFoe('spider'),mkFoe('spider'));renderB()})},300)}
   renderB()}
 function hurtMe(d,raw,why,src){const p=B.p;const d0=d;const b=Math.min(p.block,d);p.block-=b;d-=b;if(d>0)gUp(d*4);blog((src||'적')+' → 카이: '+(why||d0)+(b?' · 방어 '+b+' 막음':'')+' ⇒ '+(d>0?'피해 '+d:'막힘')+' (HP '+Math.max(0,S.hp-d)+'/'+S.max+')',d>0?'in':'mute');if(b>0&&d>0)setTimeout(()=>pop('me','🛡 '+b+' 막음','#8ad0ff'),180);if(d>0){S.hp=Math.max(0,S.hp-d);SFX.hurt();buzz(30);kaiPose('hurt',450);fx($('stage'),'red',400);clawFx(d)}else{shieldHit()}pop('me',d>0?'-'+d:'막힘',d>0?'#ff6a7a':'#8ad0ff');renderB();if(S.hp<=0){const tryEnd=()=>{if(!B)return;if(busy){setTimeout(tryEnd,300);return}checkEnd()};setTimeout(tryEnd,600)}}
 let tgtCard=null;
@@ -366,23 +397,25 @@ function winBattle(){const kind=B.kind,guest=B.guest,ally=B.ally;try{PT.mile('wi
   const g=kind==='fight'?ri(12,20):kind==='elite'?ri(28,40):ri(50,70);S.gold+=g;saveS();
   if(kind==='boss'){clearChapter();return}
   const then=()=>afterNode();
-  if(kind==='mid'){heal0(Math.round(S.max*.3));talk(storyMid(guest,ally),()=>relicReward(()=>ultReward(then)));return}
+  if(kind==='mid'){heal0(Math.round(S.max*.3));talk(chN()===2?storyMid2(ally):storyMid(guest,ally),()=>relicReward(()=>ultReward(then)));return}
   if(kind==='elite'){relicReward(()=>cardReward(then));return}
   toast('승리! +'+g+'G');setTimeout(()=>cardReward(then),400);
 }
-function lose(){try{PT.mile('lose',{kind:B&&B.kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}B=null;M.deaths++;const n=nodeById(S.pos);const key=n.t==='boss'?'king':n.t==='mid'?'hedge':'any';M.bossDeaths[key]=(M.bossDeaths[key]||0)+1;saveM();SFX.lose();
+function lose(){try{PT.mile('lose',{kind:B&&B.kind,floor:S.map.findIndex(r=>r.some(n=>n.id===S.pos))+1})}catch(e){}B=null;M.deaths++;const n=nodeById(S.pos);const key=n.t==='boss'?chOf().boss:n.t==='mid'?chOf().mid:'any';M.bossDeaths[key]=(M.bossDeaths[key]||0)+1;saveM();SFX.lose();
   const hints={king:['mochi',3,'슬라임 킹은 체력이 절반이 되면 분열해. 회전 베기 같은 전체 공격을 챙기자. 물빛 마을의 리나가 낚은 슬라임 피쉬로 해독제를 만들 수 있다는 소문도 있어…'],
    hedge:['mochi',3,'가시돌이 대장은 때릴 때마다 가시에 찔려. 한 방이 센 강타나 대지 가르기로 횟수를 줄이자!'],
+   foreman:['mochi',3,'모그 반장은 땅을 파고 웅크린 다음 턴에 세 번 연달아 할퀴어. 방어를 그때 몰아서 올리자!'],
+   giant:['mochi',3,'자수정 거인은 체력이 절반이 되면 결정 거미를 쏟아 내. 거미는 독을 뿜으니 전체 공격을 챙겨 가자. 필살 게이지를 모아 두는 것도 좋아!'],
    any:['mochi',3,'괜찮아, 카이. 모닥불에서 카드를 강화하고, 상점에서 약한 카드를 빼는 것도 방법이야.']};
   localStorage.removeItem(KR);S=null;
-  talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',3,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickRun((h,a)=>{newRun(h,a);chapterTitle(()=>showMap())})})}
-function clearChapter(){try{PT.mile('clear1',{floor:15})}catch(e){}const h=S?S.heat||0:0;M.clear1=true;M.maxHeat=Math.min(5,Math.max(M.maxHeat||0,h+1));saveM();localStorage.removeItem(KR);
-  const L=storyClear();M.allies=Object.assign(M.allies||{},{sera:1});saveM();
+  talk([['narr',0,'카이는 쓰러졌다…'],hints[key],['kai',3,'…다시 간다. 리나가 기다리고 있으니까.']],()=>{pickRun(beginRun)})}
+function clearChapter(){const ch=chN();try{PT.mile('clear'+ch,{floor:15})}catch(e){}const h=S?S.heat||0:0;M['clear'+ch]=true;M.maxHeat=Math.min(5,Math.max(M.maxHeat||0,h+1));saveM();localStorage.removeItem(KR);
+  const L=ch===2?storyClear2():storyClear();M.allies=Object.assign(M.allies||{},{sera:1});saveM();
   talk(L,()=>{S=null;window.CARTS.adv.home&&window.CARTS.adv.home()})}
-function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':'쿠구궁!!';const si=$('cutinSfxImg');si.classList.remove('show','on');si.onload=()=>{si.classList.add('on');sx.style.display='none';void si.offsetWidth;si.classList.add('show')};si.onerror=()=>{sx.style.display='';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show')};si.src='assets/ui/sfx_'+(k==='king'?'puyo':'kugung')+'.png?v=1';art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
+function bossIntro(k,cb){const d=FOES[k];SFX.boss();buzz([60,40,60]);const c=$('cutin');c.classList.remove('hide');const sx=$('cutinSfx');sx.textContent=k==='king'?'뿌요옹!!':k==='foreman'?'두두둥!!':'쿠구궁!!';const si=$('cutinSfxImg');si.classList.remove('show','on');si.onload=()=>{si.classList.add('on');sx.style.display='none';void si.offsetWidth;si.classList.add('show')};si.onerror=()=>{sx.style.display='';sx.classList.remove('show');void sx.offsetWidth;sx.classList.add('show')};if(k==='king'||k==='hedge'||k==='giant')si.src='assets/ui/sfx_'+(k==='king'?'puyo':'kugung')+'.png?v=1';else si.onerror();art($('cutinArt'),d.cut,d.n);$('cutinName').textContent=d.n;
   setTimeout(()=>{c.classList.add('hide');talk([['narr',0,d.line],...storyPre(k)],cb)},2200)}
 // ---------- 1장 이야기: 중간 보스 전후, 장 보스 후. 복선(보랏빛 결정, 망치 문양, 모찌의 기억)을 깔아 둔다
-function storyPre(k){const joined=(M.allies||{}).sera,withS=S&&S.ally==='sera';
+function storyPre(k){if(k==='foreman'||k==='giant')return storyPre2(k);const joined=(M.allies||{}).sera,withS=S&&S.ally==='sera';
   if(k==='king')return withS?[['sera',2,'저 왕관, 보랏빛으로 번들거리는 거 보여? 저게 녀석을 미치게 만든 거야.'],['mochi',2,'층의 주인이야! 분열하기 전에 최대한 몰아붙여!']]:[['mochi',2,'층의 주인이야! 분열하기 전에 최대한 몰아붙여!'],['mochi',3,'…저 왕관, 이상한 빛이 나. 가까이 가면 머리가 지끈거려.']];
   if(withS)return [['sera',2,'가시돌이 대장… 우리 아빠 망치 훔쳐 갔던 녀석이랑 똑같이 생겼네.'],['sera',0,'카이, 맞으면서 힘 모아. 내가 맞춰 줄 테니까.']];
   if(joined)return [['mochi',2,'가시에 조심해! 막기를 아끼지 마!']];
@@ -394,9 +427,21 @@ function storyMid(guest,ally){const full=S.ug>=100?[['mochi',1,'버티면서 모
 function storyClear(){const first=!(M.allies||{}).sera,withS=S&&S.ally==='sera';const L=[['narr',0,'슬라임 킹이 녹아내리며 왕관만 덩그러니 남았다. 왕관 안쪽에 보랏빛 결정이 박혀 있다.'],['mochi',3,'이 빛… 탑 꼭대기 불이랑 같은 색이야. 머리가 지끈거려…'],['kai',2,'모찌? 괜찮아?']];
   if(first)L.push(['sera',0,'그 결정, 이리 줘 봐.'],['kai',2,'세라! 따라온 거야?'],['sera',3,'따, 따라온 거 아니거든! …광산에서 요즘 이런 게 쏟아져 나와. 이걸 캔 광부들이 하나둘 이상해졌어.'],['sera',0,'아빠는 이걸 보자마자 대장간 문을 걸어 잠갔고. 뭔가 알고 있는 게 분명해.'],['kai',0,'탑 위로 가려면 어차피 광산을 지나야 해. 같이 가자.'],['sera',1,'…좋아. 대신 앞장은 내가 선다.'],['narr',0,'세라가 정식 동료가 되었다! 다음 출정부터 함께 싸울 수 있다.']);
   else if(withS)L.push(['sera',0,'또 이 결정이야. 이번엔 아빠한테 꼭 물어볼 거야.']);
-  L.push(['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어! 근데 등대 불이 요즘 자꾸 보랏빛으로 깜빡여…"'],['mochi',0,'…탑의 불, 예전엔 따뜻했는데.'],['kai',2,'예전? 모찌, 너 그걸 어떻게…'],['mochi',3,'…몰라. 그냥 그런 느낌이 들었어.'],['narr',0,"제1장 클리어! 2장 '바위 광산'은 다음 업데이트에서 이어집니다."]);
+  L.push(['rina',1,'"오빠 편지 받았어! 마을 사람들이 다 같이 읽었어! 근데 등대 불이 요즘 자꾸 보랏빛으로 깜빡여…"'],['mochi',0,'…탑의 불, 예전엔 따뜻했는데.'],['kai',2,'예전? 모찌, 너 그걸 어떻게…'],['mochi',3,'…몰라. 그냥 그런 느낌이 들었어.'],['narr',0,"제1장 클리어! 다음 출정부터 2장 '바위 광산'을 고를 수 있습니다."]);
   return L}
 
+
+// ---------- 2장 이야기: 모그 반장 전후, 자수정 거인 전후. 회수: 브론의 과거(결정과 봉인 고리), 복선: 등대=봉인, 노랫소리
+function storyPre2(k){const withS=S&&S.ally==='sera';
+  if(k==='foreman')return [['narr',0,'갱도 끝, 무너진 광차 더미 위에서 거대한 두더지가 보랏빛 결정을 끌어안고 있다.'],...(withS?[['sera',2,'모그 반장…! 광부들한테 길 터 주던 순한 두더지였는데. 눈이 완전히 보랏빛이야.'],['sera',0,'저 덩치는 땅 파고 웅크렸다가 연달아 할퀴어. 웅크리면 그다음 턴을 조심해.']]:[['mochi',2,'광산의 반장이래! 눈이 보랏빛으로 번들거려.'],['mochi',0,'땅 파고 웅크리면 방어가 확 올라가. 그다음엔 세 번 연달아 할퀴니까 막기를 아껴 둬!']])];
+  return [['narr',0,'광산 가장 깊은 곳. 벽 전체가 보랏빛 결정으로 뒤덮인 거대한 동굴이다.'],['narr',0,'결정 무더기가 우르릉 일어섰다. 가슴 한가운데에서 보랏빛 심장이 뛴다.'],withS?['sera',2,'저 가슴의 결정… 망치 손잡이랑 똑같은 문양이 새겨져 있어!']:['kai',2,'가슴에 새겨진 저 문양… 탑 문에서 본 거랑 같아!'],['mochi',2,'몸이 반으로 쪼개지면 결정 거미가 쏟아질 거야. 전체 공격을 아껴 둬!']]}
+function storyMid2(ally){const full=S.ug>=100?[['mochi',1,'모은 힘, 아직 검에 남아 있어. 거인한테 터뜨리자!']]:[];
+  return [['narr',0,'모그 반장이 쓰러지자 등에 박힌 결정이 빛을 잃고 바스러졌다. 둥근 눈동자에서 보랏빛이 걷힌다.'],['narr',0,'"…으응? 내가 왜 여기… 깊은 곳에서 노랫소리가 들렸어. 결정을 더 캐라고…"'],ally==='sera'?['sera',3,'노랫소리…? 아빠도 젊을 때 광산에서 그런 걸 들었다고 했어. 술주정인 줄 알았는데.']:['mochi',3,'노랫소리… 나도 아주 옛날에 들어 본 것 같아. 차갑고 쓸쓸한 노래.'],['narr',0,'"가장 깊은 굴에서… 커다란 녀석이 깨어났어. 조심해, 꼬마들."'],...full]}
+function storyClear2(){const withS=S&&S.ally==='sera';
+  return [['narr',0,'자수정 거인이 무너져 내렸다. 가슴에 박혀 있던 결정만 희미하게 맥박친다.'],['bron',0,'…역시 이 녀석이었군.'],['kai',2,'브론 아저씨?!'],withS?['sera',2,'아빠! 대장간 문 걸어 잠그고 숨어 있던 거 아니었어?']:['mochi',2,'대장간 아저씨가 왜 여기에?'],
+   ['bron',3,'스무 해 전, 이 광산 맨 밑바닥에서 저 결정을 처음 캔 게 나다.'],['bron',0,'얼마 뒤 탑의 불을 지키는 사람들이 찾아왔지. 결정을 녹여 봉인 고리를 벼려 달라고.'],['bron',3,'망치 손잡이 문양은 그 사람들의 표식이다. 나는 고리를 다 만들지 못하고 도망쳤어. 결정이 부르는 노래가 무서웠거든.'],
+   ['mochi',3,'…불을 지키던 사람들. 날개 달린…'],['bron',2,'꼬마 새, 너… 그 깃털 색, 어디서 본 것 같은데.'],['mochi',2,'모, 모르는 아저씨야!'],
+   ['bron',0,'다 만든 고리 하나는 서쪽 등대 밑에 묻어 뒀다. 등대 불빛이 그 고리로 봉인을 붙잡고 있는 거다.'],['rina',3,'"오빠, 등대 불이 어젯밤 완전히 보랏빛이 됐어. 숲 쪽에서 이상한 노래가 들려…"'],['kai',2,'등대가 봉인이라면… 리나가 위험해!'],withS?['sera',0,'보랏빛 숲을 지나면 등대야. 이번엔 아빠도 망치 들고 따라와.']:['bron',1,'이번엔 나도 도망치지 않으마. 가자, 꼬마들.'],['narr',0,"제2장 클리어! 3장 '보랏빛 숲'은 다음 업데이트에서 이어집니다."]]}
 
 // ---------- battle fx
 function rectIn(el){const p=$('pops').getBoundingClientRect();if(!el)return {x:0,y:0,w:0,h:0,cx:p.width/2,cy:p.height/2,pw:p.width,ph:p.height};const r=el.getBoundingClientRect();return {x:r.left-p.left,y:r.top-p.top,w:r.width,h:r.height,cx:r.left-p.left+r.width/2,cy:r.top-p.top+r.height/2,pw:p.width,ph:p.height}}
@@ -419,8 +464,8 @@ let plxT=null,plxK=0,plxC=null;
 function plxCam(tx,ty,D,S1){plxC={t0:performance.now(),tx,ty,D,S1}}
 const easeO=u=>1-(1-u)*(1-u);
 function plxOn(){return OPT.motion!==false&&!/[?&]pl=0/.test(location.search)}
-function plxBuild(el,boss){const d=ASSET+(boss?'pl_boss/':'pl/');el.classList.add('plx');el.classList.toggle('boss',!!boss);el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+d+'clouds.png'+AV+'" alt=""><img class="pl fl" src="'+d+'floor.png'+AV+'" alt=""><img class="pl ar" src="'+d+'arch.png'+AV+'" alt=""><img class="pl pr" src="'+d+'props.png'+AV+'" alt=""><i class="pl ray"></i>';
-  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.classList.toggle('boss',!!boss);f.innerHTML='<img class="pl fg" src="'+d+'fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
+function plxBuild(el,set,dark){const boss=set==='boss',d=ASSET+({field:'pl/',boss:'pl_boss/',mine:'pl_mine/'})[set];el.classList.add('plx');el.classList.toggle('boss',boss);el.classList.toggle('mine',set==='mine');el.classList.toggle('dark',!!dark);el.innerHTML='<i class="pl sky"></i><img class="pl cl" src="'+d+'clouds.png'+AV+'" alt=""><img class="pl fl" src="'+d+'floor.png'+AV+'" alt=""><img class="pl ar" src="'+d+'arch.png'+AV+'" alt=""><img class="pl pr" src="'+d+'props.png'+AV+'" alt=""><i class="pl ray"></i>';
+  let f=$('bFg');if(!f){f=document.createElement('div');f.id='bFg';f.className='bfg';$('foes').after(f)}f.classList.toggle('boss',boss||!!dark);f.innerHTML='<img class="pl fg" src="'+d+'fg.png'+AV+'" alt="">'+Array.from({length:9},(_,i)=>'<i class="mote" style="left:'+(8+i*10.5)+'%;top:'+(20+(i*37)%55)+'%;animation-delay:-'+(i*1.3).toFixed(1)+'s;animation-duration:'+(6+(i%4)*1.5)+'s"></i>').join('');f.hidden=false;
   cancelAnimationFrame(plxT);const L=[...el.querySelectorAll('.pl'),f.querySelector('.fg')],D=[.15,.25,1,.45,1.15,.6,2.2];const t0=performance.now();
   const tick=t=>{if(!el.isConnected||!el.classList.contains('plx')||cur!=='vBattle'){plxT=null;return}const s=(t-t0)/1000;plxK*=.9;let ph=0,C=plxC;if(C){const u=(t-C.t0)/C.D;if(u>=1)plxC=C=null;else ph=u<C.S1?easeO(u/C.S1):u<.6?1:1-easeO((u-.6)/.4)}
     const sx=Math.sin(s*.45)*3,sy=Math.cos(s*.33)*1.5,cd=(s*.6)%40;
@@ -432,7 +477,7 @@ function scarfStart(){clearInterval(scarfT);let k=0;const pre={};['idle','atk','
   scarfT=setInterval(()=>{const e=$('sKai');if(!e||!e.isConnected||cur!=='vBattle'){clearInterval(scarfT);scarfT=null;return}if(OPT.motion===false)return;
     const m=e.src.match(/kb_(idle|atk|hurt|win)(?:_f\d)?\.png/);if(!m)return;k=(k+1)%6;const im=pre[m[1]+k];if(im&&im.complete&&im.naturalWidth)e.src=im.src},110)}
 function plxKick(n){plxK=Math.min(1.6,plxK+(n||1))}
-function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx','boss');const fg=$('bFg');if(fg)fg.hidden=true;if(!/[?&]pl=0/.test(location.search)){plxBuild(el,k==='boss'||k==='mid');return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
+function bgArt(k){const el=$('bBg');el.innerHTML='';el.classList.remove('plx','boss','mine','dark');const fg=$('bFg');if(fg)fg.hidden=true;const bb=k==='boss'||k==='mid';if(!/[?&]pl=0/.test(location.search)){if(chOf().bg==='mine')plxBuild(el,'mine',bb);else plxBuild(el,bb?'boss':'field');return}const im=new Image();im.alt='';im.className='art';im.src=ASSET+((k==='boss'||k==='mid')?'bg_boss1.png':'bg_field1.png');im.onerror=()=>{im.onerror=null;im.src=ASSET+'bg_battle1.webp'};el.appendChild(im)}
 const ROLL={1:[.5,'빗나감…','#9aa8c8'],2:[1,'보통','#fff'],3:[1,'보통','#fff'],4:[1.25,'좋아!','#bfe6ff'],5:[1.5,'강타!','#ffe27a'],6:[2,'치명타!!','#ffd45e']};
 function dieUI(){if(!B)return;const e=$('dieBox'),m=B.dieMod||0;e.querySelector('b').innerHTML=B.adv?'🍀':m?'+'+m:face(5);e.className='die'+(B.adv||m?' d5 pulse':'');
   $('dieTxt').innerHTML=B.adv||m?'<b>다음 주사위</b><br>'+(B.adv?'두 번 던져 높은 눈':'')+(B.adv&&m?', ':'')+(m?'눈 +'+m:''):'<b>🎲 공격 주사위</b><br>1 ×0.5 · 4 ×1.25 · 5 ×1.5 · 6 ×2'}
@@ -588,7 +633,7 @@ requestAnimationFrame(loop);
 // ---------- entry
 function start(){
   const r=load(KR);if(r&&r.map){S=r;showMap();return}
-  const go=()=>pickRun((h,a)=>{newRun(h,a);chapterTitle(()=>{showMap();if(S.forgeMsg)setTimeout(()=>toast(S.forgeMsg),300);if(!M.mapTut){M.mapTut=1;saveM();talk([['mochi',1,'여기가 탑의 1층! 위로 갈수록 강한 적이 나와.'],['mochi',0,'갈림길은 직접 골라. 🔥는 모닥불, 💰는 상점, ❓는 무슨 일이 생길지 몰라!'],['kai',3,'15층의 주인을 쓰러뜨리면 다음 장으로 간다. 가자, 모찌!']])}})});
+  const go=()=>pickRun(beginRun);
   if(!M.intro){M.intro=true;saveM();playCut(PAGES,go)}else go();
 }
 window.__adv={get B(){return B},get S(){return S},fight:(k,t)=>startBattle(k,t)};

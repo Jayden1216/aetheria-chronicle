@@ -408,6 +408,16 @@ html.nomo #scrAdv .pl.ray,html.nomo #scrAdv .bfg .mote{animation:none}html.nomo 
 #scrAdv .plx.boss .pl.fl{top:calc(52*var(--u))}
 #scrAdv .plx.boss .pl.ar{left:calc(-12*var(--u));top:calc(-36*var(--u));width:calc(180*var(--u))}
 #scrAdv .plx.boss .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 18%,#c07bff1c 22%,#fff0 30% 46%,#c07bff12 50%,#fff0 56%)}
+/* 2장 바위 광산: 하늘 대신 갱도 벽, 강적·보스전은 보랏빛 */
+#scrAdv .bbg.plx.mine{background:#140e0e}
+#scrAdv .plx.mine .pl.sky{background:linear-gradient(#0c0808,#2a1a14)}
+#scrAdv .plx.mine .pl.cl{display:none}
+#scrAdv .plx.mine .pl.fl{top:calc(40*var(--u))}
+#scrAdv .plx.mine .pl.ar{left:calc(-22*var(--u));top:calc(-58*var(--u));width:calc(200*var(--u))}
+#scrAdv .plx.mine .pl.pr{top:calc(-6*var(--u))}
+#scrAdv .plx.mine .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 20%,#ffb46014 24%,#fff0 32% 50%,#ffb4600c 54%,#fff0 60%)}
+#scrAdv .plx.mine.dark .pl.ray{background:repeating-linear-gradient(115deg,#fff0 0 18%,#c07bff22 22%,#fff0 30% 46%,#c07bff16 50%,#fff0 56%)}
+#scrAdv .plx.mine.dark .pl.fl,#scrAdv .plx.mine.dark .pl.ar,#scrAdv .plx.mine.dark .pl.pr{filter:brightness(.78) saturate(.85) hue-rotate(-14deg)}
 #scrAdv .bfg.boss .mote{background:#e3b0ff;box-shadow:0 0 calc(2*var(--u)) #b46cff}
 /* 필살기 컷인 영상: 그림 위에 겹쳐 재생, 흰 섬광은 영상 끝에 맞춘다 */
 #scrAdv .ultArt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
