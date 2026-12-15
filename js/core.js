@@ -1,4 +1,4 @@
-window.AV='?v=202612151245';
+window.AV='?v=202612151302';
 window.CARTS={};window.CART='intro';
 window.pressFxA=d=>{document.getElementById('bA').classList.toggle('pr',!!d)};
 window.OPT=(()=>{const d={bgm:1,sfx:1,motion:1,vib:1,vol:.6,track:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('aeth_opt')||'{}'))}catch(e){return d}})();
@@ -10,9 +10,9 @@ const seq=(ns,step=.09,type='square',v=.045)=>ns.forEach((f,i)=>f&&tone(f,step*1
 const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 return {tone,seq,buzz};})();
 window.saveOpt=()=>{try{localStorage.setItem('aeth_opt',JSON.stringify(OPT))}catch(e){}document.documentElement.classList.toggle('nomo',!OPT.motion);BGM.sync()};
-window.BGM=(()=>{const C='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/',SRC={world:'66546635-e0f1-49da-95ef-2b795b431636',battle:'assets/bgm/battle.mp3',boss:'assets/bgm/boss.mp3',village:'ada1bc4b-7adc-483a-a9ee-d20497b46744',forge:'0de3580a-e260-4f27-bc9d-9aa195413ec0',win:'3be0f679-10c8-40d8-a10d-f21368e5bc85'};
+window.BGM=(()=>{const SRC={world:1,battle:1,boss:1,village:1,forge:1,win:1};
   const A={};let want=null,cur=null,unlocked=false,jing=null;
-  const el=k=>A[k]||(A[k]=Object.assign(new Audio(SRC[k].includes('/')?SRC[k]:C+SRC[k]+'.mp3'),{loop:k!=='win',preload:'none',volume:0}));
+  const el=k=>A[k]||(A[k]=Object.assign(new Audio('assets/bgm/'+k+'.mp3'),{loop:k!=='win',preload:'none',volume:0}));
   const fade=(a,to,ms,end)=>{clearInterval(a._f);const from=a.volume,t0=performance.now();a._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(a._f);end&&end()}},40)};
   const vol=()=>OPT.bgm?OPT.vol:0;
   function apply(){if(!unlocked||jing)return;if(cur&&cur!==want){const o=el(cur);fade(o,0,500,()=>o.pause());cur=null}
