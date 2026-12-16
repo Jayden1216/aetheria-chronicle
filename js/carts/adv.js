@@ -229,9 +229,12 @@ function newRun(heat,ally,ch){
 }
 const HEAT=['기본','위험도 1: 적 체력 +12%','위험도 2: 적 체력 +24%, 적 힘 +1','위험도 3: 강적 등장 증가','위험도 4: 시작 최대 HP -6','위험도 5: 모든 효과 최대'];
 function pickAlly(cb){const own=Object.keys(M.allies||{}).filter(a=>ALLY[a]);if(!own.length){cb(null);return}
-  panel('누구와 함께 갈까?','<button class="btn2" data-a="">카이 혼자<small>모찌가 곁에서 응원해요</small></button>'+own.map(a=>'<button class="btn2" data-a="'+a+'">'+ALLY[a].n+'와 함께<small>'+ALLY[a].n+' 카드 '+ALLY[a].cards.length+'장이 덱에 섞이고, 합동 필살기 '+CARDS[ALLY[a].ult].n+'를 쓸 수 있어요</small></button>').join(''),b=>b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{closePanel();cb(el.dataset.a||null)}))}
+  panel('누구와 함께 갈까?','<button class="btn2" data-a="">카이 혼자<small>모찌가 곁에서 응원해요</small></button>'+own.map(a=>'<button class="btn2" data-a="'+a+'">'+ALLY[a].n+'와 함께<small>'+ALLY[a].n+' 카드 '+ALLY[a].cards.length+'장이 덱에 섞이고, 합동 필살기 '+CARDS[ALLY[a].ult].n+'를 쓸 수 있어요</small></button>').join('')+W_BTN,b=>{wBind(b);b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{closePanel();cb(el.dataset.a||null)})})}
+// 출정 준비 패널(장·위험도·동료)에서 월드맵으로 나가는 버튼. 처음 들어올 때와 패배 직후에도 길이 있도록
+const W_BTN='<button class="btn2 wback" data-w="1">◀ 월드로 돌아가기</button>';
+function wBind(b){const w=b.querySelector('[data-w]');if(w)w.onclick=()=>{closePanel();if(cur==='vBattle')view('vMap');window.tryLeave&&window.tryLeave()}}
 function pickRun(cb){pickCh(c=>pickHeat(h=>pickAlly(a=>cb(h,a,c))))}
-function pickCh(cb){const pre=window.ADV_CH;window.ADV_CH=0;if(!M.clear1){cb(1);return}if(pre&&CH[pre]&&M['clear'+(pre-1)]){cb(pre);return}panel('어디로 출정할까?',[1,2,3,4].filter(c=>c===1||M['clear'+(c-1)]).map(c=>'<button class="btn2" data-c="'+c+'">'+CH[c].no+' '+CH[c].n+(M['clear'+c]?' ✓':'')+'<small>'+CH_D[c]+'</small></button>').join(''),b=>b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.c)}))}
+function pickCh(cb){const pre=window.ADV_CH;window.ADV_CH=0;if(!M.clear1){cb(1);return}if(pre&&CH[pre]&&M['clear'+(pre-1)]){cb(pre);return}panel('어디로 출정할까?',[1,2,3,4].filter(c=>c===1||M['clear'+(c-1)]).map(c=>'<button class="btn2" data-c="'+c+'">'+CH[c].no+' '+CH[c].n+(M['clear'+c]?' ✓':'')+'<small>'+CH_D[c]+'</small></button>').join('')+W_BTN,b=>{wBind(b);b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.c)})})}
 // 런 시작: 장 표지 → 지도. 2장은 첫 출정 안내와 브론의 보급 유물
 function beginRun(h,a,c){newRun(h,a,c);chapterTitle(()=>{showMap();if(S.forgeMsg)setTimeout(()=>toast(S.forgeMsg),300);
   if(chN()===1){if(!M.mapTut){M.mapTut=1;saveM();talk([['mochi',1,'여기가 탑의 1층! 위로 갈수록 강한 적이 나와.'],['mochi',0,'갈림길은 직접 골라. 🔥는 모닥불, 💰는 상점, ❓는 무슨 일이 생길지 몰라!'],['kai',3,'15층의 주인을 쓰러뜨리면 다음 장으로 간다. 가자, 모찌!']])}return}
@@ -244,7 +247,7 @@ function beginRun(h,a,c){newRun(h,a,c);chapterTitle(()=>{showMap();if(S.forgeMsg
   const L=S.ally==='sera'?[['sera',0,'여기가 바위 광산. 내가 자란 곳이야. 갱도는 내가 잘 알아.'],['sera',3,'…예전엔 광부들 노랫소리로 시끄러웠는데. 너무 조용해.']]:[['mochi',0,'바위 광산이야. 1장보다 적들이 훨씬 단단해!'],['kai',0,'세라가 말한 결정이 여기서 나온다고 했지.']];
   if(!M.mine2)L.push(['narr',0,'갱도 입구에 낡은 상자가 놓여 있다. 망치 문양이 찍힌 쪽지가 붙어 있다. "쓸 만한 거 챙겨 가라. — 브론"']);
   M.mine2=1;saveM();talk(L,()=>relicReward(()=>{}))})}
-function pickHeat(cb){const mx=M.maxHeat||0;if(!mx){cb(0);return}panel('위험도 선택',HEAT.slice(0,mx+1).map((h,i)=>'<button class="btn2" data-h="'+i+'">'+esc(h)+'</button>').join('')+'<div class="tip2">클리어할 때마다 한 단계씩 열려요</div>',b=>b.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.h)}))}
+function pickHeat(cb){const mx=M.maxHeat||0;if(!mx){cb(0);return}panel('위험도 선택',HEAT.slice(0,mx+1).map((h,i)=>'<button class="btn2" data-h="'+i+'">'+esc(h)+'</button>').join('')+'<div class="tip2">클리어할 때마다 한 단계씩 열려요</div>'+W_BTN,b=>{wBind(b);b.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{closePanel();cb(+el.dataset.h)})})}
 function genMap(){
   const F=[];let id=0;
   for(let f=1;f<=15;f++){

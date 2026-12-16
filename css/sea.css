@@ -51,7 +51,7 @@
 #scrSea .cc .sz{font:400 15px GB,G;color:#c05020}
 #scrSea .cc .new{position:absolute;right:10px;top:10px;background:#ff3b5c;color:#fff;font:400 11px GB,G;padding:2px 7px;border-radius:6px}
 #scrSea .cart{height:110px;display:flex;align-items:center;justify-content:center;background:radial-gradient(#bfe6ff,#5aa8e8);border-radius:10px;border:2px solid #1a1220}
-#scrSea .cart img,#scrSea .cart canvas{max-width:80%;max-height:90px;image-rendering:pixelated;min-width:60%}
+#scrSea .cart canvas{max-width:80%;max-height:90px;image-rendering:pixelated;min-width:60%}#scrSea .cart img{height:88px;max-width:82%;object-fit:contain;image-rendering:pixelated}
 #scrSea .cc .sb{flex:none;padding:10px;font-size:16px}
 #scrSea .cc .sb.big{background:linear-gradient(180deg,#5ad07a,#2a9a4a)}
 #scrSea .letter{background:#fffaf0;border:2px dashed #c8a070;border-radius:8px;padding:8px;text-align:left;font:400 13px G;line-height:1.6}

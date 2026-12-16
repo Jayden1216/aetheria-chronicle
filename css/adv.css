@@ -111,7 +111,8 @@
 #scrAdv .hand .card,#scrAdv .cgrid .card{height:auto;overflow:hidden}#scrAdv .card b,#scrAdv .card small{flex:none}#scrAdv .nar,#scrAdv .bub{word-break:keep-all}
 #scrAdv .cgrid.list .card{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto 1fr;text-align:left;column-gap:8px}
 #scrAdv .cgrid.list .card .art{grid-row:1/4;align-self:center}
-#scrAdv .restpic{display:flex;justify-content:center;align-items:flex-end;gap:6px}#scrAdv .restpic img{height:110px;image-rendering:pixelated}
+#scrAdv .restpic{display:flex;justify-content:center;align-items:flex-end;gap:6px}#scrAdv .restpic img{height:110px;image-rendering:pixelated}#scrAdv .restpic img+img{height:58px;margin-left:-6px}
+#scrAdv .btn2.wback{text-align:center;min-height:34px;padding:6px 10px;background:none;border-color:#fff5;color:#c8d0ff;margin-top:2px}
 #scrAdv .page{background:#f3ead2!important;background-image:none!important}
 #scrAdv .pn{background:#16121a}
 #scrAdv .pn .in{inset:3px}
