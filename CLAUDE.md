@@ -114,3 +114,9 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 
 ## 디버그 팁
 테스트용으로 IIFE 내부 함수를 꺼내려면 임시 사본에서 `window.CARTS.adv={` 앞에 `window.__A={newRun,startBattle,mkFoe,renderB,talk};`를 넣고 `go`를 `window.__go`로 노출해 Playwright로 화면을 찍었다. 본 파일에는 넣지 않는다.
+
+## 쇠 먹는 밤 (별도 게임, `soe/`)
+- 이 저장소에 함께 올린 별개 게임. 배포 주소: https://jayden1216.github.io/aetheria-chronicle/soe/
+- `soe/index.html` 한 파일에 그림·글꼴·코드가 모두 들어 있다. 원본 작업물은 claude.ai 프로젝트 "게임 만들기"에서 관리하고, 여기에는 묶은 결과만 올린다. 이 파일을 직접 고치지 말고 다시 묶어서 덮어쓴다.
+- 에테리아 연대기의 localStorage 키(`aeth_*`)와 겹치지 않는다. 쇠 먹는 밤은 `soe_pid`와 자체 저장 키를 쓴다.
+- 플레이테스트 기록은 같은 Supabase 프로젝트의 `soe_events`(insert만 허용)에 쌓인다. GitHub Pages에서만 보내고 `?track=0`이면 끈다. 요약 뷰 `soe_session_summary`·`soe_player_summary`·`soe_dropoff`, 분석 쿼리 `supabase/soe_playtest_queries.sql`.
