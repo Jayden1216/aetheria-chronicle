@@ -314,7 +314,7 @@ const LIGHTS=[[51.94, 167.1], [76.13, 174.52], [132.26, 167.74], [64.19, 193.87]
 function snow(t,n=40,c='#dfe6f2'){g.fillStyle=c;for(let i=0;i<n;i++){g.beginPath();g.arc((i*47+t*(4+i%5)*3+Math.sin(t+i)*4)%190-5,(i*83+t*(14+i%7*3))%H,.45+(i%3)*.3,0,7);g.fill()}}
 function bgTall(n,z,py,ox=0){const s=Math.max(1,H/320)*z;g.save();g.translate(W/2+ox,0);g.scale(s,s);D(n,-90,-py*(320-H/s));g.restore()}
 // 도입 영상(수묵 애니메이션, 힉스필드). 못 틀면 그림으로 그린 예전 도입(introOld)으로 넘어간다
-const IV_SRC='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/10188d58-cb3b-4a14-b2f3-495f65aa5aea.mp4',IV_POS='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/fe2397cc-1f5e-434b-95e6-26dd4ea0406b.jpg';
+const IV_SRC='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/57533ec5-ff21-4bff-b3c5-835a04700f5d.mp4',IV_POS='https://d2ol7oe51mr4n9.cloudfront.net/user_37sMuoP3AAiL4PJL1KPWSXkUZ0Z/fe2397cc-1f5e-434b-95e6-26dd4ea0406b.jpg';
 let ivEl=null;
 function ivPrep(){if(ivEl)return ivEl;const v=document.createElement('video');v.id='iv';v.className='hide';v.preload='auto';v.poster=IV_POS;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.src=IV_SRC;$('app').append(v);return ivEl=v}
 async function intro(){TR.scr('intro');TR.step('intro_start');const v=ivPrep();amb(null);$('veil').style.opacity=1;cap('');
