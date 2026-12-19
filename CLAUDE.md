@@ -122,5 +122,6 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 추가 그림 `XIMG`(비밀의 문 `sdoor`, 서린 등장 레이어 `sr_bg`·`sr_l`·`sr_r`)도 Higgsfield CDN에서 따로 받는다(`ximg()`, 부팅을 막지 않음). 못 받으면 문은 예전 사각형 그림, 서린 등장은 `cutSeorinOld()`로 돌아간다. CDN 그림은 CORS 헤더가 없어 `crossOrigin`을 붙이면 안 되고, 메인 캔버스에서 `getImageData`를 쓰면 안 된다(오염됨).
 - 비밀의 문은 화덕 위 다락문 자리(`DOOR`, 대장간 그림 왼쪽 위)다. 망치질 탭 뒤 1.2초 안에 문을 눌러도 열리지 않고, 문 영역 탭은 망치질로 치지 않는다.
 - 서린 등장(`cutSeorin`)은 같은 구도로 만든 두 장(문 닫힌 그림·문 없이 눈보라 속 서린이 선 그림)에서 문짝만 잘라 `leaf()`로 원근 회전시킨다. 문짝 위치는 `SRL`(180×320 그림 기준 단위).
+- 소모품 참숯(`char`, 망치질 전 검의 처음 가치 ×2)과 땜쇠(`ttam`, 검이 부러지면 확인 창을 띄워 부러지기 전으로 되돌림, 손으로 누르는 버튼은 없음)의 아이콘 `IMG.ic_char`·`IMG.ic_ttam`도 Higgsfield CDN 주소다. 서린의 눈·엿보기로 본 패로 친 망치질 뒤에는 0.5초 동안 입력을 막는다(빠른 두 번째 탭이 무작위 패를 뽑아 '본 것과 다르다'고 느끼는 문제).
 - 에테리아 연대기의 localStorage 키(`aeth_*`)와 겹치지 않는다. 쇠 먹는 밤은 `soe_pid`와 자체 저장 키를 쓴다.
 - 플레이테스트 기록은 같은 Supabase 프로젝트의 `soe_events`(insert만 허용)에 쌓인다. GitHub Pages에서만 보내고 `?track=0`이면 끈다. 요약 뷰 `soe_session_summary`·`soe_player_summary`·`soe_dropoff`, 분석 쿼리 `supabase/soe_playtest_queries.sql`.
