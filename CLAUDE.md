@@ -119,5 +119,8 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 이 저장소에 함께 올린 별개 게임. 배포 주소: https://jayden1216.github.io/aetheria-chronicle/soe/
 - `soe/index.html` 한 파일에 그림·글꼴·코드가 모두 들어 있다. 원본 작업물은 claude.ai 프로젝트 "게임 만들기"에서 관리하고, 여기에는 묶은 결과만 올린다. 이 파일을 직접 고치지 말고 다시 묶어서 덮어쓴다.
 - 도입은 수묵 애니메이션 영상이다(`intro()`, 45초, 540×960, 약 3.6MB, 자막·음악 포함). 영상은 Higgsfield CDN 주소(`IV_SRC`·`IV_POS`)에서 불러오고, 시작 화면(gate)이 뜰 때 미리 받는다. 재생이 막히면 소리를 끄고 다시 시도하고, 그래도 안 되면 예전 그림 도입(`introOld()`)으로 넘어간다. 10초 동안 멈춰 있으면 첫 화면으로 넘어간다. 플레이테스트 단계값 `intro_video`·`intro_skip`·`intro_fallback`·`intro_stall`.
+- 추가 그림 `XIMG`(비밀의 문 `sdoor`, 서린 등장 레이어 `sr_bg`·`sr_l`·`sr_r`)도 Higgsfield CDN에서 따로 받는다(`ximg()`, 부팅을 막지 않음). 못 받으면 문은 예전 사각형 그림, 서린 등장은 `cutSeorinOld()`로 돌아간다. CDN 그림은 CORS 헤더가 없어 `crossOrigin`을 붙이면 안 되고, 메인 캔버스에서 `getImageData`를 쓰면 안 된다(오염됨).
+- 비밀의 문은 화덕 위 다락문 자리(`DOOR`, 대장간 그림 왼쪽 위)다. 망치질 탭 뒤 1.2초 안에 문을 눌러도 열리지 않고, 문 영역 탭은 망치질로 치지 않는다.
+- 서린 등장(`cutSeorin`)은 같은 구도로 만든 두 장(문 닫힌 그림·문 없이 눈보라 속 서린이 선 그림)에서 문짝만 잘라 `leaf()`로 원근 회전시킨다. 문짝 위치는 `SRL`(180×320 그림 기준 단위).
 - 에테리아 연대기의 localStorage 키(`aeth_*`)와 겹치지 않는다. 쇠 먹는 밤은 `soe_pid`와 자체 저장 키를 쓴다.
 - 플레이테스트 기록은 같은 Supabase 프로젝트의 `soe_events`(insert만 허용)에 쌓인다. GitHub Pages에서만 보내고 `?track=0`이면 끈다. 요약 뷰 `soe_session_summary`·`soe_player_summary`·`soe_dropoff`, 분석 쿼리 `supabase/soe_playtest_queries.sql`.
