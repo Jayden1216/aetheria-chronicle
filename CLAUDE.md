@@ -118,5 +118,6 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 ## 쇠 먹는 밤 (별도 게임, `soe/`)
 - 이 저장소에 함께 올린 별개 게임. 배포 주소: https://jayden1216.github.io/aetheria-chronicle/soe/
 - `soe/index.html` 한 파일에 그림·글꼴·코드가 모두 들어 있다. 원본 작업물은 claude.ai 프로젝트 "게임 만들기"에서 관리하고, 여기에는 묶은 결과만 올린다. 이 파일을 직접 고치지 말고 다시 묶어서 덮어쓴다.
+- 도입은 수묵 애니메이션 영상이다(`intro()`, 45초, 540×960, 약 3.6MB, 자막·음악 포함). 영상은 Higgsfield CDN 주소(`IV_SRC`·`IV_POS`)에서 불러오고, 시작 화면(gate)이 뜰 때 미리 받는다. 재생이 막히면 소리를 끄고 다시 시도하고, 그래도 안 되면 예전 그림 도입(`introOld()`)으로 넘어간다. 10초 동안 멈춰 있으면 첫 화면으로 넘어간다. 플레이테스트 단계값 `intro_video`·`intro_skip`·`intro_fallback`·`intro_stall`.
 - 에테리아 연대기의 localStorage 키(`aeth_*`)와 겹치지 않는다. 쇠 먹는 밤은 `soe_pid`와 자체 저장 키를 쓴다.
 - 플레이테스트 기록은 같은 Supabase 프로젝트의 `soe_events`(insert만 허용)에 쌓인다. GitHub Pages에서만 보내고 `?track=0`이면 끈다. 요약 뷰 `soe_session_summary`·`soe_player_summary`·`soe_dropoff`, 분석 쿼리 `supabase/soe_playtest_queries.sql`.
