@@ -1,0 +1,19 @@
+{
+  "name": "soe-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "쇠 먹는 밤 안드로이드 앱 (Capacitor). 웹 파일은 build-www.mjs가 ../soe/index.html로 만든다.",
+  "scripts": {
+    "www": "node build-www.mjs",
+    "sync": "node build-www.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.1.2",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capgo/native-purchases": "9.0.1",
+    "@webview-native-ui/engine": "1.2.3"
+  },
+  "devDependencies": { "esbuild": "0.27.2" }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.jayden1216.soe",
+  "appName": "쇠 먹는 밤",
+  "webDir": "www",
+  "backgroundColor": "#16120e",
+  "android": { "backgroundColor": "#16120e", "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

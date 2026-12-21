@@ -127,3 +127,4 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 소모품 참숯(`char`, 망치질 전 검의 처음 가치 ×2)과 땜쇠(`ttam`, 검이 부러지면 확인 창을 띄워 부러지기 전으로 되돌림, 손으로 누르는 버튼은 없음)의 아이콘 `IMG.ic_char`·`IMG.ic_ttam`도 Higgsfield CDN 주소다. 서린의 눈·엿보기로 본 패로 친 망치질 뒤에는 0.5초 동안 입력을 막는다(빠른 두 번째 탭이 무작위 패를 뽑아 '본 것과 다르다'고 느끼는 문제).
 - 에테리아 연대기의 localStorage 키(`aeth_*`)와 겹치지 않는다. 쇠 먹는 밤은 `soe_pid`와 자체 저장 키를 쓴다.
 - 플레이테스트 기록은 같은 Supabase 프로젝트의 `soe_events`(insert만 허용)에 쌓인다. GitHub Pages에서만 보내고 `?track=0`이면 끈다. 요약 뷰 `soe_session_summary`·`soe_player_summary`·`soe_dropoff`, 분석 쿼리 `supabase/soe_playtest_queries.sql`.
+- 안드로이드 앱은 `app-soe/`(에테리아 앱 `app/`과 별개). 웹 파일은 고치지 않고 `app-soe/build-www.mjs`가 빌드할 때 보상형 광고·광고 제거 결제 코드를 끼워 넣는다. `soe/index.html`을 새로 묶은 뒤에는 `cd app-soe && npm ci && MEDIA=skip npm run www`로 끼워 넣을 자리가 그대로인지 확인한다. 자세한 내용은 `app-soe/README.md`.
