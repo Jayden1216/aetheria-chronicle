@@ -157,6 +157,7 @@ const MON = window.MON = {
     if (slot === 'shard') a.shard = run.day; else a[slot]++;
     step('ad_reward', { slot, owned }); return true;
   },
+  status: () => ({ native, owned, price, canAds, ready }),
   snap(run) { snap = JSON.stringify(run); },
   // 이번 주를 시작한 때로 되돌린 판. 쓴 횟수는 그대로 이어진다
   rewind(run) { const r = JSON.parse(snap); r.ad = { ...adOf(run) }; return r; },

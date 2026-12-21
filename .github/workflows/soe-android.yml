@@ -50,3 +50,28 @@ jobs:
         with: { name: soe-apk-test, path: 'app-soe/android/app/build/outputs/apk/debug/*.apk' }
       - uses: actions/upload-artifact@v4
         with: { name: 'soe-aab-${{ env.ADKIND }}', path: 'app-soe/android/app/build/outputs/bundle/release/*.aab' }
+  # 가상 기기에 테스트용 APK를 깔아 게임과 테스트 광고가 뜨는지 본다
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: soe-apk-test, path: apk }
+      - name: 가상 기기 켜고 검사
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          IMG="system-images;android-35;google_apis_playstore;x86_64"
+          (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "$IMG" emulator platform-tools >/dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          node app-soe/smoke.mjs apk/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: soe-smoke-shots, path: 'shots/*' }
