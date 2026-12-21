@@ -38,9 +38,22 @@ if (st.ready) {
   ev("window.__r='wait';MON.take('ad','shard',{day:5}).then(v=>window.__r=v);1"); await sleep(9000); shot('4_ad');
   const top2 = adb('shell', 'dumpsys', 'activity', 'activities').toString().match(/(topResumedActivity|ResumedActivity)[^\n]*/)?.[0] || '';
   check('광고 화면 열림', /ads?\b|Ad[A-Z]\w*Activity/i.test(top2.replace(PKG, '')) , top2);
-  await sleep(30000);
-  adb('shell', 'input', 'keyevent', 'BACK'); await sleep(3000); shot('5_after_ad');
-  note('notice', '광고 닫은 뒤 보상 결과: ' + await ev('String(window.__r)'));
+  const inAd = () => /AdActivity/.test(adb('shell', 'dumpsys', 'activity', 'activities').toString().match(/topResumedActivity[^\n]*/)?.[0] || '');
+  await sleep(35000); shot('5_ad_end');
+  const [w, h] = adb('shell', 'wm', 'size').toString().match(/(\d+)x(\d+)/).slice(1).map(Number); let how = '';
+  for (let i = 0; i < 6 && inAd(); i++) {
+    let xy = null; try {
+      adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); const x = adb('shell', 'cat', '/sdcard/u.xml').toString();
+      const n = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]); const c = n.find(t => /(text|content-desc)="[^"]*(close|닫기)[^"]*"/i.test(t));
+      if (i === 0) note('notice', '광고 화면 요소: ' + n.map(t => (t.match(/(?:text|content-desc)="([^"]+)"/) || [])[1]).filter(Boolean).join(' | '));
+      if (c) { const b = c.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); xy = [(b[0] + b[2]) >> 1, (b[1] + b[3]) >> 1]; how += ' 닫기버튼'; }
+    } catch (e) {}
+    if (!xy) { xy = i % 2 ? [Math.round(w * .07), Math.round(h * .05)] : [Math.round(w * .93), Math.round(h * .05)]; how += ' 모서리'; }
+    adb('shell', 'input', 'tap', ...xy.map(String)); await sleep(3500);
+  }
+  shot('6_after_ad');
+  check('광고 닫힘', !inAd(), how); const r = await ev('String(window.__r)');
+  check('광고 끝까지 본 뒤 보상', r === 'true', `결과 ${r}, 다음 광고 ` + await ev('JSON.stringify(MON.status())'));
 }
 const crash = adb('logcat', '-d', '-b', 'crash').toString().includes(PKG); check('앱 충돌 없음', !crash, crash ? adb('logcat', '-d', '-b', 'crash').toString().slice(0, 700) : '');
 process.exit(fail ? 1 : 0);
