@@ -10,6 +10,7 @@ const shot = n => writeFileSync(`shots/${n}.png`, adb('exec-out', 'screencap', '
 let fail = 0; const check = (n, ok, d = '') => { note(ok ? 'notice' : 'error', `${ok ? '통과' : '실패'} ${n} ${d}`); if (!ok) fail++; };
 
 adb('install', '-r', process.argv[2]); adb('logcat', '-c');
+adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); // 전체 화면 안내가 광고를 덮지 않게
 adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`);
 let page = null;
 for (let i = 0; i < 45 && !page; i++) {
@@ -44,8 +45,8 @@ if (st.ready) {
   for (let i = 0; i < 6 && inAd(); i++) {
     let xy = null; try {
       adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); const x = adb('shell', 'cat', '/sdcard/u.xml').toString();
-      const n = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]); const c = n.find(t => /(text|content-desc)="[^"]*(close|닫기)[^"]*"/i.test(t));
-      if (i === 0) note('notice', '광고 화면 요소: ' + n.map(t => (t.match(/(?:text|content-desc)="([^"]+)"/) || [])[1]).filter(Boolean).join(' | '));
+      const n = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]); const c = n.find(t => /(text|content-desc)="[^"]*(close|닫기|got it)[^"]*"/i.test(t));
+      if (i < 3) note('notice', '광고 화면 요소: ' + n.map(t => (t.match(/(?:text|content-desc)="([^"]+)"/) || [])[1]).filter(Boolean).join(' | '));
       if (c) { const b = c.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); xy = [(b[0] + b[2]) >> 1, (b[1] + b[3]) >> 1]; how += ' 닫기버튼'; }
     } catch (e) {}
     if (!xy) { xy = i % 2 ? [Math.round(w * .07), Math.round(h * .05)] : [Math.round(w * .93), Math.round(h * .05)]; how += ' 모서리'; }
