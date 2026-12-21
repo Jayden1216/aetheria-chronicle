@@ -61,17 +61,21 @@ jobs:
         with: { node-version: 24 }
       - uses: actions/download-artifact@v4
         with: { name: soe-apk-test, path: apk }
-      - name: 가상 기기 켜고 검사
+      - name: 가상 기기 가속 켜기
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          IMG="system-images;android-35;google_apis_playstore;x86_64"
-          (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "$IMG" emulator platform-tools >/dev/null
-          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
-          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
-          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          node app-soe/smoke.mjs apk/*.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: 가상 기기 켜고 검사
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: false
+          script: node app-soe/smoke.mjs apk/*.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: soe-smoke-shots, path: 'shots/*' }
