@@ -25,7 +25,7 @@ GitHub Actions `soe android app`이 `app-soe/**`가 바뀌거나 직접 실행�
 - `soe-aab-real-ads` / `soe-aab-test-ads`: 스토어용. 정식 출시에는 `real-ads`만 쓴다
 
 저장소 Settings › Secrets and variables › Actions
-- Variables: `SOE_ADMOB_APP_ID`, `SOE_ADMOB_REWARD_ID`
+- 광고 ID는 `soe-android.yml`에 적혀 있다(앱에 그대로 들어가는 공개 값). 바꾸려면 Variables `SOE_ADMOB_APP_ID`, `SOE_ADMOB_REWARD_ID`를 넣는다
 - Secrets: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (만드는 법은 `app/README.md`)
 
 **자기 앱의 실제 광고를 직접 누르면 AdMob 계정이 정지될 수 있다.** 시험할 때는 `soe-apk-test`를 쓰거나 AdMob에 테스트 기기를 등록한다.
@@ -35,4 +35,4 @@ GitHub Actions `soe android app`이 `app-soe/**`가 바뀌거나 직접 실행�
 - 데이터 보안: 앱 활동, 기기 ID, 대략적인 위치(AdMob이 IP로 추정), 진단 정보. 광고 관련 항목은 구글과 '공유'로 표시. 구글의 AdMob 데이터 공개 안내와 대조해 최종 입력한다
 - 등급 설문: 공포 분위기, 불타는 마을, 목욕 장면(뒷모습·어깨 위)을 사실대로 적는다
 - 타깃 연령: 13세 이상
-- 개인정보처리방침: https://jayden1216.github.io/aetheria-chronicle/soe/privacy.html (`__CONTACT_EMAIL__`을 먼저 바꾼다)
+- 개인정보처리방침: https://jayden1216.github.io/aetheria-chronicle/soe/privacy.html

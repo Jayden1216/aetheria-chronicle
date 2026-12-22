@@ -1,6 +1,6 @@
 # 쇠 먹는 밤 안드로이드 앱 빌드.
 # - soe-apk-test: 휴대폰에 바로 깔아 보는 테스트용 APK. 광고는 항상 구글 테스트 광고
-# - soe-aab-*: 스토어에 올리는 AAB. 아래 변수가 있으면 실제 광고(real-ads), 없으면 테스트 광고(test-ads)
+# - soe-aab-*: 스토어에 올리는 AAB. 실제 광고(real-ads). 광고 ID는 아래 기본값이고, 저장소 변수를 넣으면 그 값이 우선한다
 # Variables(비밀 아님): SOE_ADMOB_APP_ID(ca-app-pub-…~…), SOE_ADMOB_REWARD_ID(ca-app-pub-…/…)
 # Secrets(에테리아와 같은 업로드 키): ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 name: soe android app
@@ -36,8 +36,8 @@ jobs:
         working-directory: app-soe
         env:
           VERSION_CODE: ${{ github.run_number }}
-          ADMOB_APP_ID: ${{ vars.SOE_ADMOB_APP_ID }}
-          ADMOB_REWARD_ID: ${{ vars.SOE_ADMOB_REWARD_ID }}
+          ADMOB_APP_ID: ${{ vars.SOE_ADMOB_APP_ID || 'ca-app-pub-5015057260330065~9756322971' }}
+          ADMOB_REWARD_ID: ${{ vars.SOE_ADMOB_REWARD_ID || 'ca-app-pub-5015057260330065/7245855498' }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
