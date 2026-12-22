@@ -7,6 +7,7 @@ name: soe android app
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['app-soe/**', '.github/workflows/soe-android.yml']
 permissions:
   contents: read
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: app-soe/package-lock.json }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle }
       - name: 테스트 광고로 웹 파일 만들기
         working-directory: app-soe
         run: npm ci && npm run sync && chmod +x android/gradlew
@@ -27,7 +28,8 @@ jobs:
         env: { VERSION_CODE: '${{ github.run_number }}' }
         run: |
           export VERSION_NAME=$(node -p "require('../package.json').version")
-          ./gradlew --no-daemon assembleDebug
+          # 라이브러리 서버가 잠깐 거절(429)할 때를 대비해 다시 시도한다
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && exit 0; sleep $((i*45)); done; exit 1
       - name: 업로드 키 풀기
         env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
         if: env.KS != ''
