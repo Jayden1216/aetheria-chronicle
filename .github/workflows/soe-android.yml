@@ -2,7 +2,7 @@
 # - soe-apk-test: 휴대폰에 바로 깔아 보는 테스트용 APK. 광고는 항상 구글 테스트 광고
 # - soe-aab-*: 스토어에 올리는 AAB. 실제 광고(real-ads). 광고 ID는 아래 기본값이고, 저장소 변수를 넣으면 그 값이 우선한다
 # Variables(비밀 아님): SOE_ADMOB_APP_ID(ca-app-pub-…~…), SOE_ADMOB_REWARD_ID(ca-app-pub-…/…)
-# Secrets(에테리아와 같은 업로드 키): ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Secrets(쇠 먹는 밤 전용 업로드 키): SOE_KEYSTORE_B64, SOE_KEYSTORE_PASSWORD, SOE_KEY_ALIAS, SOE_KEY_PASSWORD
 name: soe android app
 on:
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
           # 라이브러리 서버가 잠깐 거절(429)할 때를 대비해 다시 시도한다
           for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && exit 0; sleep $((i*45)); done; exit 1
       - name: 업로드 키 풀기
-        env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
+        env: { KS: '${{ secrets.SOE_KEYSTORE_B64 }}' }
         if: env.KS != ''
         run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - name: 스토어용 AAB
@@ -40,9 +40,9 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           ADMOB_APP_ID: ${{ vars.SOE_ADMOB_APP_ID || 'ca-app-pub-5015057260330065~9756322971' }}
           ADMOB_REWARD_ID: ${{ vars.SOE_ADMOB_REWARD_ID || 'ca-app-pub-5015057260330065/7245855498' }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.SOE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SOE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SOE_KEY_PASSWORD }}
         run: |
           if [ -n "$ADMOB_APP_ID" ] && [ -n "$ADMOB_REWARD_ID" ]; then export ADS=real; echo "ADKIND=real-ads" >> "$GITHUB_ENV"; else echo "ADKIND=test-ads" >> "$GITHUB_ENV"; echo "::warning::AdMob ID가 없어 테스트 광고로 AAB를 만듭니다. 정식 출시에는 쓰지 마세요."; fi
           [ -n "$KEYSTORE_FILE" ] || echo "::warning::업로드 키가 없어 서명되지 않은 AAB입니다. 스토어에 올릴 수 없습니다."

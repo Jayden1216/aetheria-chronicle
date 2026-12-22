@@ -26,7 +26,30 @@ GitHub Actions `soe android app`이 `app-soe/**`가 바뀌거나 직접 실행�
 
 저장소 Settings › Secrets and variables › Actions
 - 광고 ID는 `soe-android.yml`에 적혀 있다(앱에 그대로 들어가는 공개 값). 바꾸려면 Variables `SOE_ADMOB_APP_ID`, `SOE_ADMOB_REWARD_ID`를 넣는다
-- Secrets: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (만드는 법은 `app/README.md`)
+- Secrets(쇠 먹는 밤 전용): `SOE_KEYSTORE_B64`, `SOE_KEYSTORE_PASSWORD`, `SOE_KEY_ALIAS`, `SOE_KEY_PASSWORD`
+
+### 업로드 키 만들기 (한 번만)
+Java가 깔린 컴퓨터의 터미널에서 실행한다. 비밀번호는 직접 정한다. 이름·조직을 묻는 칸은 비워도 된다.
+```
+keytool -genkeypair -v -keystore soe-upload.jks -alias soe -keyalg RSA -keysize 2048 -validity 10000
+```
+키 파일을 글자로 바꾼다.
+```
+# 윈도우(PowerShell)
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\soe-upload.jks")) | Set-Content soe-upload.txt
+# 맥
+base64 -i soe-upload.jks -o soe-upload.txt
+```
+https://github.com/Jayden1216/aetheria-chronicle/settings/secrets/actions 에서 New repository secret으로 네 개를 넣는다.
+
+| 이름 | 값 |
+|---|---|
+| `SOE_KEYSTORE_B64` | soe-upload.txt 안의 글자 전부 |
+| `SOE_KEYSTORE_PASSWORD` | 정한 비밀번호 |
+| `SOE_KEY_ALIAS` | `soe` |
+| `SOE_KEY_PASSWORD` | 정한 비밀번호(위와 같음) |
+
+`soe-upload.jks`와 비밀번호는 저장소에 올리지 말고 따로 백업한다.
 
 **자기 앱의 실제 광고를 직접 누르면 AdMob 계정이 정지될 수 있다.** 시험할 때는 `soe-apk-test`를 쓰거나 AdMob에 테스트 기기를 등록한다.
 
