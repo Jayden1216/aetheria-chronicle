@@ -14,7 +14,7 @@ function pluck(f,v=.2,d=0,len=1.1){if(!ac||!sound)return;const t=ac.currentTime+
   l.type='lowpass';l.frequency.setValueAtTime(f*6,t);l.frequency.exponentialRampToValueAtTime(f*1.2,t+.35);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(l);o2.connect(l);l.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+len);o2.stop(t+len)}
-const sfx={pick:()=>pluck(SC[4],.1,0,.4),link:n=>{const i=Math.min(n,6);pluck(SC[i+1],.2);pluck(SC[i+3],.17,.09)},no:()=>{pluck(147,.16,0,.3);pluck(139,.14,.07,.3)},mix:()=>[0,1,2,3,4].forEach(i=>pluck(SC[8-i],.09,i*.05,.4)),win:()=>[0,2,3,5,7,9].forEach((s,i)=>pluck(SC[s],.2,i*.13,1.6)),lose:()=>[5,3,1,0].forEach((s,i)=>pluck(SC[s]/2,.2,i*.22,1.4)),knot:()=>{pluck(110,.24,0,.5);pluck(116,.2,.05,.5)}};
+const sfx={pick:()=>pluck(SC[4],.1,0,.4),link:n=>{const i=Math.min(n,6);pluck(SC[i+1],.2);pluck(SC[i+3],.17,.09)},no:()=>{pluck(147,.16,0,.3);pluck(139,.14,.07,.3)},mix:()=>[0,1,2,3,4].forEach(i=>pluck(SC[8-i],.09,i*.05,.4)),win:()=>[0,2,3,5,7,9].forEach((s,i)=>pluck(SC[s],.2,i*.13,1.6)),lose:()=>[5,3,1,0].forEach((s,i)=>pluck(SC[s]/2,.2,i*.22,1.4))};
 setInterval(()=>{if(ac&&sound&&!document.hidden&&now()>amb){amb=now()+900+Math.random()*2200;pluck(SC[Math.random()*6|0]/2,.045,0,2.6)}},300);
 addEventListener('pointerdown',wake);
 function setSound(){$('bSound').textContent=sound?'소리 켜짐':'소리 꺼짐'}setSound();
@@ -66,7 +66,7 @@ function nextLine(){const l=talkQ.shift();if(!l){const f=talkEnd;talkEnd=null;$(
   $('who').textContent=({n:'',h:'달할멈',m:'나'})[l[0]]??l[0];$('say').textContent=l[1];$('face').style.visibility=l[0]==='h'?'visible':'hidden';if(l[0]==='h')$('face').src=A.uri(A.halmom($('talk').dataset.s));sfx.pick()}
 $('talk').onclick=nextLine;$('skip').onclick=e=>{e.stopPropagation();talkQ=[];nextLine()};
 
-const helpNodes=()=>[el('h2',{textContent:'놀이 방법'}),(()=>{const u=el('ul');for(const t of['같은 그림 두 조각을 차례로 누른다.','둘 사이를 실로 잇는다. 실은 빈 자리로만 지나가고 두 번까지 꺾인다. 보자기 바깥으로 돌아가도 된다.','이야기에서 금테 두른 두 조각은 사연 짝이다. 그림이 서로 달라도 둘끼리 잇는다. 달이 15초 늦게 진다.','4초 안에 이어서 이으면 달이 조금 늦게 진다. 겨루기에서는 세 번 이어 붙이면 상대 조각 네 개를 5초 동안 묶는다.','이을 수 있는 짝이 없으면 보자기가 저절로 섞인다.'])u.append(el('li',{textContent:t}));return u})()];
+const helpNodes=()=>[el('h2',{textContent:'놀이 방법'}),(()=>{const u=el('ul');for(const t of['같은 그림 두 조각을 차례로 누른다.','둘 사이를 실로 잇는다. 실은 빈 자리로만 지나가고 두 번까지 꺾인다. 보자기 바깥으로 돌아가도 된다.','이야기에서 금테 두른 두 조각은 사연 짝이다. 그림이 서로 달라도 둘끼리 잇는다. 달이 15초 늦게 진다.','이야기와 함께 잇기에서는 4초 안에 이어서 이으면 달이 조금 늦게 진다.','이을 수 있는 짝이 없으면 보자기가 저절로 섞인다.'])u.append(el('li',{textContent:t}));return u})()];
 $('bHelp').onclick=()=>sheet(helpNodes(),[['알겠다']]);
 
 function nights(){show('nights');$('nlist').replaceChildren(...Story.map((s,i)=>{const done=save.best[i]!=null,open=i===0||done||save.best[i-1]!=null;let pic=el('i',{textContent:i+1});
@@ -76,13 +76,18 @@ $('bStory').onclick=nights;
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return (t/60|0)+':'+String(t%60).padStart(2,'0')};
 
 // ---------- 놀이 ----------
-let G=null;
+let G=null,H=null,J=null;
 const seedNow=()=>(Math.random()*1e9|0)+1;
-function vsCfg(seed,mode){return{coop:mode==='coop',c:8,r:9,pics:A.pics,n:12,wind:[null,'down','left',null][seed%4]}}
-const windText={down:'아래로 부는 바람',left:'왼쪽으로 부는 바람'};
+// 친구와 하는 판의 크기. n은 그림 가짓수, t는 [겨루기, 함께 잇기] 제한 시간(초)
+const SIZES={s:{name:'소형',c:6,r:6,n:8,t:[120,150]},m:{name:'중형',c:8,r:8,n:12,t:[210,270]},l:{name:'대형',c:9,r:12,n:16,t:[360,450]}};
+let size=store.get('size','m');if(!SIZES[size])size='m';
+const vsCfg=(mode,z)=>({coop:mode==='coop',c:SIZES[z].c,r:SIZES[z].r,pics:A.pics,n:SIZES[z].n}),vsTime=(mode,z)=>SIZES[z].t[mode==='coop'?1:0];
+const pickMap=go=>sheet([el('h2',{textContent:'맵 고르기'})],[...Object.keys(SIZES).map(z=>[`${SIZES[z].name} ${SIZES[z].c*SIZES[z].r}장`,()=>{setSize(z);go()},z===size?'red':'']),['돌아가기',()=>finishSheet&&finishSheet()]]);
+let finishSheet=null;
+function setSize(z){size=z;store.set('size',z);for(const b of $('sizes').children)b.setAttribute('aria-pressed',b.dataset.z===z);if(H&&H.ph==='wait'){H.size=z;Net.set({h:{mode:H.mode,ph:'wait',size:z}})}}
 async function begin(o){
   closeSheet();$('talk').hidden=true;show('game');
-  const g=G={me:0,sel:[0,0],score:[0,0],log:[],n:0,fx:[],view:{},knots:[],streak:[0,0],last:[-1e9,-1e9],left:o.time,time:o.time,hints:3,mixes:2,turn:0,turnLeft:8,cursor:-1,seq:0,acts:[],used:0,paused:false,over:null,...o};
+  const g=G={me:0,sel:[0,0],score:[0,0],log:[],n:0,fx:[],view:{},streak:[0,0],last:[-1e9,-1e9],left:o.time,time:o.time,hints:3,mixes:2,turn:0,turnLeft:8,cursor:-1,seq:0,acts:[],used:0,paused:false,over:null,...o};
   g.B=E.make(g.seed,g.cfg);g.pic=null;g.t0=now();g.reveal=0;
   await ready;if(G!==g)return;
   layout();const s=g.pn??10;stitched(s,g.cfg.c,g.cfg.r,7).then(p=>g.pic=p);
@@ -91,12 +96,13 @@ async function begin(o){
 function startNight(i){const s=Story[i];const go=()=>begin({mode:'story',night:i,pn:i,seed:seedNow(),cfg:s,time:s.time,host:true});
   show('game');G=null;$('board').getContext('2d').clearRect(0,0,9999,9999);talk(s.a,s.show,go)}
 $('bBot').onclick=()=>sheet([el('h2',{textContent:'도깨비와 겨루기'}),el('p',{textContent:'너는 홍실, 도깨비는 청실이다.'})],[['느긋한 도깨비',()=>bot(6.5)],['재빠른 도깨비',()=>bot(4.2)],['신난 도깨비',()=>bot(2.8),'red'],['돌아가기']]);
-function bot(sp){const seed=seedNow();begin({mode:'duel',bot:sp,botAt:sp+2,seed,cfg:vsCfg(seed),time:240,host:true,names:['나','도깨비'],again:()=>bot(sp)})}
-function local(mode){const seed=seedNow();begin({mode,local:true,seed,cfg:vsCfg(seed,mode),time:mode==='coop'?300:420,host:true,names:NAME,again:()=>local(mode)})}
+function bot(sp){const seed=seedNow();begin({mode:'duel',bot:sp,botAt:sp+2,seed,cfg:vsCfg('duel','m'),time:240,host:true,names:['나','도깨비'],again:()=>bot(sp)})}
+function local(mode){const seed=seedNow();begin({mode,local:true,seed,cfg:vsCfg(mode,size),time:vsTime(mode,size)*(mode==='duel'?2:1),host:true,names:NAME,again:()=>local(mode)})}
+for(const z in SIZES){const s=SIZES[z];$('sizes').append(el('button',{className:'patch',onclick:()=>setSize(z)},el('b',{textContent:s.name}),el('small',{textContent:s.c*s.r+'장'})));$('sizes').lastChild.dataset.z=z}
 $('lDuel').onclick=()=>local('duel');$('lCoop').onclick=()=>local('coop');
 
 let geo={};
-function layout(){if(!G)return;const w=$('bwrap').clientWidth,h=$('bwrap').clientHeight,d=Math.min(devicePixelRatio||1,3),{c,r}=G.B;const s=Math.floor(Math.min((w-6)/(c+.72),(h-4)/(r+.72),64));const b=$('board');b.width=w*d;b.height=h*d;geo={d,s,x:(w-s*c)/2,y:(h-s*r)/2,w,h};const S=Math.round(s*d);if(S!==SS){SS=S;sprites={}}G.view={}}
+function layout(){if(!G)return;const w=$('bwrap').clientWidth,h=$('bwrap').clientHeight,d=Math.min(devicePixelRatio||1,3),{c,r}=G.B;const s=Math.floor(Math.min((w-6)/(c+.72),(h-4)/(r+.72),72));const b=$('board');b.width=w*d;b.height=h*d;geo={d,s,x:(w-s*c)/2,y:(h-s*r)/2,w,h};const S=Math.round(s*d);if(S!==SS){SS=S;sprites={}}G.view={}}
 addEventListener('resize',()=>{layout()});new ResizeObserver(layout).observe($('bwrap'));
 
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1700)};
@@ -112,13 +118,11 @@ function mate(){const g=G,id=g&&(g.sel[g.me]||(g.local&&g.sel[1-g.me])),o=id&&g.
   const n=g.B.t.filter(i=>{const q=i>0&&g.B.tiles[i];return q&&!q.veil&&!q.star&&q.k===o.k&&q.h===o.h}).length;
   $('mate').replaceChildren(im(o.h),el('span',{textContent:`${A.pairs[o.k][o.h]}, 보이는 것 ${n}장`}))}
 
-const knotted=(g,who,id)=>g.knots.some(k=>k.who===who&&k.until>now()&&k.ids.includes(id));
 function pick(id){const g=G;if(!g||g.over||g.paused||!id||id<0)return;const o=g.B.tiles[id];
   if(o.veil){toast('안개가 끼어 있다. 옆을 먼저 비우자');sfx.no();return}
   let who=g.me;
   if(g.mode==='coop'){if(g.local)who=o.o;else if(o.o!==who){toast(`이건 ${NAME[1-who]}이 잡을 조각이다`);sfx.no();return}}
   else if(g.mode==='duel'&&g.local)who=g.turn;
-  if(knotted(g,who,id)){toast('묶인 조각이다');sfx.no();return}
   if(g.mode==='coop'){g.sel[who]=g.sel[who]===id?0:id;sfx.pick();mate();tryCoop();pushNet();return}
   const s=g.sel[who];
   if(!s){g.sel[who]=id;sfx.pick()}
@@ -130,13 +134,12 @@ function blocked(a,b){toast('실이 두 번 안에 닿지 않는다');sfx.no();G
 function tryCoop(){const g=G,[a,b]=g.sel;if(!a||!b||g.over)return;if(!E.mates(g.B,a,b))return;if(!E.linkable(g.B,a,b)){const k=a+','+b;if(g.bk!==k){g.bk=k;blocked(a,b)}return}
   if(g.host){g.sel=[0,0];commit(['L',2,a,b]);mate()}}
 function act(who,a,b){const g=G;if(g.host)judge(who,a,b);else{g.acts.push([++g.seq,a,b]);g.acts=g.acts.slice(-6);pushNet()}}
-function judge(who,a,b){const g=G;if(!g||!g.host||g.over||knotted(g,who,a)||knotted(g,who,b)||!E.linkable(g.B,a,b))return false;
+function judge(who,a,b){const g=G;if(!g||!g.host||g.over||!E.linkable(g.B,a,b))return false;
   const t=now();g.streak[who]=t-g.last[who]<4000?g.streak[who]+1:1;g.last[who]=t;commit(['L',who,a,b]);
-  if(g.mode==='duel'&&!g.local&&g.streak[who]>=3&&!g.over){g.streak[who]=0;commit(['K',who,seedNow()])}
   if(g.local&&g.mode==='duel')nextTurn();return true}
 function nextTurn(){G.sel=[0,0];G.turn=1-G.turn;G.turnLeft=8;mate();hud()}
 function commit(e){const g=G;if(!g||g.over)return;g.log.push(e);play(e);
-  if(!g.over&&e[0]!=='K'&&E.left(g.B)&&!E.moves(g.B,1).length){if(e[0]==='S')return;g.wait=setTimeout(()=>{if(G===g&&!g.over&&!E.moves(g.B,1).length)commit(['S',seedNow()])},400)}
+  if(!g.over&&E.left(g.B)&&!E.moves(g.B,1).length){if(e[0]==='S')return;g.wait=setTimeout(()=>{if(G===g&&!g.over&&!E.moves(g.B,1).length)commit(['S',seedNow()])},400)}
   pushNet()}
 function play(e){const g=G,B=g.B;g.n++;
   if(e[0]==='L'){const ti=[B.tiles[e[2]],B.tiles[e[3]]],r=E.apply(B,e);if(!r)return;const who=e[1];
@@ -148,8 +151,7 @@ function play(e){const g=G,B=g.B;g.n++;
     if(ti[0].star&&ti[1].star&&g.mode==='story'){g.left=Math.min(g.time,g.left+15);toast('사연 짝을 이었다. 달이 멈칫한다')}
     if(!E.left(B)&&g.host)setTimeout(()=>{if(G===g)finish(g.mode==='duel'?verdict(g):'win')},0)}
   else if(e[0]==='S'){E.apply(B,e);sfx.mix();toast('보자기를 털어 섞었다');g.hint=null}
-  else if(e[0]==='X'){const r=E.apply(B,e);if(r){sfx.mix();toast('도깨비가 자리를 바꿨다');g.shake={ids:r.ids,t:now()}}}
-  else if(e[0]==='K'){const r=E.apply(B,e);g.knots.push({who:1-e[1],ids:r.ids,until:now()+5000});sfx.knot();if(e[1]!==g.me)toast('상대가 조각 넷을 묶었다');else toast('상대 조각 넷을 묶었다')}
+  else if(e[0]==='X'){const r=E.apply(B,e);if(r){sfx.mix();toast(g.cfg.gust?'바람이 자리를 바꿨다':'도깨비가 자리를 바꿨다');g.shake={ids:r.ids,t:now()}}}
   hud();mate()}
 const verdict=g=>g.score[0]===g.score[1]?'draw':g.score[0]>g.score[1]?'r':'b';
 
@@ -164,8 +166,8 @@ function finish(res){const g=G;if(!g||g.over)return;g.over=res;g.sel=[0,0];clear
   if(g.mode==='coop'){h=res==='win'?'다 이었다':'달이 졌다';p=res==='win'?`${mmss(g.used)} 만에 둘이 함께 이었다`:`짝 ${E.left(g.B)/2}쌍이 남았다`;res==='win'?sfx.win():sfx.lose()}
   else{const w=res==='r'?0:1;h=res==='draw'?'비겼다':g.local?`${NAME[w]}이 이겼다`:w===g.me?'이겼다':'졌다';p=`${g.names[0]} ${g.score[0]} : ${g.score[1]} ${g.names[1]}`;res==='draw'||g.local||w===g.me?sfx.win():sfx.lose()}
   g.rt=now();
-  const acts=g.net==='guest'?[['나가기',()=>{home()}]]:[['한 판 더',g.again,'red'],['나가기',home]];
-  setTimeout(()=>{if(G===g)sheet([el('h2',{textContent:h}),el('p',{textContent:p}),...(g.net==='guest'?[el('p',{textContent:'방장이 한 판 더 시작하면 바로 이어진다.'})]:[])],acts)},calm?300:1700)}
+  const acts=g.net==='guest'?[['나가기',()=>{home()}]]:[['한 판 더',g.again,'red'],...(g.bot?[]:[['맵 바꿔서 한 판 더',()=>pickMap(g.again)]]),['나가기',home]];
+  finishSheet=()=>{if(G===g)sheet([el('h2',{textContent:h}),el('p',{textContent:p}),...(g.net==='guest'?[el('p',{textContent:'방장이 한 판 더 시작하면 바로 이어진다.'})]:[])],acts)};setTimeout(finishSheet,calm?300:1700)}
 function picNode(i){const s=Story[i],c=cv(10,10);stitched(i,s.c,s.r,7).then(p=>{c.width=p.width;c.height=p.height;c.getContext('2d').drawImage(p,0,0)});return c}
 
 $('bHint').onclick=()=>{const g=G;if(!g||g.over||!g.hints)return;const m=E.moves(g.B);if(!m.length)return;g.hints--;const p=m[Math.random()*m.length|0];g.hint={ids:p,t:now()};sfx.pick();hud()};
@@ -199,7 +201,6 @@ function draw(t,dt){const g=G,b=$('board'),x=b.getContext('2d'),{d,s,w,h}=geo,B=
     const im=o.veil?fogSprite():sprite(o.k,o.h,g.mode==='coop'?(o.o?'#3f7ae0':'#e2362c'):null,o.star);
     x.drawImage(im,px+s*(1-z)/2,py+s*(1-z)/2,s*z,s*z);
     if(si>=0||hot(id)){x.strokeStyle=hot(id)&&si<0?'#ffe27a':COL[si];x.lineWidth=s*.085;rr(x,px+1,py+1,s-2,s-3,s*.1);x.stroke();x.strokeStyle='#fff';x.lineWidth=1.2;rr(x,px-1,py-1,s+2,s+1,s*.12);x.stroke()}
-    for(const n of g.knots)if(n.until>t&&n.ids.includes(id)){x.strokeStyle=COL[1-n.who];x.globalAlpha=n.who===g.me?1:.45;x.lineWidth=s*.1;x.lineCap='round';x.beginPath();x.moveTo(px+s*.1,py+s*.1);x.lineTo(px+s*.9,py+s*.9);x.moveTo(px+s*.9,py+s*.1);x.lineTo(px+s*.1,py+s*.9);x.stroke();x.globalAlpha=1}
   });
   if(g.hint&&t-g.hint.t<4500){const p=E.linkable(B,...g.hint.ids);if(p){x.save();x.globalAlpha=.75;x.setLineDash([2,s*.16]);x.lineCap='round';threadPath(x,p);x.strokeStyle='#ffe27a';x.lineWidth=s*.09;x.stroke();x.restore()}}
   g.fx=g.fx.filter(f=>t-f.t<240);
@@ -211,7 +212,7 @@ function step(dt){const g=G;if(!g||!g.B||g.over||g.paused||!$('talk').hidden)ret
   if(g.host){
     if(g.cfg.goblin&&(g.gob=(g.gob??g.cfg.goblin)-dt)<=0){g.gob=g.cfg.goblin;commit(['X',seedNow()])}
     if(g.local&&g.mode==='duel'&&(g.turnLeft-=dt)<=0)nextTurn();
-    if(g.bot){g.botAt-=dt;if(g.botAt<.7&&!g.bp){const m=E.moves(g.B).filter(p=>!p.some(i=>knotted(g,1,i)));if(m.length){g.bp=m[Math.random()*m.length|0];g.sel[1]=g.bp[0]}}
+    if(g.bot){g.botAt-=dt;if(g.botAt<.7&&!g.bp){const m=E.moves(g.B);if(m.length){g.bp=m[Math.random()*m.length|0];g.sel[1]=g.bp[0]}}
       if(g.botAt<=0){const p=g.bp;g.bp=null;g.sel[1]=0;if(p)judge(1,...p);g.botAt=g.bot*(.7+Math.random()*.6)}}
     if(!g.over&&g.left<=0&&E.left(g.B))finish(g.mode==='duel'?verdict(g):'lose')}
   g.left=Math.max(0,g.left)}
@@ -219,7 +220,7 @@ function frame(){const t=now(),dt=Math.min(.1,(t-lt)/1000);lt=t;if(G&&G.B&&!$('g
 requestAnimationFrame(frame);
 
 // ---------- 친구 연결 ----------
-let H=null,J=null; // H 내가 만든 방, J 내가 들어간 방
+setSize(size); // H 내가 만든 방, J 내가 들어간 방
 $('nick').value=store.get('nick','');$('nick').oninput=()=>{store.set('nick',$('nick').value.trim())};
 const nick=()=>($('nick').value.trim()||'손님').slice(0,10),clean=s=>(typeof s==='string'?s:'').slice(0,10)||'손님';
 function hosting(v){try{v?sessionStorage.setItem('cshs_host',JSON.stringify(v)):sessionStorage.removeItem('cshs_host')}catch(e){}}
@@ -231,22 +232,22 @@ const webMsg=()=>{const s=Net.state;if(s==='off')return '방을 만들면 초대
 $('bCopy').onclick=async()=>{const i=$('link');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}$('netmsg').textContent='링크를 복사했다. 친구에게 붙여넣자'};
 $('bShare').onclick=()=>navigator.share({title:'청실홍실',text:`${nick()}의 ${H?MODE[H.mode]:''} 방에서 기다리는 중`,url:$('link').value}).catch(()=>{});
 const MODE={duel:'겨루기',coop:'함께 잇기'};
-function openRoom(mode,code){J=null;if(Net.web){code=code||Net.newCode();Net.open(code);hosting({code,mode});history.replaceState(null,'','?r='+code)}H={mode,ph:'wait',gid:0,guest:null};Net.set({n:nick(),jo:null,h:{mode,ph:'wait'}});lobby()}
+function openRoom(mode,code){J=null;if(Net.web){code=code||Net.newCode();Net.open(code);hosting({code,mode});history.replaceState(null,'','?r='+code)}H={mode,ph:'wait',gid:0,guest:null};Net.set({n:nick(),jo:null,h:{mode,ph:'wait',size}});lobby()}
 $('hDuel').onclick=()=>openRoom('duel');$('hCoop').onclick=()=>openRoom('coop');
-function lobby(){const on=Net.ready;$('hDuel').disabled=$('hCoop').disabled=!on||!!H||!!(Net.web&&Net.code);$('toweb').hidden=Net.web;$('hDuel').parentNode.hidden=Net.web&&!!Net.code;$('invite').hidden=!(Net.web&&H);
+function lobby(){const on=Net.ready;$('hDuel').disabled=$('hCoop').disabled=!on||!!H||!!(Net.web&&Net.code);$('toweb').hidden=Net.web;$('same').hidden=!!(Net.web&&Net.code);$('sizes').hidden=$('sizeh').hidden=!!(Net.web&&Net.code&&!H);$('hDuel').parentNode.hidden=Net.web&&!!Net.code;$('invite').hidden=!(Net.web&&H);
   if(Net.web){$('howto').textContent='방을 만들고 초대 링크를 보낸다. 친구는 로그인 없이 링크만 누르면 들어온다.';if(H)$('link').value=location.href.split('#')[0];$('bShare').hidden=!navigator.share}
   $('netmsg').textContent=Net.web?webMsg():Net.state==='wait'?'연결하는 중':!on?'지금은 다른 기기와 연결할 수 없다. 공유받은 친구가 Claude에 로그인하고 열었는지 확인하자. 휴대폰 한 대로는 바로 할 수 있다.':H?`${MODE[H.mode]} 방을 열었다. 친구를 기다리는 중`:J?'들어가는 중':`연결됨. 지금 이 페이지를 연 다른 사람 ${Net.others().length}명`;
   const list=Net.others().filter(p=>p.presence.h&&p.presence.h.ph==='wait'&&MODE[p.presence.h.mode]);
   // 목록이 실제로 바뀔 때만 다시 그린다. 누르는 순간 버튼이 바뀌면 눌림이 사라진다
-  const sig=JSON.stringify([!!H,Net.code,Net.state,list.map(p=>[p.peer,p.presence.n,p.presence.h.mode])]);if(sig===lobby.sig)return;lobby.sig=sig;
-  $('rooms').replaceChildren(...(H||(Net.web&&Net.code&&!list.length)?[el('button',{className:'patch',textContent:H?'방 닫기':'이 방에서 나가기',onclick:()=>{leaveNet();lobby()}})]:list.map(p=>el('button',{className:'patch',onclick:()=>{J={host:p.peer,gid:null};Net.set({n:nick(),h:null,jo:p.peer,a:null,s:null});lobby()}},el('b',{textContent:`${clean(p.presence.n)}의 방`}),el('small',{textContent:MODE[p.presence.h.mode]+', 눌러서 들어가기'})))))}
-function hostStart(){const seed=seedNow();H.gid=seedNow();H.done=0;const g={mode:H.mode,net:'host',host:true,seed,cfg:vsCfg(seed,H.mode),time:H.mode==='coop'?300:240,names:[nick(),H.name],again:()=>{if(H)hostStart();else home()}};H.ph='play';begin(g);pushNet()}
+  const sig=JSON.stringify([!!H,Net.code,Net.state,list.map(p=>[p.peer,p.presence.n,p.presence.h.mode,p.presence.h.size])]);if(sig===lobby.sig)return;lobby.sig=sig;
+  $('rooms').replaceChildren(...(H||(Net.web&&Net.code&&!list.length)?[el('button',{className:'patch',textContent:H?'방 닫기':'이 방에서 나가기',onclick:()=>{leaveNet();lobby()}})]:list.map(p=>el('button',{className:'patch',onclick:()=>{J={host:p.peer,gid:null};Net.set({n:nick(),h:null,jo:p.peer,a:null,s:null});lobby()}},el('b',{textContent:`${clean(p.presence.n)}의 방`}),el('small',{textContent:`${MODE[p.presence.h.mode]}, ${SIZES[p.presence.h.size]?.name||'중형'}. 눌러서 들어가기`})))))}
+function hostStart(){const seed=seedNow();H.gid=seedNow();H.done=0;const g={mode:H.mode,net:'host',host:true,seed,size,cfg:vsCfg(H.mode,size),time:vsTime(H.mode,size),names:[nick(),H.name],again:()=>{if(H)hostStart();else home()}};H.ph='play';begin(g);pushNet()}
 let pq=0;
 function pushNet(){const g=G;if(!g||!g.net)return;
-  if(g.net==='host')Net.set({h:{mode:g.mode,ph:g.over?'end':'play',g:H.guest,gid:H.gid,seed:g.seed,log:g.log,left:Math.round(g.left*10)/10,over:g.over,n:g.names},s:g.sel[0]});
+  if(g.net==='host')Net.set({h:{mode:g.mode,ph:g.over?'end':'play',g:H.guest,gid:H.gid,seed:g.seed,size:g.size,log:g.log,left:Math.round(g.left*10)/10,over:g.over,n:g.names},s:g.sel[0]});
   else Net.set({gid:J.gid,a:g.acts,s:g.sel[1]})}
 setInterval(()=>{if(G&&G.net==='host'&&!G.over)pushNet()},1000);
-const okEv=e=>Array.isArray(e)&&'LSXK'.includes(e[0])&&e.slice(1).every(Number.isFinite);
+const okEv=e=>Array.isArray(e)&&'LSX'.includes(e[0])&&e.slice(1).every(Number.isFinite);
 let goneT=0;
 function gone(){if(!goneT){goneT=now();return}if(now()-goneT<6000)return;goneT=0;const was=G;if(was)was.over=was.over||'left';leaveNet();sheet([el('h2',{textContent:'친구가 나갔다'}),el('p',{textContent:'연결이 끊겼거나 화면을 닫았다.'})],[['나가기',home,'red']])}
 function sync(){
@@ -258,7 +259,7 @@ function sync(){
     else{g.sel[1]=q.s|0;for(const a of Array.isArray(q.a)?q.a:[])if(Array.isArray(a)&&a.every(Number.isFinite)&&a[0]>H.done){H.done=a[0];judge(1,a[1],a[2])}}}
   else if(J){const p=Net.find(J.host),me=Net.me();if(!p||!p.presence.h){if(G||J.gid)gone();else{J=null;Net.set({jo:null});lobby()}return}goneT=0;const h=p.presence.h;
     if(h.ph==='wait')return;if(!me||h.g!==me.peer){J=null;Net.set({jo:null});if($('game').hidden){lobby();toast('');$('netmsg').textContent='방이 찼다'}return}
-    if(h.gid!==J.gid&&MODE[h.mode]&&Number.isFinite(h.seed)){J.gid=h.gid;begin({mode:h.mode,net:'guest',host:false,me:1,seed:h.seed,cfg:vsCfg(h.seed,h.mode),time:h.mode==='coop'?300:240,names:(Array.isArray(h.n)?h.n:[]).concat('','').slice(0,2).map(clean)});pushNet()}
+    if(h.gid!==J.gid&&MODE[h.mode]&&SIZES[h.size]&&Number.isFinite(h.seed)){J.gid=h.gid;begin({mode:h.mode,net:'guest',host:false,me:1,seed:h.seed,cfg:vsCfg(h.mode,h.size),time:vsTime(h.mode,h.size),names:(Array.isArray(h.n)?h.n:[]).concat('','').slice(0,2).map(clean)});pushNet()}
     const g=G;if(!g||g.net!=='guest'||h.gid!==J.gid||!g.B)return;
     const log=Array.isArray(h.log)?h.log:[];while(g.n<log.length&&!g.over){const e=log[g.n];if(okEv(e))play(e);else g.n++}
     if(Number.isFinite(h.left))g.left=h.left;const id=p.presence.s|0;g.sel[0]=E.pos(g.B,id)>=0?id:0;if(g.sel[1]&&E.pos(g.B,g.sel[1])<0)g.sel[1]=0;

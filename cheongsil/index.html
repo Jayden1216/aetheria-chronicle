@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>청실홍실</title><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<html lang="ko"><head><meta charset="utf-8"><title>청실홍실</title><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#141a38">
 <meta name="claude:search" content="달밤의 보자기 위에서 같은 그림 조각을 붉은 실로 잇는 한국풍 사천성 퍼즐 게임. 열 밤의 이야기를 혼자 풀거나, 도깨비 또는 친구와 겨루고, 둘이 한 조각씩 맡아 함께 잇는다. 자수와 십자수 그림체. Shisen-sho, mahjong connect, 연결 퍼즐, 멀티플레이.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#141a38"><meta property="og:title" content="청실홍실"><meta property="og:description" content="같은 그림을 실로 잇는 사천성. 혼자서도, 친구와도."><meta property="og:type" content="website"><meta property="og:image" content="https://jayden1216.github.io/aetheria-chronicle/cheongsil/og.png"><meta property="og:url" content="https://jayden1216.github.io/aetheria-chronicle/cheongsil/">
+<meta property="og:title" content="청실홍실"><meta property="og:description" content="같은 그림을 실로 잇는 사천성. 혼자서도, 친구와도."><meta property="og:type" content="website"><meta property="og:image" content="https://jayden1216.github.io/aetheria-chronicle/cheongsil/og.png"><meta property="og:url" content="https://jayden1216.github.io/aetheria-chronicle/cheongsil/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#141a38;--ink:#f8efd9;--sub:#b9bfda;--red:#d9423a;--blue:#4b82d6;--gold:#e9b84c;--cloth:#f3e8ce;--dk:#262a44}
@@ -64,6 +64,7 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.25;margin:0}
 
 <style>
 #lobby h3{font-size:20px;margin:26px 0 4px}#lobby p{margin:0 0 12px;color:var(--sub);font-size:15px}
+#sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}#sizes .patch{text-align:center;padding:9px 6px;background:#222b56;color:var(--ink)}#sizes .patch[aria-pressed=true]{background:var(--gold);color:#231a08}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #invite{margin-top:12px;display:grid;gap:12px}#toweb{margin-top:18px!important}#toweb a{color:var(--gold)}
 #nick,#link{width:100%;background:#222b56;border:1.500px dashed #7d89ba;border-radius:6px;padding:10px 14px;font-size:17px;user-select:text;-webkit-user-select:text}
@@ -72,9 +73,10 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.25;margin:0}
 </style>
 <section id="lobby" class="scr page" hidden><div class="top"><button class="back" data-home aria-label="처음으로">‹</button><h2>친구와 하기</h2></div>
 <p><b style="color:var(--ink)">겨루기</b> 한 보자기에서 먼저 많이 잇는 쪽이 이긴다.<br><b style="color:var(--ink)">함께 잇기</b> 홍실은 붉은 테, 청실은 푸른 테만 잡는다. 둘이 같은 그림을 잡아야 이어진다.</p>
-<h3>휴대폰 한 대로</h3><p>마주 앉아 한 화면을 같이 누른다.</p>
+<h3 id="sizeh">맵 크기</h3><div id="sizes" role="group" aria-labelledby="sizeh"></div>
+<div id="same"><h3>휴대폰 한 대로</h3><p>마주 앉아 한 화면을 같이 누른다.</p>
 <div class="modes"><button class="patch" id="lDuel"><b>겨루기</b><small>번갈아 8초씩</small></button><button class="patch" id="lCoop"><b>함께 잇기</b><small>둘이 동시에</small></button></div>
-<h3>각자 기기로</h3><p id="howto">이 페이지를 친구에게 공유하고 둘 다 이 화면을 연다. 한 명이 방을 만들면 다른 한 명에게 방이 보인다.</p>
+</div><h3>각자 기기로</h3><p id="howto">이 페이지를 친구에게 공유하고 둘 다 이 화면을 연다. 한 명이 방을 만들면 다른 한 명에게 방이 보인다.</p>
 <input id="nick" maxlength="10" aria-label="내 이름" placeholder="내 이름" autocomplete="off">
 <div class="modes" style="margin-top:12px"><button class="patch red" id="hDuel" disabled><b>겨루기</b><small>방 만들기</small></button><button class="patch blue" id="hCoop" disabled><b>함께 잇기</b><small>방 만들기</small></button></div>
 <p id="netmsg" role="status">연결하는 중</p><div id="invite" hidden><input id="link" readonly aria-label="초대 링크"><div class="modes"><button class="patch red" id="bShare"><b>링크 보내기</b><small>카카오톡, 문자</small></button><button class="patch" id="bCopy"><b>링크 복사</b><small>친구에게 붙여넣기</small></button></div></div><div id="rooms"></div><p id="toweb" hidden>로그인 없이 링크로 대전하려면 <a href="https://jayden1216.github.io/aetheria-chronicle/cheongsil/">웹 버전</a>을 연다.</p></section>
@@ -94,7 +96,7 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.25;margin:0}
 #mate{flex:1;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.3;background:#0f1430;border-radius:6px;padding:4px 10px;height:52px}
 #mate img{width:38px;height:38px;flex:none;border-radius:4px;padding:3px}
 #bar .patch{flex:none;padding:4px 12px;text-align:center;height:50px;font-size:15px;line-height:1.25}
-#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:var(--cloth);color:var(--dk);padding:7px 16px;border-radius:6px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;box-shadow:0 3px 0 #0a0e22}
+#board:focus-visible{outline:none}#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:var(--cloth);color:var(--dk);padding:7px 16px;border-radius:6px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;box-shadow:0 3px 0 #0a0e22}
 #toast.on{opacity:1}.rd{color:#ff8d80}.bl{color:#93b9f5}
 </style>
 <section id="game" class="scr" hidden>
@@ -120,5 +122,5 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.25;margin:0}
 <div id="talk" class="ov" hidden><div class="in"><button id="skip">건너뛰기</button><img id="face" alt=""><div class="box"><div id="who"></div><p id="say" aria-live="polite"></p></div></div></div>
 <div id="sheet" class="ov" hidden><div class="in" role="dialog" aria-modal="true"><div id="shc"></div><div id="acts"></div></div></div>
 
-<script src="engine.js?v=202612281754"></script><script src="art.js?v=202612281754"></script><script src="story.js?v=202612281754"></script><script src="net.js?v=202612281754"></script><script src="main.js?v=202612281754"></script>
+<script src="engine.js?v=202612282117"></script><script src="art.js?v=202612282117"></script><script src="story.js?v=202612282117"></script><script src="net.js?v=202612282117"></script><script src="main.js?v=202612282117"></script>
 </body></html>

@@ -2,8 +2,7 @@
 (function(root){
 function rng(s){s=s>>>0||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function mix(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-const WINDS=['down','left','up','right'];
-// cfg: {c,r,pics:[[묶음,그림]],n:한 판에 쓸 그림 수,star:사연 짝,walls,veils,wind}
+// cfg: {c,r,pics:[[묶음,그림]],n:한 판에 쓸 그림 수,star:사연 짝,walls,veils,hole:(x,y)=>빈자리인가}
 function make(seed,cfg){
   const R=rng(seed),{c,r}=cfg,n=c*r,B={c,r,cfg,t:new Array(n).fill(0),tiles:[null],links:0,total:0};
   if(cfg.walls){
@@ -13,7 +12,7 @@ function make(seed,cfg){
       for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++)if(B.t[(y+dy)*c+x+dx]===-1)near=1;
       if(!near){B.t[i]=-1;k--}}
   }
-  const free=B.t.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  const free=B.t.map((v,i)=>v||cfg.hole&&cfg.hole(i%c,i/c|0)?-1:i).filter(i=>i>=0);
   if(free.length%2){const i=free.pop();B.t[i]=-1}
   B.total=free.length/2;
   // 한 판에 그림 n가지만 쓰고, 같은 그림은 늘 짝수 장이다. 금테 두른 사연 짝 두 장만 그림이 서로 다르다.
@@ -64,31 +63,22 @@ function shuffle(B,seed){
     if(moves(B,1).length)return;
   }
 }
-function blow(B,dir){
-  const{c,r,t}=B,line=(cells)=>{const v=cells.map(i=>t[i]).filter(x=>x>0);cells.forEach((i,n)=>t[i]=v[n]||0)};
-  const cols=f=>{for(let x=0;x<c;x++){const a=[];for(let y=0;y<r;y++)a.push(y*c+x);line(f?a.reverse():a)}};
-  const rows=f=>{for(let y=0;y<r;y++){const a=[];for(let x=0;x<c;x++)a.push(y*c+x);line(f?a.reverse():a)}};
-  if(dir==='down')cols(true);else if(dir==='up')cols(false);else if(dir==='left')rows(false);else if(dir==='right')rows(true);
-  else if(dir==='split')for(let y=0;y<r;y++){const h=c>>1,a=[],b=[];for(let x=0;x<h;x++)a.push(y*c+x);for(let x=c-1;x>=h;x--)b.push(y*c+x);line(a);line(b)}
-}
-const windNow=B=>B.cfg.wind==='spin'?WINDS[B.links%4]:B.cfg.wind;
-// 기록 한 줄을 판에 적용한다. L 잇기, S 섞기, X 도깨비장난, K 매듭
+// 기록 한 줄을 판에 적용한다. L 잇기, S 섞기, X 자리 바꾸기
 function apply(B,e){
   if(e[0]==='L'){
     const p=linkable(B,e[2],e[3]);if(!p)return null;
     const i=pos(B,e[2]),j=pos(B,e[3]),{c,r}=B;B.t[i]=B.t[j]=0;
     for(const q of[i,j]){const x=q%c,y=q/c|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;
       if(X>=0&&Y>=0&&X<c&&Y<r){const v=B.t[Y*c+X];if(v>0)B.tiles[v].veil=false}}}
-    const w=windNow(B);if(w)blow(B,w);B.links++;
+    B.links++;
     return{path:p,i,j};
   }
   if(e[0]==='S'){shuffle(B,e[1]);return{}}
   if(e[0]==='X'){const R=rng(e[1]),a=mix(B.t.map((v,i)=>v>0?i:-1).filter(i=>i>=0),R);if(a.length<4)return null;
     [B.t[a[0]],B.t[a[1]]]=[B.t[a[1]],B.t[a[0]]];return{ids:[B.t[a[0]],B.t[a[1]]]}}
-  if(e[0]==='K'){const R=rng(e[2]);return{ids:mix(B.t.filter(v=>v>0),R).slice(0,4)}}
   return null;
 }
 const left=B=>B.t.reduce((s,v)=>s+(v>0),0);
-root.Engine={rng,mix,make,pos,mates,path,linkable,moves,shuffle,apply,left,windNow};
+root.Engine={rng,mix,make,pos,mates,path,linkable,moves,shuffle,apply,left};
 if(typeof module!=='undefined')module.exports=root.Engine;
 })(typeof window!=='undefined'?window:globalThis);
