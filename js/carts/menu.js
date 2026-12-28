@@ -27,8 +27,11 @@ function render(){
   $('carts').innerHTML=CARTS_LIST.map((c,i)=>{const p=PIN[c.id];if(!p)return '';return '<button class="opt pin'+(c.id==='adv'?' main':'')+(!(window.READY||{})[c.id]?' lock':rd('aeth_seen_'+c.id).v?'':' new')+'" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+c.c+'"><span class="pi"><img class="pimg" src="assets/ui/pin_'+c.id+'.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()">'+p[2]+'</span><span class="pn">'+(c.id==='adv'?'<span class="mq">★ 메인 퀘스트</span>':'')+esc(c.name)+'<small>'+esc(sub[c.id])+'</small></span></button>'}).join('');
   const AM=rd('aeth_adv_meta');
   $('carts').insertAdjacentHTML('beforeend',FUTURE.map(f=>f.ch&&AM['clear'+(f.ch-1)]?'<button class="pin ch" type="button" data-ch="'+f.ch+'" style="left:'+f.x+'%;top:'+f.y+'%;--c:#c99a5e"><span class="pi"><img class="pimg" src="assets/ui/pin_'+({2:'mine',3:'forest',4:'sky'})[f.ch]+'.png" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"></span><span class="pn">'+esc(f.n)+'<small>'+(AM['clear'+f.ch]?(f.ch===4?'엔딩 달성':'제'+f.ch+'장 클리어'):(f.ch===4?'용사의 모험 최종장':'용사의 모험 제'+f.ch+'장'))+'</small></span></button>':'<button class="pin lock fut" type="button" data-fut="'+f.n+'" style="left:'+f.x+'%;top:'+f.y+'%;--c:#888"><span class="pi"></span><span class="pn">'+esc(f.n)+'<small>'+esc(f.s)+'</small></span></button>').join(''));
-  $('wmCoin').textContent='💰 '+(rd('aeth_sea').coins||0);
-  $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">▶ 메인 퀘스트 계속하기<small>용사의 모험 · '+(()=>{const m=rd('aeth_adv_meta');return m.clear4?'엔딩 달성 · 위험도를 올려 다시 도전':m.clear3?'최종장 하늘 성':m.clear2?'제3장 보랏빛 숲':m.clear1?'제2장 바위 광산':'제1장 초원의 층'})()+'</small></button>';$('wmGo').onclick=()=>start(CARTS_LIST.findIndex(c=>c.id==='adv'));if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
+  $('wmCoin').innerHTML=ICO('coin')+(rd('aeth_sea').coins||0);
+  {// 진행 중인 모험이 있으면 어디까지 갔는지 보여 주고, 없으면 다음 장으로 바로 보낸다
+    const R=rd('aeth_adv_run'),run=R.map&&R.map.length,CN=['','제1장 초원의 층','제2장 바위 광산','제3장 보랏빛 숲','최종장 하늘 성'],nx=AM.clear4?0:AM.clear3?4:AM.clear2?3:AM.clear1?2:1,fl=run?((R.map.flat().find(n=>n.id===R.pos)||{}).f||0):0;
+    $('links').innerHTML='<button class="wmGo" id="wmGo" type="button">'+(run?'모험 이어하기':nx===1?'모험 떠나기':nx?'다음 장으로 출정':'다시 출정하기')+'<small>'+(run?CN[R.ch||1]+' · '+(fl?fl+'층':'출발 전')+' · HP '+R.hp+'/'+R.max:nx?CN[nx]:'엔딩 달성 · 위험도를 올려 도전')+'</small></button>';
+    $('wmGo').onclick=()=>{if(!run&&nx>1)window.ADV_CH=nx;start(CARTS_LIST.findIndex(c=>c.id==='adv'))}}if(0)$('links').innerHTML='<b>세계의 연결</b><br><span class="k">탑 → 마을</span> 편지 '+I.avail+'통이 바다로 떠내려옴<br><span class="k">마을 → 탑</span> '+(I.buffs.length?esc(I.buffs.join(', ')):'마을을 키우면 용사가 강해져요')+'<br><span class="k">대장간 → 탑·마을</span> '+(I.gear||I.rod?'장비 '+I.gear+'종, 낚싯대 +'+I.rod:'물고기 재료로 장비를 벼려요');
 }
 let msgT=null;
 function flashMsg(t){$('links').innerHTML='<b>알림</b><br>'+esc(t);clearTimeout(msgT);msgT=setTimeout(render,1800)}
@@ -57,7 +60,8 @@ $('wmap').addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b)re
   const i=+b.dataset.i,id=CARTS_LIST[i].id;if(!READY[id]){flashMsg(CARTS_LIST[i].name+'은(는) 메인 스토리를 진행하면 열려요.');tone(330,.08);return}sel=i;start(i)});
 // settings
 (()=>{const P=$('optP');const sync=()=>{P.querySelectorAll('input[data-k]').forEach(c=>c.checked=!!OPT[c.dataset.k]);$('optVol').value=Math.round(OPT.vol*100);$('optVol').disabled=!OPT.bgm;let id='-';try{id=(localStorage.getItem('aeth_pid')||'-').slice(0,8)}catch(e){}$('optPid').textContent='테스터 ID '+id};
-  $('wmSet').onclick=()=>{sync();P.classList.remove('hide');tone(880,.04)};
+  // 모험 중에도 열 수 있게 지금 화면으로 옮겨 붙인다
+  window.openOpt=()=>{const h=document.querySelector('.screen.on')||M;if(P.parentNode!==h)h.appendChild(P);P.classList.toggle('ingame',h!==M);sync();P.classList.remove('hide');tone(880,.04)};$('wmSet').onclick=window.openOpt;
   $('optClose').onclick=()=>{P.classList.add('hide');tone(660,.04)};
   P.addEventListener('click',e=>{if(e.target===P)P.classList.add('hide')});
   P.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{OPT[c.dataset.k]=c.checked?1:0;saveOpt();sync();if(c.dataset.k==='vib'&&c.checked)try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}tone(880,.04)});
@@ -84,7 +88,7 @@ function coach(force){if(!force&&rd('aeth_coach').v)return;const steps=[
   ['.pin.main','<b>시련의 탑</b>은 메인 스토리예요. 카이와 모찌가 탑을 오르며 전투를 벌여요.'],
   ['.pin:not(.main):not(.lock)','밝게 빛나는 곳은 <b>지금 갈 수 있는 미니게임</b>이에요. 여기서 얻은 보상이 메인 모험을 도와줘요.'],
   ['.pin.fut','어둡게 잠긴 곳은 <b>스토리를 진행하면</b> 열려요.'],
-  ['#wmGo','<b>메인 퀘스트 계속하기</b>를 누르면 이어서 바로 탑으로 가요.'],
+  ['#wmGo','아래 큰 버튼을 누르면 <b>하던 모험을 바로 이어서</b> 할 수 있어요.'],
   ['#wmCoin','<b>코인</b>은 낚시로 모으고, 대장간에서 장비를 만들 때 써요.'],
   ['#wmSet','<b>설정</b>에서 음악, 효과음, 공격 모션, 진동을 켜고 끌 수 있어요.'],
   ['#wmHelp','이 안내는 <b>?</b> 버튼으로 언제든 다시 볼 수 있어요.']];
@@ -117,11 +121,11 @@ $('dU').addEventListener('pointerdown',e=>{e.preventDefault();cur().up()});
 $('dD').addEventListener('pointerdown',e=>{e.preventDefault();cur().down()});
 $('bSel').addEventListener('pointerdown',e=>{e.preventDefault();tryLeave()});
 M.addEventListener('pointerdown',e=>{if(e.target.closest('#wmap'))return;e.preventDefault()});
-addEventListener('keydown',e=>{const k=e.code;
+addEventListener('keydown',e=>{const k=e.code;if(UI.key(e))return;
   if(k==='Space'||k==='Enter'||k==='KeyA'){e.preventDefault();if(e.repeat)return;window.pressFxA(true);cur().a()}
   else if(k==='KeyB'||k==='Escape'){if(!e.repeat)cur().b()}
   else if(k==='ArrowUp'){e.preventDefault();cur().up()}else if(k==='ArrowDown'){e.preventDefault();cur().down()}
-  else if(k==='KeyS'||k==='Tab'){e.preventDefault();tryLeave()}});
+  else if(k==='KeyS'){e.preventDefault();tryLeave()}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='KeyA')up()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 render();$('bAl').textContent='시작';$('bBl').textContent='-';document.querySelector('.dev').dataset.cart='intro';$('bB').style.visibility='hidden';$('bSel').style.visibility='hidden';

@@ -8,14 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/G.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GB.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css?v=202612222328">
-<link rel="stylesheet" href="css/intro.css?v=202612222328">
-<link rel="stylesheet" href="css/menu.css?v=202612222328">
-<link rel="stylesheet" href="css/adv.css?v=202612222328">
-<link rel="stylesheet" href="css/sea.css?v=202612222328">
-<link rel="stylesheet" href="css/fish.css?v=202612222328">
-<link rel="stylesheet" href="css/forge.css?v=202612222328">
-<link rel="stylesheet" href="css/tower.css?v=202612222328">
+<link rel="stylesheet" href="css/base.css?v=202612281624">
+<link rel="stylesheet" href="css/intro.css?v=202612281624">
+<link rel="stylesheet" href="css/menu.css?v=202612281624">
+<link rel="stylesheet" href="css/adv.css?v=202612281624">
+<link rel="stylesheet" href="css/sea.css?v=202612281624">
+<link rel="stylesheet" href="css/fish.css?v=202612281624">
+<link rel="stylesheet" href="css/forge.css?v=202612281624">
+<link rel="stylesheet" href="css/tower.css?v=202612281624">
+<link rel="stylesheet" href="css/ui.css?v=202612281624">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="에테리아"></head>
 <body>
 <div class="dev">
@@ -30,7 +31,7 @@
     </div>
     <div class="screen" id="scrMenu">
       <div class="wmap" id="wmap"><div class="wmIn"><img class="wmBg" src="assets/ui/world.webp" alt="에테리아 대륙 지도"><div id="carts"></div></div></div>
-      <div class="wmHead"><div class="wmT">에테리아 대륙<small id="wmSub">빛나는 곳을 눌러 떠나요</small></div><span class="wmCoin" id="wmCoin">💰 0</span><button class="wmBtn fb" id="wmFb" type="button">의견</button><button class="wmBtn" id="wmHelp" type="button" aria-label="가이드">?</button><button class="wmBtn" id="wmSet" type="button" aria-label="설정"><i class="gear"></i></button></div>
+      <div class="wmHead"><div class="wmT">에테리아 대륙<small id="wmSub">빛나는 곳을 눌러 떠나요</small></div><span class="wmCoin" id="wmCoin"></span><button class="wmBtn fb" id="wmFb" type="button">의견</button><button class="wmBtn" id="wmHelp" type="button" aria-label="가이드">?</button><button class="wmBtn" id="wmSet" type="button" aria-label="설정"><i class="ico ico-gear"></i></button></div>
       <div class="wmInfo" id="links"></div>
       <div class="optP hide" id="optP"><div class="optBox"><h3>설정</h3>
         <label class="orow"><span>배경 음악</span><input type="checkbox" data-k="bgm"><i class="sw"></i></label>
@@ -56,31 +57,29 @@
     <div class="screen" id="scrAdv"><div class="av" id="vCut"><div class="page" id="page"></div><div class="flash" id="flash"></div><button class="skip" id="cutSkip">건너뛰기 ▶▶</button><div class="tapnext">▼</div></div>
       <div class="av" id="vTitle"><div class="art-wrap" id="titleArt"></div><div class="ctitle"><small id="titleNo">제1장</small><b id="titleName">초원의 층</b><span id="titleSub">1F ~ 15F</span></div></div>
       <div class="av" id="vMap">
-        <div class="tbar"><button class="mini" id="mWorld">◀ 월드</button><span class="hpw"><i class="hpi"></i><b id="mHp">60/60</b></span><span><b id="mGold">99</b>G</span><span id="mFloor">1F</span><button class="mini" id="mDeck">덱</button></div>
-        <div class="relics" id="mRelics"></div>
+        <div class="maphd"><div class="tbar"><button class="mini" id="mWorld" type="button" aria-label="월드맵으로">◀</button><span class="hpw"><i class="ico ico-heart"></i><span class="hpbar" id="mHpB"><i></i><b id="mHp">60/60</b></span></span><span class="gold" aria-label="골드"><i class="ico ico-coin"></i><span id="mGold">99</span></span><button class="mini" id="mDeck" type="button" aria-label="덱 보기"><i class="ico ico-deck"></i><span id="mDeckN">10</span></button><button class="mini" id="mSet" type="button" aria-label="설정"><i class="ico ico-gear"></i></button></div>
+          <div class="prow"><span class="cn" id="mFloor"></span><div class="fbar" id="mProg"></div><button class="relb" id="mRelics" type="button"></button></div></div>
         <div class="mapsc" id="mapSc"><div class="mapin" id="mapIn"></div></div>
-        <div class="legend">⚔️ 전투 · 💀 강적 · ❓ 사건 · 💰 상점 · 🔥 휴식 · 🎁 보물</div>
       </div>
       <div class="av" id="vBattle">
-        <div class="bbg" id="bBg"></div><div class="btick" id="bTick" role="button" aria-label="전투 기록 전체 보기"></div>
+        <div class="bbg" id="bBg"></div><div class="btop"><button class="btick" id="bTick" type="button" aria-label="전투 기록 전체 보기"></button><button class="mini" id="bSet" type="button" aria-label="설정"><i class="ico ico-gear"></i></button></div>
         <div class="stage" id="stage"></div>
         <div class="foes" id="foes"></div>
-        <div class="me" id="me"><div class="hrow"><span class="blk" id="pBlk"></span><div class="bar"><i id="pHpBar"></i><span id="pHpTxt">60/60</span></div></div><div class="st" id="pSt"></div></div>
+        <div class="me" id="me"><div class="st" id="pSt"></div><div class="hrow"><span class="blk" id="pBlk"></span><div class="hpbar" id="pHpB"><i id="pHpBar"></i><u id="pHpGh" hidden></u><span id="pHpTxt">60/60</span></div><div class="inc" id="pInc"></div></div></div>
         <div class="pops" id="pops"></div>
         <div class="dock">
-          <div class="drow"><span class="orb" id="orb">3/3</span><button class="ultb hide" id="ultB" type="button"><b>필살</b></button><div class="die" id="dieBox" hidden><b>?</b></div><span class="dtx" id="dieTxt" hidden></span><div class="drel" id="dRel"></div><span class="pile" id="pDraw">🂠 5</span><span class="pile" id="pDisc">♻ 0</span><button class="endt" id="endT">턴 종료</button></div>
+          <div class="drow"><span class="orb" id="orb">3/3</span><button class="ultb hide" id="ultB" type="button"><b>필살</b></button><div class="die" id="dieBox" hidden><b>?</b></div><span class="dtx" id="dieTxt" hidden></span><div class="dsp"></div><button class="dkb drel" id="dRel" type="button" aria-label="유물 보기"></button><button class="dkb" id="pDraw" type="button" aria-label="뽑을 카드 보기"></button><button class="dkb" id="pDisc" type="button" aria-label="버린 카드 보기"></button><button class="endt" id="endT" type="button">턴 종료</button></div>
           <div class="hand" id="hand"></div>
         </div>
         <div class="gauge hide" id="gauge"><div class="gt">일섬! 금빛 칸에서 탭</div><div class="gb"><span class="gz" id="gZ"></span><span class="gp" id="gP"></span><span class="gn" id="gN"></span></div></div>
       </div>
-      <div class="win panel hide" id="panel"><h2 id="pTitle"></h2><div class="pbody" id="pBody"></div></div>
-      <div class="dlg hide" id="dlg"><div class="face" id="dFace"></div><div class="win dbox"><div class="dname" id="dName"></div><div class="dtext" id="dText"></div><div class="dnext">▼</div></div></div>
+      <div class="panel hide" id="panel" aria-labelledby="pTitle"><h2 id="pTitle"></h2><div class="pbody" id="pBody"></div></div>
+      <div class="dlg hide" id="dlg"><div class="face" id="dFace"></div><div class="dbox"><div class="dname" id="dName"></div><div class="dtext" id="dText"></div><div class="dnext">▼</div></div></div>
       <div class="cprev hide" id="cprev"></div>
-      <div class="bRel" id="bRel"></div>
-      <div class="bigdie hide" id="bigDie"><b>?</b><span>운명의 주사위</span></div>
+            <div class="bigdie hide" id="bigDie"><b>?</b><span>운명의 주사위</span></div>
       <div class="ult hide" id="ult"><div class="ultBand"><div class="ultArt" id="ultArt"></div><div class="ultLines"></div></div><div class="ultName" id="ultName"></div><div class="sfx big ultSfx" id="ultSfx" style="--c:#fff36a;--r:-8deg;left:5%;top:62%"></div></div>
       <div class="cutin hide" id="cutin"><div class="art-wrap" id="cutinArt"></div><img class="bossmark" id="cutinMark" src="assets/ui/boss_mark.png" alt="" onerror="this.remove()"><div class="sfx big" id="cutinSfx" style="--c:#ff6a3a;--r:-10deg;left:6%;top:9%">쿠구궁!!</div><img class="sfximg" id="cutinSfxImg" alt=""><div class="cutplate" id="cutinPlate"><div class="cutname" id="cutinName"></div></div></div>
-      <div class="toast2 hide" id="toast2"></div></div>
+      <div class="toast2 hide" id="toast2" role="status"></div></div>
     <div class="screen" id="scrSea"><canvas id="seaCv"></canvas>
       <div class="seaHud"><button id="seaWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀ 월드</button><span id="seaBait">🪱 10</span><span class="sp">🌊 마을 선착장</span><button id="seaDexB" type="button">📖 도감</button></div>
       <div class="seaDepth hide" id="seaDepth"><span class="t">수심</span><div class="col"><i id="seaDm"><b id="seaDv">0m</b></i></div><span class="t">30m</span></div>
@@ -92,7 +91,7 @@
       <div class="seaCard hide" id="seaCard"></div>
 </div>
     <div class="screen" id="scrTower"><canvas id="twCv"></canvas>
-      <div class="twHud"><button id="twWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀ 월드</button><span id="twBest">🏆 0층</span><span class="sp" id="twNow">등대 수련장</span><span id="twCoin">💰 0</span><button id="twSkB" type="button">📜</button></div>
+      <div class="twHud"><button id="twWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀ 월드</button><span id="twBest"><i class="ico ico-crown"></i>0층</span><span class="sp" id="twNow">등대 수련장</span><span id="twCoin"></span><button id="twSkB" type="button">📜</button></div>
       <div class="twSay hide" id="twSay"></div>
       <div class="twBig" id="twBig"></div><div class="twToast" id="twToast"></div>
       <div class="twHint" id="twHint"></div>
@@ -117,7 +116,7 @@
         <div class="blink">A 버튼으로 시작</div>
       </div></div>
     <div class="screen" id="scrForge"><canvas id="fgCv"></canvas>
-      <div class="fgHud"><button id="fgWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀ 월드</button><span id="fgCoin">💰 0</span><span class="sp">🔨 화산 대장간</span><button id="fgGearB" type="button">🛡️ 장비</button></div>
+      <div class="fgHud"><button id="fgWorld" type="button" onclick="window.tryLeave&&window.tryLeave()">◀ 월드</button><span id="fgCoin"></span><span class="sp">🔨 화산 대장간</span><button id="fgGearB" type="button"><i class="ico ico-shield"></i> 장비</button></div>
       <div class="fgBoard" id="fgBoard"></div>
       <div class="fgBig" id="fgBig"></div><div class="fgToast" id="fgToast"></div>
       <div class="fgBottom"><p id="fgHint"></p><div class="fgBar hide" id="fgBar"><div class="tm"><i id="fgTm"></i><span id="fgTt"></span></div><span class="prg" id="fgPr"></span><span class="cb" id="fgCb"></span><button type="button" id="fgHamB" class="dim"><span id="fgHm">🔨 0</span></button><button type="button" id="fgHintB"><span id="fgHn">💡 3</span></button><button type="button" id="fgShufB"><span id="fgSh">🔀 2</span></button></div></div>
@@ -133,13 +132,15 @@
     </div>
   </div>
 </div>
-<script src="js/spr.js?v=202612222328"></script>
-<script src="js/core.js?v=202612222328"></script>
-<script src="js/carts/tower.js?v=202612222328"></script>
-<script src="js/carts/fish.js?v=202612222328"></script>
-<script src="js/carts/forge.js?v=202612222328"></script>
-<script src="js/carts/adv.js?v=202612222328"></script>
-<script src="js/carts/sea.js?v=202612222328"></script>
-<script src="js/carts/menu.js?v=202612222328"></script>
+<script src="js/spr.js?v=202612281624"></script>
+<script src="js/ico.js?v=202612281624"></script>
+<script src="js/core.js?v=202612281624"></script>
+<script src="js/carts/tower.js?v=202612281624"></script>
+<script src="js/carts/fish.js?v=202612281624"></script>
+<script src="js/carts/forge.js?v=202612281624"></script>
+<script src="js/carts/adv.js?v=202612281624"></script>
+<script src="js/carts/sea.js?v=202612281624"></script>
+<script src="js/ui.js?v=202612281624"></script>
+<script src="js/carts/menu.js?v=202612281624"></script>
 </body>
 </html>
