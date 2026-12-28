@@ -131,3 +131,8 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 
 ## 쇠 먹는 밤
 - 별개 게임으로 저장소를 옮겼다: https://github.com/Jayden1216/soe (배포 https://jayden1216.github.io/soe/). 이 저장소의 `soe/index.html`·`soe/privacy.html`은 새 주소로 넘겨 주는 페이지일 뿐이니 지우지 않는다(예전 링크·테스터용).
+
+## 청실홍실
+- 별개 게임(사천성). `cheongsil/` 폴더 안에서만 돌아가고 에테리아 파일을 쓰지 않는다. 배포 https://jayden1216.github.io/aetheria-chronicle/cheongsil/
+- engine.js(판 규칙) · art.js(그림) · story.js(열 밤) · net.js(친구 연결) · main.js(화면). 고친 뒤 배포할 때 index.html의 `?v=`를 올린다(`tools/bump.sh`는 이 폴더를 고치지 않는다).
+- 온라인 대전은 위 Supabase 프로젝트의 Realtime 방송 채널 `cshs-<초대 코드>`만 쓴다. 테이블은 없다. 클라이언트는 `supabase.js`(2.121.0)를 폴더에 넣어 둔 것.
