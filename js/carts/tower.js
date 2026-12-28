@@ -125,7 +125,7 @@ function hint(t){$('twHint').textContent=t}
 function say(e,t,ms){const b=$('twSay');b.innerHTML=faceOf(e)+'<p>'+esc(t)+'</p>';b.classList.remove('hide');bubble={t:(ms||1500)/1000}}
 function showCard(h){$('twCard').innerHTML=h;$('twCard').classList.remove('hide')}
 function hideCard(){$('twCard').classList.add('hide')}
-function hud(){$('twCoin').textContent='💰 '+coins();$('twBest').textContent='🏆 '+TW.best+'층'}
+function hud(){$('twCoin').innerHTML=ICO('coin')+coins();$('twBest').innerHTML=ICO('crown')+TW.best+'층'}
 const FP=['0 0','100% 0','0 100%','100% 100%'];const faceOf=e=>'<div class="face" style="background-position:'+FP[e||0]+'"></div>';
 function talk(lines,cb){let i=0;const step=()=>{if(i>=lines.length){cb&&cb();return}const [e,tx]=lines[i++];showCard('<div class="cc talk">'+faceOf(e)+'<div class="tx"><b>모찌</b><p>'+esc(tx)+'</p></div><button class="sb big" id="twNx">'+(i<lines.length?'다음 ▶':'좋아!')+'</button></div>');$('twNx').onclick=()=>{SFX.sel();step()}};step()}
 function menu(){hud();hint('');G=null;

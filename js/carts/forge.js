@@ -167,7 +167,7 @@ function toastF(t){const e=$('fgToast');e.textContent=t;e.classList.remove('show
 function hint(t){$('fgHint').textContent=t}
 function showCard(h){$('fgCard').innerHTML=h;$('fgCard').classList.remove('hide')}
 function hideCard(){$('fgCard').classList.add('hide')}
-function hud(){$('fgCoin').textContent='💰 '+coins()}
+function hud(){$('fgCoin').innerHTML=ICO('coin')+coins()}
 const FP=['0 0','100% 0','0 100%','100% 100%'];const faceOf=e=>'<div class="face" style="background-position:'+FP[e||0]+'"></div>';
 function talk(lines,cb){let i=0;const step=()=>{if(i>=lines.length){cb&&cb();return}const l=lines[i++],[e,tx]=Array.isArray(l)?l:[0,l];showCard('<div class="cc talk">'+faceOf(e)+'<div class="tx"><b>브론</b><p>'+esc(tx)+'</p></div><button class="sb big" id="fgNx">'+(i<lines.length?'다음 ▶':'알겠어요!')+'</button></div>');$('fgNx').onclick=()=>{SFX.sel();step()}};step()}
 const stars=(l,m)=>'◆'.repeat(l)+'◇'.repeat(m-l);

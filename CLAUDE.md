@@ -14,7 +14,9 @@ GitHub Pages로 배포한다: https://jayden1216.github.io/aetheria-chronicle/ (
 ## 파일 구조 (현재)
 ```
 index.html        약 14KB. 화면 마크업과 css/·js/ 로드 순서만 있음
-css/              base.css(공용) → intro → menu → adv → sea → fish → forge → tower 순서로 로드
+css/              base.css(공용) → intro → menu → adv → sea → fish → forge → tower → ui 순서로 로드
+js/ico.js         픽셀 아이콘 ICO('sword') (12×12 격자를 글자로 적어 둠)
+js/ui.js          창 포커스·키보드 이동·휴대폰 뒤로 가기(UI)
 js/spr.js         스프라이트 데이터 window.SPR (약 35KB)
 js/core.js        전역: CARTS·CART, OPT(설정), BEEP(효과음 tone/seq/buzz), BGM, PT(플레이테스트 기록)
 js/carts/         tower → fish → forge → adv → sea → menu 순서. 각 파일은 IIFE 하나
@@ -33,7 +35,7 @@ privacy.html      개인정보처리방침(스토어 등록용, 설정 화면 �
 
 각 카트는 IIFE로 닫혀 있고 `window.CARTS.<id>`에 입력 핸들러를 등록한다. 화면 전환 `go(id)`는 menu.js IIFE 안에 있다(전역 아님). 밖에서 쓸 수 있는 건 `window.tryLeave()`(월드맵으로), `window.openFeedback()`, `window.menuCoach(true)` 정도.
 
-- `<script>` 순서(spr → core → 카트 → menu)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
+- `<script>` 순서(spr → ico → core → 카트 → ui → menu)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
 - CSS의 `url()`은 css/ 기준 상대경로(`../assets/...`)다. GitHub Pages가 `/aetheria-chronicle/` 하위 경로라 루트 절대경로(`/assets/...`)를 쓰면 배포에서 깨진다.
 - adv.js 안에 컷신 효과음용 `const SND`가 따로 있다. 공용 효과음은 `BEEP`.
 
@@ -41,7 +43,7 @@ privacy.html      개인정보처리방침(스토어 등록용, 설정 화면 �
 완료 (브랜치 `refactor/split-index`): 이미지·폰트 base64 추출, CSS 화면별 분리, JS 파일 분리(SPR 포함), 효과음 BEEP 통합. index.html 821KB → 14KB.
 
 남은 것:
-1. CSS 덮어쓰기 블록 합치기·`!important` 걷어내기. 대부분 adv.css(약 219개)와 menu.css(약 70개)에 있다. v4/v6/v7… 단계별로 선택자 문자열이 달라 기계적으로 못 합친다. **먼저 회귀 확인 경로에 보스전·필살기 컷인·패배·클리어 화면을 추가**한 뒤 진행한다.
+1. CSS 덮어쓰기 블록 합치기·`!important` 걷어내기. adv.css는 카드·지도·창·대화·전투 표시를 ui.css로 옮기며 222개 → 69개로 줄었다. 나머지는 adv.css의 배경·캐릭터 배치와 menu.css(약 70개)에 있다. v4/v6/v7… 단계별로 선택자 문자열이 달라 기계적으로 못 합친다. **먼저 회귀 확인 경로에 보스전·필살기 컷인·패배·클리어 화면을 추가**한 뒤 진행한다.
 2. JS를 ES 모듈로 전환(전역 `OPT`·`BGM`·`PT`·`BEEP`·`CARTS`를 import로).
 3. 서비스워커로 assets 캐시.
 4. SPR은 지금 `js/spr.js`(동기 로드)다. JSON fetch로 바꾸면 로드가 비동기가 되어 시작 순서를 손봐야 한다.
@@ -98,6 +100,18 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 출정 준비 패널(장·위험도·동료 선택)엔 '◀ 월드로 돌아가기'(`W_BTN`·`wBind`)가 있다. 처음 들어올 때와 패배 직후 이 패널만 떠서 월드맵 버튼이 없었기 때문.
 - 사건 칸 선택 결과는 `evRes(제목, 무슨 일이 있었는지, 효과 목록, 다음)`로 보여 준다.
 - 유물 발동 연출 `relicFx`는 카이 몸통 기준(그림 위쪽 약 35%는 빈칸)으로 발밑 빛 고리·기둥, 방어 유물이면 몸을 감싸는 막을 띄운다.
+
+## UI 규칙 (css/ui.css)
+- 카드·층 지도·창·대화·전투 표시·월드맵 겉모습은 `css/ui.css` 한 곳에서 고친다. 색은 맨 위 `--ui-*` 변수. 창 틀은 남색 바탕 + 금색 테두리(`--ui-frame`)로 통일했다. 미니게임의 크림색 창은 그대로다.
+- 본문 13px 이상, 보조 글자 12px 이상(카드 안 글자는 카드 폭 비례), 누르는 것은 약 44px. 색으로만 구분하지 말고 아이콘이나 글자를 같이 쓴다.
+- 화면 표시에는 이모지 대신 `ICO(이름)`을 쓴다. 기기마다 이모지 그림이 다르기 때문. 미니게임 창 안에는 아직 이모지가 남아 있다.
+- 버튼은 `btn2`, 가장 권하는 선택은 `btn2 pri`, 닫기·건너뛰기는 `btn2 sub`. 되돌릴 수 없는 강화·제거는 한 번 더 확인한다.
+- 카드 왼쪽 배지(`cardNum`)와 예상 피해(`cardDmg`)는 카드 설명 글의 '피해 N ×M', '방어 N'을 읽는다. 설명 문구 형식을 바꾸면 같이 고친다.
+- 예상 피해는 주사위 ×1 기준. `foeDmg`·`cardDmg`는 `act`·`hit`와 계산 순서가 같아야 하니 전투 계산을 바꾸면 함께 바꾼다.
+- 새 창을 만들면 `js/ui.js`의 `OV` 목록에 추가해야 포커스와 뒤로 가기가 동작한다.
+- 폰트는 Galmuri11(OFL, `assets/fonts/OFL.txt`)에서 한글 2350자를 뽑은 것. 예전엔 165자가 빠져 일부 글자만 다른 글꼴로 나왔다.
+- 월드맵 위쪽 바다 `assets/ui/world_top.webp`는 `world.webp`의 바다 띠를 이어 붙인 것(세로로 긴 화면용).
+- 장별 최고 층은 `aeth_adv_meta.best`에 저장하고 패배 요약에서 보여 준다.
 
 ## 그래픽 연출 (전투)
 - 전투 배경은 레이어 5장(clouds·arch·floor·props·fg, Higgsfield 생성 후 156px 격자로 축소)을 겹친 시차 배경이다(`plxBuild(el,boss)`). 일반·강적은 `assets/adv/pl/`(유적), 보스·중보스는 `assets/adv/pl_boss/`(탑 꼭대기 관문, 보랏빛 화로·결정, 바닥에 원근 맞춘 마법진)이고 `.plx.boss`가 하늘색·위치를 덮어쓴다. 깊이별로 흔들리고, `shake()` 때 `plxKick`으로 흔들리고, 공격 돌진 때 `plxCam`이 카이 이동 반대 방향으로 배경을 밀며 최대 약 9% 확대했다가 돌아온다. `?pl=0`을 붙이면 기존 한 장 배경(bg_field1·bg_boss1)으로 비교할 수 있다.
