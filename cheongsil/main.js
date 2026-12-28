@@ -237,6 +237,8 @@ function lobby(){const on=Net.ready;$('hDuel').disabled=$('hCoop').disabled=!on|
   if(Net.web){$('howto').textContent='방을 만들고 초대 링크를 보낸다. 친구는 로그인 없이 링크만 누르면 들어온다.';if(H)$('link').value=location.href.split('#')[0];$('bShare').hidden=!navigator.share}
   $('netmsg').textContent=Net.web?webMsg():Net.state==='wait'?'연결하는 중':!on?'지금은 다른 기기와 연결할 수 없다. 공유받은 친구가 Claude에 로그인하고 열었는지 확인하자. 휴대폰 한 대로는 바로 할 수 있다.':H?`${MODE[H.mode]} 방을 열었다. 친구를 기다리는 중`:J?'들어가는 중':`연결됨. 지금 이 페이지를 연 다른 사람 ${Net.others().length}명`;
   const list=Net.others().filter(p=>p.presence.h&&p.presence.h.ph==='wait'&&MODE[p.presence.h.mode]);
+  // 목록이 실제로 바뀔 때만 다시 그린다. 누르는 순간 버튼이 바뀌면 눌림이 사라진다
+  const sig=JSON.stringify([!!H,Net.code,Net.state,list.map(p=>[p.peer,p.presence.n,p.presence.h.mode])]);if(sig===lobby.sig)return;lobby.sig=sig;
   $('rooms').replaceChildren(...(H||(Net.web&&Net.code&&!list.length)?[el('button',{className:'patch',textContent:H?'방 닫기':'이 방에서 나가기',onclick:()=>{leaveNet();lobby()}})]:list.map(p=>el('button',{className:'patch',onclick:()=>{J={host:p.peer,gid:null};Net.set({n:nick(),h:null,jo:p.peer,a:null,s:null});lobby()}},el('b',{textContent:`${clean(p.presence.n)}의 방`}),el('small',{textContent:MODE[p.presence.h.mode]+', 눌러서 들어가기'})))))}
 function hostStart(){const seed=seedNow();H.gid=seedNow();H.done=0;const g={mode:H.mode,net:'host',host:true,seed,cfg:vsCfg(seed,H.mode),time:H.mode==='coop'?300:240,names:[nick(),H.name],again:()=>{if(H)hostStart();else home()}};H.ph='play';begin(g);pushNet()}
 let pq=0;
