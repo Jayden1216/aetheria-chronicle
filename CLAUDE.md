@@ -19,6 +19,7 @@ js/ico.js         픽셀 아이콘 ICO('sword') (12×12 격자를 글자로 적�
 js/ui.js          창 포커스·키보드 이동·휴대폰 뒤로 가기(UI)
 js/spr.js         스프라이트 데이터 window.SPR (약 35KB)
 js/core.js        전역: CARTS·CART, OPT(설정), BEEP(효과음 tone/seq/buzz), BGM, PT(플레이테스트 기록)
+js/spx.js         적 도트 엔진 window.SPX (프레임 계산·실시간 조명·조각내기)
 js/carts/         tower → fish → forge → adv → sea → menu 순서. 각 파일은 IIFE 하나
 assets/fonts      픽셀 폰트 G.woff2, GB.woff2 (index.html에서 preload)
 tools/regress/    리팩터링 회귀 확인 스크립트 (아래 "회귀 확인" 참고)
@@ -35,7 +36,7 @@ privacy.html      개인정보처리방침(스토어 등록용, 설정 화면 �
 
 각 카트는 IIFE로 닫혀 있고 `window.CARTS.<id>`에 입력 핸들러를 등록한다. 화면 전환 `go(id)`는 menu.js IIFE 안에 있다(전역 아님). 밖에서 쓸 수 있는 건 `window.tryLeave()`(월드맵으로), `window.openFeedback()`, `window.menuCoach(true)` 정도.
 
-- `<script>` 순서(spr → ico → core → 카트 → ui → menu)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
+- `<script>` 순서(spr → ico → core → spx → 카트 → ui → menu)를 유지한다. `ASSET` 경로 상수와 `CART` 전역에 의존하는 코드가 많다.
 - CSS의 `url()`은 css/ 기준 상대경로(`../assets/...`)다. GitHub Pages가 `/aetheria-chronicle/` 하위 경로라 루트 절대경로(`/assets/...`)를 쓰면 배포에서 깨진다.
 - adv.js 안에 컷신 효과음용 `const SND`가 따로 있다. 공용 효과음은 `BEEP`.
 
@@ -114,6 +115,14 @@ node restyle.js out/a old.html new.html  # 같은 DOM에 두 스타일(<style>�
 - 장별 최고 층은 `aeth_adv_meta.best`에 저장하고 패배 요약에서 보여 준다.
 
 ## 그래픽 연출 (전투)
+- 도트 그림·애니메이션·조명·보스 연출을 새로 만들거나 고칠 때는 `pixel-game` 스킬(개인 스킬, `~/.claude/skills/pixel-game/`)의 지침을 먼저 읽는다. 참고 영상 두 편의 방법과 도구 고르는 기준, 확인 절차가 있다. `js/spx.js`를 크게 바꾸면 스킬의 `assets/spx.js`에도 복사한다.
+- 적은 `js/spx.js`가 그린다. 정지 그림 한 장에서 도트 격자 위 프레임(대기·`atk`·`hurt`·`cast`·`roar`, 프레임표 `ACT`)을 계산하고, 그림에서 뽑은 노멀맵과 발광 마스크(보랏빛 결정·눈)로 조명을 입힌다. 새 몹은 `KIND`에 몸 종류(jelly·fly·float·heavy·wing, 없으면 stand)만 적으면 된다. 장면별 기본 빛은 `SET`, 잠깐 켜는 빛은 `lightAt(x,y,색,세기,ms)`.
+- 카이·세라는 `SPX.actor`로 조명만 입힌다(움직임은 기존 CSS·애니메이션). `#sKai`·`#sAlly`는 `<img>`가 아니라 `src`를 받는 `<span>`이니 `naturalWidth` 같은 img 속성은 안쪽 `.spi`에서 읽는다. 모찌는 아직 일반 `<img>`다.
+- 쓰러지면 `SPX.shatter`가 조각낸다(보스·중간 보스는 30조각). 보스·중간 보스는 조각이 다 떨어지도록 승리 대화를 1.15초 늦춘다(`wait`).
+- 보스·중간 보스 등장은 `entrance`: 실루엣 → 결정이 켜짐 → 하늘이 물듦 → 포효, 약 2.3초. 탭하면 건너뛴다. 체력 절반이면 `rage`로 배경이 붉어진다.
+- 색보정은 화면 전체가 아니라 하늘·구조물·바닥·앞풀 레이어를 따로 만진다(`.fturn` 적의 차례, `.rage`, `.ent`). 갈색·금색 그림에 `hue-rotate`를 걸면 누렇거나 푸르게 뜨니 보랏빛 레이어에만 쓴다.
+- `OPT.motion`이 꺼져 있거나 그림 픽셀을 못 읽는 환경(file://)이면 원래 `<img>`를 보여 준다. 엔진은 게임 난수를 쓰지 않는다(회귀 확인의 난수 순서 유지).
+- 주사위 UI의 `.die`와 쓰러진 적의 `.foe.die`는 이름이 겹친다. 주사위 쪽 크기·배경은 `.die:not(.foe)`에만 건다.
 - 전투 배경은 레이어 5장(clouds·arch·floor·props·fg, Higgsfield 생성 후 156px 격자로 축소)을 겹친 시차 배경이다(`plxBuild(el,boss)`). 일반·강적은 `assets/adv/pl/`(유적), 보스·중보스는 `assets/adv/pl_boss/`(탑 꼭대기 관문, 보랏빛 화로·결정, 바닥에 원근 맞춘 마법진)이고 `.plx.boss`가 하늘색·위치를 덮어쓴다. 깊이별로 흔들리고, `shake()` 때 `plxKick`으로 흔들리고, 공격 돌진 때 `plxCam`이 카이 이동 반대 방향으로 배경을 밀며 최대 약 9% 확대했다가 돌아온다. `?pl=0`을 붙이면 기존 한 장 배경(bg_field1·bg_boss1)으로 비교할 수 있다.
 - 카이 스프라이트 머플러: `tools/scarf/build.py`가 원본(`tools/scarf/src/kb_<pose>.png`)에서 몸 밖으로 나간 꼬리를 지운 몸통을 만들고, 원본 빨강 4단계와 외곽선 `#210a26` 계열로 그린 꼬리 두 가닥(물결·비틀림)을 얹어 `kb_<pose>_f0~5.png`와 `kb_<pose>.png`(=f0)를 만든다. `scarfStart()`가 0.11초마다 프레임을 돌린다. 꼬리를 미리 합성해 두는 이유는 카이 `<img>` 하나에 걸린 포즈 교체·흔들림·회전 효과를 꼬리도 그대로 따라가게 하려는 것이다. 꼬리 모양은 build.py의 `POSE`(지울 경계 `cut`, 꼬리 `tails`)에서 고친다.
 
